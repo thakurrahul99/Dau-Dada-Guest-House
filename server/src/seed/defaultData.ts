@@ -1,0 +1,447 @@
+import bcrypt from 'bcryptjs';
+import { env } from '../config/env.js';
+import { AdminUser } from '../models/AdminUser.js';
+import { RoomCategory } from '../models/RoomCategory.js';
+import { Facility } from '../models/Facility.js';
+import { NearbyPlace } from '../models/NearbyPlace.js';
+import { GalleryItem } from '../models/GalleryItem.js';
+import { SiteConfig } from '../models/SiteConfig.js';
+
+export async function ensureInitialData(): Promise<void> {
+  // 1. Ensure Owner Admin account exists
+  const adminCount = await AdminUser.countDocuments();
+  if (adminCount === 0) {
+    const passwordHash = await bcrypt.hash(env.adminPassword, 12);
+    await AdminUser.create({
+      email: env.adminEmail,
+      name: env.adminName,
+      passwordHash,
+      role: 'owner',
+      isActive: true,
+    });
+  }
+
+  // 2. Ensure SiteConfig exists
+  const configExists = await SiteConfig.findOne({ singletonKey: 'primary' });
+  if (!configExists) {
+    await SiteConfig.create({
+      singletonKey: 'primary',
+      content: {
+        heroHeading: {
+          en: 'Shri Dau Dada Guest House',
+          hi: 'श्री दाऊ दादा गेस्ट हाउस',
+        },
+        tagline: {
+          en: 'Stay in the Divine Land of Govardhan.',
+          hi: 'भक्ति की भूमि, सुकून का ठिकाना।',
+        },
+        heroSubtitle: {
+          en: 'Thoughtful spiritual hospitality on Govardhan Parikrama Marg, Anyor — offering calm, family-friendly stays in the sacred heart of Braj Bhoomi.',
+          hi: 'गोवर्धन परिक्रमा मार्ग, आन्यौर में शांत, स्वच्छ और परिवार-अनुकूल आतिथ्य — ब्रज भूमि की पावन गोद में सुकून भरा विश्राम।',
+        },
+        galleryHeading: {
+          en: 'Explore Our Guest House',
+          hi: 'हमारे गेस्ट हाउस की झलक',
+        },
+        gallerySubtitle: {
+          en: 'Take a closer look at your stay in Braj.',
+          hi: 'ब्रज में आपके शांत प्रवास की एक झलक।',
+        },
+        aboutHeading: {
+          en: 'Peaceful Hospitality in the Sacred Land of Braj',
+          hi: 'ब्रज की पावन भूमि में शांतिपूर्ण आतिथ्य',
+        },
+        aboutBody: {
+          en: 'Situated along Govardhan Parikrama Marg in Anyor, Shri Dau Dada Guest House welcomes pilgrims, families, and visitors with quiet comfort and heartfelt warmth. Rooted in the devotional spirit of Braj Bhoomi and inspired by Shri Dau Dada (Shri Balram Ji), our 27-room guest house is designed as a serene refuge after your darshan and parikrama.',
+          hi: 'गोवर्धन परिक्रमा मार्ग, आन्यौर में स्थित श्री दाऊ दादा गेस्ट हाउस श्रद्धालुओं, परिवारों और यात्रियों का शांत सुविधा और आत्मीयता के साथ स्वागत करता है। श्री दाऊ दादा (श्री बलराम जी) की भक्ति भावना से प्रेरित हमारा 27 कक्षों का परिसर दर्शन और परिक्रमा के पश्चात विश्राम का एक पावन और सहज ठिकाना है।',
+        },
+        aboutSecondaryBody: {
+          en: 'Whether you are visiting for Govardhan Parikrama or spending unhurried days in temple towns nearby, our clean AC and Non-AC rooms, essential modern amenities, and attentive family-friendly care help you feel at ease.',
+          hi: 'चाहे आप गोवर्धन परिक्रमा के लिए पधार रहे हों या ब्रज के मंदिरों के दर्शन हेतु, हमारे स्वच्छ AC और Non-AC कक्ष, आवश्यक सुविधाएँ और परिवार-अनुकूल सेवा आपको घर जैसा सुकून प्रदान करते हैं।',
+        },
+        contactDescription: {
+          en: 'Reach our booking desk directly on WhatsApp for room availability, family stays, and directions along Govardhan Parikrama Marg in Anyor.',
+          hi: 'कक्ष उपलब्धता, परिवार के ठहरने और आन्यौर में परिक्रमा मार्ग के पते की जानकारी के लिए सीधे हमारे व्हाट्सऐप डेस्क से संपर्क करें।',
+        },
+        footerNote: {
+          en: 'Dedicated to peaceful, authentic hospitality for pilgrims and families visiting Govardhan, Braj Bhoomi.',
+          hi: 'गोवर्धन, ब्रज भूमि पधारने वाले श्रद्धालुओं और परिवारों के लिए शांतिपूर्ण एवं आत्मीय आतिथ्य हेतु समर्पित।',
+        },
+      },
+      settings: {
+        guestHouseName: {
+          en: 'Shri Dau Dada Guest House',
+          hi: 'श्री दाऊ दादा गेस्ट हाउस',
+        },
+        address: {
+          en: 'Govardhan Parikrama Marg, Anyor, Braj Bhoomi, Uttar Pradesh, India',
+          hi: 'गोवर्धन परिक्रमा मार्ग, आन्यौर, ब्रज भूमि, उत्तर प्रदेश, भारत',
+        },
+        whatsappNumber: '+91 9997544294',
+        contactNumber: '+91 9997544294',
+        email: '',
+        totalRooms: 27,
+        indicativePriceRange: '₹1,200–₹1,500',
+        mapsDirectionsUrl:
+          'https://www.google.com/maps/search/?api=1&query=Anyor+Govardhan+Parikrama+Marg+Uttar+Pradesh+India',
+        mapsEmbedUrl:
+          'https://maps.google.com/maps?q=Anyor%20Govardhan%20Parikrama%20Marg%20Uttar%20Pradesh&t=&z=14&ie=UTF8&iwloc=&output=embed',
+        socialLinks: {
+          instagram: '',
+          facebook: '',
+          youtube: '',
+        },
+        logoOverrides: {
+          lightUrl: '',
+          darkUrl: '',
+          emblemUrl: '',
+        },
+      },
+    });
+  }
+
+  // 3. Ensure AC and Non-AC Room Categories exist (without inventing fixed counts or prices)
+  const roomCount = await RoomCategory.countDocuments();
+  if (roomCount === 0) {
+    await RoomCategory.insertMany([
+      {
+        slug: 'ac',
+        name: {
+          en: 'AC Rooms',
+          hi: 'AC कक्ष (वातानुकूलित)',
+        },
+        description: {
+          en: 'Air-conditioned rooms with attached bathroom, geyser, and calm family-friendly comfort for restful stays after Parikrama.',
+          hi: 'संलग्न बाथरूम, गीज़र और शांत परिवार-अनुकूल सुविधा से सुसज्जित वातानुकूलित कक्ष।',
+        },
+        pricePerNight: null, // Owner configures exact rate (higher than Non-AC)
+        totalCount: 0,
+        availableCount: 0,
+        bookedCount: 0,
+        maintenanceCount: 0,
+        availabilityStatus: 'available',
+        images: [
+          {
+            url: '/placeholders/room-ac-placeholder.svg',
+            publicId: 'placeholder:room-ac',
+            isPlaceholder: true,
+            alt: {
+              en: 'Temporary architectural placeholder for AC Room — real photo pending',
+              hi: 'AC कक्ष के लिए अस्थायी चित्र — वास्तविक फ़ोटो प्रतीक्षारत',
+            },
+          },
+        ],
+        displayOrder: 1,
+        isActive: true,
+      },
+      {
+        slug: 'non-ac',
+        name: {
+          en: 'Non-AC Rooms',
+          hi: 'Non-AC कक्ष',
+        },
+        description: {
+          en: 'Well-ventilated, comfortable Non-AC rooms with attached bathroom, geyser, and essential amenities for serene stays in Braj.',
+          hi: 'हवादार, स्वच्छ एवं आरामदायक Non-AC कक्ष — संलग्न बाथरूम, गीज़र और आवश्यक सुविधाओं सहित।',
+        },
+        pricePerNight: null, // Owner configures exact rate
+        totalCount: 0,
+        availableCount: 0,
+        bookedCount: 0,
+        maintenanceCount: 0,
+        availabilityStatus: 'available',
+        images: [
+          {
+            url: '/placeholders/room-nonac-placeholder.svg',
+            publicId: 'placeholder:room-nonac',
+            isPlaceholder: true,
+            alt: {
+              en: 'Temporary architectural placeholder for Non-AC Room — real photo pending',
+              hi: 'Non-AC कक्ष के लिए अस्थायी चित्र — वास्तविक फ़ोटो प्रतीक्षारत',
+            },
+          },
+        ],
+        displayOrder: 2,
+        isActive: true,
+      },
+    ]);
+  }
+
+  // 4. Seed strictly the 10 confirmed facilities
+  const facilityCount = await Facility.countDocuments();
+  if (facilityCount === 0) {
+    await Facility.insertMany([
+      {
+        key: 'free-wifi',
+        icon: 'wifi',
+        title: { en: 'Free Wi-Fi', hi: 'निःशुल्क वाई-फ़ाई' },
+        description: {
+          en: 'Complimentary wireless internet access for guests during their stay.',
+          hi: 'ठहरने के दौरान अतिथियों के लिए निःशुल्क इंटरनेट सुविधा।',
+        },
+        isActive: true,
+        displayOrder: 1,
+      },
+      {
+        key: 'parking',
+        icon: 'car',
+        title: { en: 'Parking', hi: 'पार्किंग सुविधा' },
+        description: {
+          en: 'Dedicated parking space available for arriving families and vehicles.',
+          hi: 'आगंतुक परिवारों और वाहनों के लिए पार्किंग की सुविधा।',
+        },
+        isActive: true,
+        displayOrder: 2,
+      },
+      {
+        key: 'room-service',
+        icon: 'bell',
+        title: { en: 'Room Service', hi: 'रूम सर्विस' },
+        description: {
+          en: 'Attentive assistance and room service support for a comfortable stay.',
+          hi: 'सुखद प्रवास के लिए सहज एवं तत्पर कक्ष सेवा सहायता।',
+        },
+        isActive: true,
+        displayOrder: 3,
+      },
+      {
+        key: 'power-backup',
+        icon: 'zap',
+        title: { en: 'Power Backup', hi: 'पावर बैकअप' },
+        description: {
+          en: 'Reliable power backup to keep lighting and essential comforts uninterrupted.',
+          hi: 'निरंतर प्रकाश और आवश्यक सुविधाओं के लिए विश्वसनीय पावर बैकअप।',
+        },
+        isActive: true,
+        displayOrder: 4,
+      },
+      {
+        key: 'near-parikrama',
+        icon: 'landmark',
+        title: {
+          en: 'Near Govardhan Parikrama Marg',
+          hi: 'गोवर्धन परिक्रमा मार्ग के निकट',
+        },
+        description: {
+          en: 'Conveniently situated on Govardhan Parikrama Marg in Anyor.',
+          hi: 'आन्यौर में गोवर्धन परिक्रमा मार्ग पर सहज और निकट स्थित।',
+        },
+        isActive: true,
+        displayOrder: 5,
+      },
+      {
+        key: 'family-rooms',
+        icon: 'users',
+        title: { en: 'Family Rooms', hi: 'परिवार कक्ष' },
+        description: {
+          en: 'Peaceful accommodation tailored for families and groups of pilgrims.',
+          hi: 'परिवारों और श्रद्धालु समूहों के लिए शांत और उपयुक्त आवास।',
+        },
+        isActive: true,
+        displayOrder: 6,
+      },
+      {
+        key: 'geyser',
+        icon: 'flame',
+        title: { en: 'Geyser', hi: 'गीज़र (गर्म पानी)' },
+        description: {
+          en: 'Hot water geyser facility for comfortable bathing in every season.',
+          hi: 'हर मौसम में सुविधाजनक स्नान के लिए गर्म पानी (गीज़र) की व्यवस्था।',
+        },
+        isActive: true,
+        displayOrder: 7,
+      },
+      {
+        key: 'cctv-security',
+        icon: 'shield',
+        title: { en: 'CCTV Security', hi: 'CCTV सुरक्षा' },
+        description: {
+          en: '24/7 CCTV surveillance in common areas for guest peace of mind.',
+          hi: 'अतिथियों की सुरक्षा हेतु सामान्य क्षेत्रों में CCTV निगरानी।',
+        },
+        isActive: true,
+        displayOrder: 8,
+      },
+      {
+        key: 'air-conditioning',
+        icon: 'wind',
+        title: { en: 'Air Conditioning', hi: 'एयर कंडीशनिंग (AC)' },
+        description: {
+          en: 'AC room category equipped with cooling for warm Braj summers.',
+          hi: 'गर्मियों में शीतल विश्राम के लिए AC कक्ष श्रेणी की सुविधा।',
+        },
+        isActive: true,
+        displayOrder: 9,
+      },
+      {
+        key: 'attached-bathroom',
+        icon: 'bath',
+        title: { en: 'Attached Bathroom', hi: 'संलग्न बाथरूम' },
+        description: {
+          en: 'Clean private attached bathroom in guest rooms.',
+          hi: 'अतिथि कक्षों में स्वच्छ निजी संलग्न बाथरूम।',
+        },
+        isActive: true,
+        displayOrder: 10,
+      },
+    ]);
+  }
+
+  // 5. Seed Nearby Sacred Places (with unverified distances left editable/pending rather than fabricated)
+  const placesCount = await NearbyPlace.countDocuments();
+  if (placesCount === 0) {
+    await NearbyPlace.insertMany([
+      {
+        name: { en: 'Govardhan Parikrama Marg', hi: 'गोवर्धन परिक्रमा मार्ग' },
+        description: {
+          en: 'The sacred parikrama path encircling Giriraj Ji through Anyor and revered Braj groves.',
+          hi: 'आन्यौर से होकर गुजरने वाला पावन गिरिराज जी परिक्रमा मार्ग।',
+        },
+        distanceText: '',
+        isDistanceVerified: false,
+        mapsUrl:
+          'https://www.google.com/maps/search/?api=1&query=Govardhan+Parikrama+Marg+Anyor+Uttar+Pradesh',
+        imageUrl: '/placeholders/temple-placeholder.svg',
+        publicId: 'placeholder:place-parikrama',
+        isPlaceholder: true,
+        isPublished: true,
+        displayOrder: 1,
+      },
+      {
+        name: { en: 'Daan Ghati Temple', hi: 'दान घाटी मंदिर' },
+        description: {
+          en: 'One of Govardhan’s most revered Giriraj Ji temples along the parikrama route.',
+          hi: 'गोवर्धन के प्रमुख और पावन श्री गिरिराज जी मंदिरों में से एक।',
+        },
+        distanceText: '',
+        isDistanceVerified: false,
+        mapsUrl:
+          'https://www.google.com/maps/search/?api=1&query=Daan+Ghati+Temple+Govardhan+Uttar+Pradesh',
+        imageUrl: '/placeholders/temple-placeholder.svg',
+        publicId: 'placeholder:place-daanghati',
+        isPlaceholder: true,
+        isPublished: true,
+        displayOrder: 2,
+      },
+      {
+        name: { en: 'Radha Kund', hi: 'राधा कुंड' },
+        description: {
+          en: 'Sacred twin kund celebrated in Braj devotion for evening aarti and quiet contemplation.',
+          hi: 'ब्रज भक्ति में अत्यंत पावन सरोवर, संध्या आरती और शांत दर्शन के लिए प्रसिद्ध।',
+        },
+        distanceText: '',
+        isDistanceVerified: false,
+        mapsUrl:
+          'https://www.google.com/maps/search/?api=1&query=Radha+Kund+Govardhan+Uttar+Pradesh',
+        imageUrl: '/placeholders/temple-placeholder.svg',
+        publicId: 'placeholder:place-radhakund',
+        isPlaceholder: true,
+        isPublished: true,
+        displayOrder: 3,
+      },
+      {
+        name: { en: 'Shyam Kund', hi: 'श्याम कुंड' },
+        description: {
+          en: 'Sacred tank adjoining Radha Kund, visited by devotees during the Govardhan pilgrimage.',
+          hi: 'राधा कुंड के समीप स्थित पावन सरोवर, गोवर्धन यात्रा का प्रमुख दर्शन स्थल।',
+        },
+        distanceText: '',
+        isDistanceVerified: false,
+        mapsUrl:
+          'https://www.google.com/maps/search/?api=1&query=Shyam+Kund+Govardhan+Uttar+Pradesh',
+        imageUrl: '/placeholders/temple-placeholder.svg',
+        publicId: 'placeholder:place-shyamkund',
+        isPlaceholder: true,
+        isPublished: true,
+        displayOrder: 4,
+      },
+      {
+        name: { en: 'Kusum Sarovar', hi: 'कुसुम सरोवर' },
+        description: {
+          en: 'Historic sandstone reservoir and serene heritage ghats between Radha Kund and Govardhan.',
+          hi: 'राधा कुंड और गोवर्धन के मध्य स्थित ऐतिहासिक बलुआ पत्थर सरोवर और शांत घाट।',
+        },
+        distanceText: '',
+        isDistanceVerified: false,
+        mapsUrl:
+          'https://www.google.com/maps/search/?api=1&query=Kusum+Sarovar+Govardhan+Uttar+Pradesh',
+        imageUrl: '/placeholders/temple-placeholder.svg',
+        publicId: 'placeholder:place-kusumsarovar',
+        isPlaceholder: true,
+        isPublished: true,
+        displayOrder: 5,
+      },
+    ]);
+  }
+
+  // 6. Seed clearly labeled Temporary Gallery Placeholders (until actual photos are uploaded)
+  const galleryCount = await GalleryItem.countDocuments();
+  if (galleryCount === 0) {
+    await GalleryItem.insertMany([
+      {
+        title: {
+          en: 'Guest House Exterior (Placeholder)',
+          hi: 'गेस्ट हाउस बाहरी दृश्य (अस्थायी)',
+        },
+        description: {
+          en: 'Temporary visual placeholder — actual building photography will be uploaded by the owner.',
+          hi: 'अस्थायी प्लेसहोल्डर — वास्तविक भवन फ़ोटो स्वामी द्वारा शीघ्र जोड़े जाएँगे।',
+        },
+        category: 'exterior',
+        imageUrl: '/placeholders/exterior-placeholder.svg',
+        publicId: 'placeholder:gallery-exterior',
+        isPlaceholder: true,
+        isPublished: true,
+        displayOrder: 1,
+      },
+      {
+        title: {
+          en: 'AC Guest Room (Placeholder)',
+          hi: 'AC अतिथि कक्ष (अस्थायी)',
+        },
+        description: {
+          en: 'Temporary visual placeholder — real AC room photographs pending upload.',
+          hi: 'अस्थायी प्लेसहोल्डर — वास्तविक AC कक्ष फ़ोटो प्रतीक्षारत।',
+        },
+        category: 'rooms',
+        imageUrl: '/placeholders/room-ac-placeholder.svg',
+        publicId: 'placeholder:gallery-ac',
+        isPlaceholder: true,
+        isPublished: true,
+        displayOrder: 2,
+      },
+      {
+        title: {
+          en: 'Non-AC Guest Room (Placeholder)',
+          hi: 'Non-AC अतिथि कक्ष (अस्थायी)',
+        },
+        description: {
+          en: 'Temporary visual placeholder — real Non-AC room photographs pending upload.',
+          hi: 'अस्थायी प्लेसहोल्डर — वास्तविक Non-AC कक्ष फ़ोटो प्रतीक्षारत।',
+        },
+        category: 'rooms',
+        imageUrl: '/placeholders/room-nonac-placeholder.svg',
+        publicId: 'placeholder:gallery-nonac',
+        isPlaceholder: true,
+        isPublished: true,
+        displayOrder: 3,
+      },
+      {
+        title: {
+          en: 'Anyor & Parikrama Surroundings (Placeholder)',
+          hi: 'आन्यौर एवं परिक्रमा परिवेश (अस्थायी)',
+        },
+        description: {
+          en: 'Temporary visual placeholder — authentic local surroundings photos pending.',
+          hi: 'अस्थायी प्लेसहोल्डर — वास्तविक आसपास के फ़ोटो प्रतीक्षारत।',
+        },
+        category: 'surroundings',
+        imageUrl: '/placeholders/temple-placeholder.svg',
+        publicId: 'placeholder:gallery-surroundings',
+        isPlaceholder: true,
+        isPublished: true,
+        displayOrder: 4,
+      },
+    ]);
+  }
+}

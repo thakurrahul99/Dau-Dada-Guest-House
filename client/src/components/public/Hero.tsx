@@ -1,0 +1,93 @@
+import React from 'react';
+import { ArrowRight, BedDouble, MapPin, ShieldCheck, Snowflake } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
+import { pickLang } from '../../i18n/translations';
+import type { SiteContent } from '../../types/site';
+import { OrnamentDivider } from './OrnamentDivider';
+import './Hero.css';
+
+interface HeroProps {
+  content: SiteContent | null;
+  heroImageUrl?: string;
+  heroImageIsPlaceholder?: boolean;
+}
+
+export const Hero: React.FC<HeroProps> = ({
+  content,
+  heroImageUrl = '/placeholders/hero-placeholder.svg',
+  heroImageIsPlaceholder = true,
+}) => {
+  const { lang, t } = useLanguage();
+
+  const heading = pickLang(
+    content?.heroHeading,
+    lang,
+    lang === 'hi' ? 'श्री दाऊ दादा गेस्ट हाउस' : 'Shri Dau Dada Guest House'
+  );
+  const tagline = pickLang(
+    content?.tagline,
+    lang,
+    lang === 'hi' ? 'भक्ति की भूमि, सुकून का ठिकाना।' : 'Stay in the Divine Land of Govardhan.'
+  );
+  const subtitle = pickLang(
+    content?.heroSubtitle,
+    lang,
+    lang === 'hi'
+      ? 'गोवर्धन परिक्रमा मार्ग, आन्यौर में शांत, स्वच्छ और परिवार-अनुकूल आतिथ्य।'
+      : 'Peaceful spiritual hospitality on Govardhan Parikrama Marg, Anyor, Braj Bhoomi.'
+  );
+
+  const highlights = [
+    { icon: <BedDouble size={16} aria-hidden="true" />, label: t.hero.highlights.totalRooms },
+    { icon: <Snowflake size={16} aria-hidden="true" />, label: t.hero.highlights.roomTypes },
+    { icon: <MapPin size={16} aria-hidden="true" />, label: t.hero.highlights.location },
+    { icon: <ShieldCheck size={16} aria-hidden="true" />, label: t.hero.highlights.hospitality },
+  ];
+
+  return (
+    <section id="home" className="hero">
+      <div className="hero__media" aria-hidden="true">
+        <img
+          src={heroImageUrl}
+          alt=""
+          className="hero__img"
+          fetchPriority="high"
+        />
+        <div className="hero__overlay" />
+      </div>
+
+      <div className="container hero__content">
+        <div className="hero__inner">
+          <p className="hero__eyebrow">{t.hero.eyebrow}</p>
+          <h1 className="hero__title">{heading}</h1>
+          <OrnamentDivider light />
+          <p className="hero__tagline">{tagline}</p>
+          <p className="hero__subtitle">{subtitle}</p>
+
+          <div className="hero__actions">
+            <a href="#rooms" className="btn btn--gold">
+              <span>{t.hero.exploreRooms}</span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </a>
+            <a href="#book" className="btn btn--outline-light">
+              {t.hero.bookStay}
+            </a>
+          </div>
+
+          <ul className="hero__highlights" aria-label="Key property highlights">
+            {highlights.map((item) => (
+              <li key={item.label} className="hero__highlight-item">
+                {item.icon}
+                <span>{item.label}</span>
+              </li>
+            ))}
+          </ul>
+
+          {heroImageIsPlaceholder && (
+            <p className="hero__placeholder-note">{t.hero.photoNotice}</p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};

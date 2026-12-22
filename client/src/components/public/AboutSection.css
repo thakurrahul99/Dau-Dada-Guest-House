@@ -1,0 +1,58 @@
+.about-grid {
+  display: grid;
+  gap: clamp(2rem, 4.5vw, 4rem);
+  align-items: center;
+}
+
+.about-story {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.about-story .ornament-divider {
+  justify-content: flex-start;
+  margin-block: 0.25rem 0.5rem;
+}
+
+.about-story__p {
+  color: var(--color-ink-muted);
+  font-size: var(--text-base);
+  line-height: 1.75;
+}
+
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 1rem;
+}
+
+.about-stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-gold);
+  border-radius: var(--radius-md);
+  padding: 1.4rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: 0.35rem;
+}
+
+.about-stat-card__value {
+  font-size: clamp(1.35rem, 1.15rem + 0.9vw, 1.75rem);
+  color: var(--color-burgundy);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.about-stat-card__label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-gold-deep);
+}
+
+@media (min-width: 900px) {
+  .about-grid {
+    grid-template-columns: 1.15fr 0.95fr;
+  }
+}

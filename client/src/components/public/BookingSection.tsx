@@ -1,0 +1,333 @@
+import React, { useEffect, useState } from 'react';
+import { AlertCircle, CheckCircle2, ExternalLink, MessageCircle } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
+import { useReveal } from '../../hooks/useReveal';
+import { publicApi } from '../../api/client';
+import './BookingSection.css';
+
+interface BookingSectionProps {
+  selectedRoomType: 'ac' | 'non-ac';
+  onChangeRoomType: (roomType: 'ac' | 'non-ac') => void;
+}
+
+interface FormState {
+  fullName: string;
+  mobile: string;
+  checkIn: string;
+  checkOut: string;
+  roomType: 'ac' | 'non-ac';
+  numRooms: string;
+  numGuests: string;
+  specialRequests: string;
+}
+
+function getTodayYmd(): string {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+}
+
+export const BookingSection: React.FC<BookingSectionProps> = ({
+  selectedRoomType,
+  onChangeRoomType,
+}) => {
+  const { lang, t } = useLanguage();
+  const { ref, visible } = useReveal<HTMLElement>();
+
+  const [form, setForm] = useState<FormState>({
+    fullName: '',
+    mobile: '',
+    checkIn: '',
+    checkOut: '',
+    roomType: selectedRoomType,
+    numRooms: '1',
+    numGuests: '2',
+    specialRequests: '',
+  });
+
+  useEffect(() => {
+    setForm((prev) => ({ ...prev, roomType: selectedRoomType }));
+  }, [selectedRoomType]);
+
+  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submittedResult, setSubmittedResult] = useState<{
+    whatsappUrl: string;
+    duplicatePrevented: boolean;
+  } | null>(null);
+
+  const today = getTodayYmd();
+
+  const validate = (): boolean => {
+    const next: Partial<Record<keyof FormState, string>> = {};
+    const v = t.booking.validation;
+
+    if (form.fullName.trim().length < 2) {
+      next.fullName = v.fullNameRequired;
+    }
+
+    const cleanedMobile = form.mobile.replace(/[\s-]/g, '');
+    if (!/^(\+91)?[6-9]\d{9}$/.test(cleanedMobile)) {
+      next.mobile = v.mobileInvalid;
+    }
+
+    if (!form.checkIn || form.checkIn < today) {
+      next.checkIn = v.checkInRequired;
+    }
+
+    if (!form.checkOut) {
+      next.checkOut = v.checkOutRequired;
+    } else if (form.checkIn && form.checkOut <= form.checkIn) {
+      next.checkOut = v.checkOutAfter;
+    }
+
+    if (form.roomType !== 'ac' && form.roomType !== 'non-ac') {
+      next.roomType = v.roomTypeRequired;
+    }
+
+    const roomsCount = Number(form.numRooms);
+    if (!Number.isInteger(roomsCount) || roomsCount < 1 || roomsCount > 27) {
+      next.numRooms = v.numRoomsInvalid;
+    }
+
+    const guestsCount = Number(form.numGuests);
+    if (!Number.isInteger(guestsCount) || guestsCount < 1) {
+      next.numGuests = v.numGuestsInvalid;
+    }
+
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitError(null);
+
+    if (!validate()) return;
+
+    setSubmitting(true);
+    try {
+      const res = await publicApi.submitEnquiry({
+        fullName: form.fullName.trim(),
+        mobile: form.mobile.trim(),
+        checkIn: form.checkIn,
+        checkOut: form.checkOut,
+        roomType: form.roomType,
+        numRooms: Number(form.numRooms),
+        numGuests: Number(form.numGuests),
+        specialRequests: form.specialRequests.trim(),
+        language: lang,
+      });
+
+      setSubmittedResult({
+        whatsappUrl: res.whatsappUrl,
+        duplicatePrevented: res.duplicatePrevented,
+      });
+
+      // Open WhatsApp safely in a new tab; user sends the message manually
+      window.open(res.whatsappUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : t.booking.errorRetry);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section
+      id="book"
+      ref={ref}
+      className={`section section--burgundy booking-section reveal ${visible ? 'is-visible' : ''}`}
+    >
+      <div className="container booking-grid">
+        <div className="booking-guide">
+          <span className="section-eyebrow">{t.booking.eyebrow}</span>
+          <h2 className="section-title">{t.booking.title}</h2>
+          <p className="booking-guide__subtitle">{t.booking.subtitle}</p>
+
+          <div className="booking-steps">
+            <h3 className="booking-steps__heading">{t.booking.processTitle}</h3>
+            <ol className="booking-steps__list">
+              <li>{t.booking.step1}</li>
+              <li>{t.booking.step2}</li>
+              <li>{t.booking.step3}</li>
+              <li>{t.booking.step4}</li>
+            </ol>
+          </div>
+
+          <p className="booking-disclaimer">{t.booking.disclaimer}</p>
+        </div>
+
+        <div className="booking-card">
+          {submittedResult ? (
+            <div className="booking-success" role="status">
+              <div className="booking-success__icon">
+                <CheckCircle2 size={32} aria-hidden="true" />
+              </div>
+              <h3 className="booking-success__title">{t.booking.successTitle}</h3>
+              <p className="booking-success__body">{t.booking.successBody}</p>
+              <div className="booking-success__actions">
+                <a
+                  href={submittedResult.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--gold"
+                >
+                  <MessageCircle size={18} aria-hidden="true" />
+                  <span>{t.booking.openWhatsappBtn}</span>
+                  <ExternalLink size={15} aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  className="btn btn--outline-dark"
+                  onClick={() => {
+                    setSubmittedResult(null);
+                    setSubmitError(null);
+                  }}
+                >
+                  {t.booking.newEnquiryBtn}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form className="booking-form" onSubmit={handleSubmit} noValidate>
+              {submitError && (
+                <div className="booking-alert" role="alert">
+                  <AlertCircle size={18} aria-hidden="true" />
+                  <span>{submitError}</span>
+                </div>
+              )}
+
+              <div className="booking-form__row">
+                <div className="form-field">
+                  <label htmlFor="bk-fullName">{t.booking.fields.fullName} *</label>
+                  <input
+                    id="bk-fullName"
+                    type="text"
+                    value={form.fullName}
+                    placeholder={t.booking.fields.fullNamePlaceholder}
+                    onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                    aria-invalid={Boolean(errors.fullName)}
+                  />
+                  {errors.fullName && <span className="field-error">{errors.fullName}</span>}
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="bk-mobile">{t.booking.fields.mobile} *</label>
+                  <input
+                    id="bk-mobile"
+                    type="tel"
+                    inputMode="tel"
+                    value={form.mobile}
+                    placeholder={t.booking.fields.mobilePlaceholder}
+                    onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                    aria-invalid={Boolean(errors.mobile)}
+                  />
+                  {errors.mobile && <span className="field-error">{errors.mobile}</span>}
+                </div>
+              </div>
+
+              <div className="booking-form__row">
+                <div className="form-field">
+                  <label htmlFor="bk-checkIn">{t.booking.fields.checkIn} *</label>
+                  <input
+                    id="bk-checkIn"
+                    type="date"
+                    min={today}
+                    value={form.checkIn}
+                    onChange={(e) => setForm({ ...form, checkIn: e.target.value })}
+                    aria-invalid={Boolean(errors.checkIn)}
+                  />
+                  {errors.checkIn && <span className="field-error">{errors.checkIn}</span>}
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="bk-checkOut">{t.booking.fields.checkOut} *</label>
+                  <input
+                    id="bk-checkOut"
+                    type="date"
+                    min={form.checkIn || today}
+                    value={form.checkOut}
+                    onChange={(e) => setForm({ ...form, checkOut: e.target.value })}
+                    aria-invalid={Boolean(errors.checkOut)}
+                  />
+                  {errors.checkOut && <span className="field-error">{errors.checkOut}</span>}
+                </div>
+              </div>
+
+              <div className="booking-form__row booking-form__row--3">
+                <div className="form-field">
+                  <label htmlFor="bk-roomType">{t.booking.fields.roomType} *</label>
+                  <select
+                    id="bk-roomType"
+                    value={form.roomType}
+                    onChange={(e) => {
+                      const val = e.target.value as 'ac' | 'non-ac';
+                      setForm({ ...form, roomType: val });
+                      onChangeRoomType(val);
+                    }}
+                    aria-invalid={Boolean(errors.roomType)}
+                  >
+                    <option value="ac">{lang === 'hi' ? 'AC कक्ष' : 'AC Room'}</option>
+                    <option value="non-ac">{lang === 'hi' ? 'Non-AC कक्ष' : 'Non-AC Room'}</option>
+                  </select>
+                  {errors.roomType && <span className="field-error">{errors.roomType}</span>}
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="bk-numRooms">{t.booking.fields.numRooms} *</label>
+                  <input
+                    id="bk-numRooms"
+                    type="number"
+                    min={1}
+                    max={27}
+                    value={form.numRooms}
+                    onChange={(e) => setForm({ ...form, numRooms: e.target.value })}
+                    aria-invalid={Boolean(errors.numRooms)}
+                  />
+                  {errors.numRooms && <span className="field-error">{errors.numRooms}</span>}
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="bk-numGuests">{t.booking.fields.numGuests} *</label>
+                  <input
+                    id="bk-numGuests"
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={form.numGuests}
+                    onChange={(e) => setForm({ ...form, numGuests: e.target.value })}
+                    aria-invalid={Boolean(errors.numGuests)}
+                  />
+                  {errors.numGuests && <span className="field-error">{errors.numGuests}</span>}
+                </div>
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="bk-requests">{t.booking.fields.specialRequests}</label>
+                <textarea
+                  id="bk-requests"
+                  rows={3}
+                  maxLength={500}
+                  value={form.specialRequests}
+                  placeholder={t.booking.fields.specialRequestsPlaceholder}
+                  onChange={(e) => setForm({ ...form, specialRequests: e.target.value })}
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="btn btn--gold booking-submit"
+                disabled={submitting}
+              >
+                <MessageCircle size={18} aria-hidden="true" />
+                <span>{submitting ? t.booking.submitting : t.booking.submit}</span>
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};

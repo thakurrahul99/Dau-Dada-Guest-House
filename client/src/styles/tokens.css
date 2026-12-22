@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Shri Dau Dada Guest House — Modern Spiritual Luxury Design Tokens
+   ========================================================================== */
+
+:root {
+  /* Primary Palette */
+  --color-burgundy: #4a1525;
+  --color-burgundy-deep: #340d19;
+  --color-burgundy-soft: #632236;
+  --color-gold: #c69c4d;
+  --color-gold-bright: #d9b468;
+  --color-gold-deep: #8d692a;
+
+  /* Secondary Palette */
+  --color-ivory: #faf6ee;
+  --color-cream: #f3ece0;
+  --color-sandstone: #e3d6c3;
+  --color-sandstone-muted: #cbbba4;
+
+  /* Semantic Text & Surfaces */
+  --color-ink: #24191b;
+  --color-ink-muted: #5a4b4e;
+  --color-ink-subtle: #79686b;
+  --color-surface: #ffffff;
+  --color-border: rgba(74, 21, 37, 0.12);
+  --color-border-gold: rgba(198, 156, 77, 0.35);
+
+  /* Status Colors */
+  --color-success: #246848;
+  --color-success-bg: #eaf5ef;
+  --color-warning: #8f5c14;
+  --color-warning-bg: #fbf2e1;
+  --color-danger: #9c2b2e;
+  --color-danger-bg: #fcebeb;
+  --color-info: #2d5575;
+  --color-info-bg: #ebf2f7;
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-hi-display: 'Tiro Devanagari Hindi', 'Cormorant Garamond', serif;
+  --font-hi-body: 'Noto Sans Devanagari', 'DM Sans', sans-serif;
+
+  /* Fluid Type Scale */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.84rem + 0.18vw, 0.9375rem);
+  --text-base: clamp(0.95rem, 0.91rem + 0.2vw, 1.0625rem);
+  --text-lg: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.12rem + 0.65vw, 1.625rem);
+  --text-2xl: clamp(1.65rem, 1.38rem + 1.35vw, 2.35rem);
+  --text-3xl: clamp(2rem, 1.55rem + 2.25vw, 3.25rem);
+  --text-hero: clamp(2.15rem, 1.5rem + 3.2vw, 4.25rem);
+
+  /* Fluid Spacing & Layout */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+  --space-10: 4.5rem;
+  --section-py: clamp(3.5rem, 6vw, 6.5rem);
+  --container-max: 1240px;
+  --container-px: clamp(1rem, 3.5vw, 2.25rem);
+
+  /* Radii & Elevation */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 9999px;
+  --shadow-sm: 0 2px 10px rgba(36, 25, 27, 0.05);
+  --shadow-md: 0 10px 30px rgba(52, 13, 25, 0.09);
+  --shadow-lg: 0 24px 56px rgba(52, 13, 25, 0.16);
+
+  /* Motion */
+  --ease-elegant: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 200ms;
+  --dur-base: 380ms;
+  --dur-slow: 650ms;
+}

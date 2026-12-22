@@ -1,0 +1,13 @@
+{
+  "name": "shri-dau-dada-guesthouse",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Shri Dau Dada Guest House — Spiritual Hospitality Website & Owner Admin Dashboard",
+  "scripts": {
+    "install:all": "npm --prefix client install && npm --prefix server install",
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build": "npm --prefix client run build && npm --prefix server run build",
+    "test:server": "npm --prefix server test"
+  }
+}
