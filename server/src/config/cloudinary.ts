@@ -1,4 +1,4 @@
-import { v2 as cloudinary } from 'cloudinary';
+import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
 import sharp from 'sharp';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -106,7 +106,7 @@ export async function uploadImageBuffer(
   const processedBuffer = await compressUploadedImage(buffer, mimetype);
 
   if (isCloudinaryConfigured) {
-    const result = await new Promise<{ secure_url: string; public_id: string }>((resolve, reject) => {
+    const result = await new Promise<UploadApiResponse>((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
         {
           folder: `${env.cloudinary.folder}/${subfolder}`,

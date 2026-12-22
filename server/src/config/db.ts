@@ -11,7 +11,15 @@ export async function connectDatabase(): Promise<string> {
   let uri = env.mongodbUri.trim();
 
   if (!uri && env.useMemoryDb && env.nodeEnv !== 'production') {
-    const { MongoMemoryServer } = await import('mongodb-memory-server');
+    const memoryServerModule = 'mongodb-memory-server';
+    const { MongoMemoryServer } = (await import(memoryServerModule)) as {
+      MongoMemoryServer: {
+        create: (options?: { binary?: { version?: string } }) => Promise<{
+          getUri: () => string;
+          stop: () => Promise<unknown>;
+        }>;
+      };
+    };
     const mongod = await MongoMemoryServer.create({
       binary: { version: '7.0.14' },
     });

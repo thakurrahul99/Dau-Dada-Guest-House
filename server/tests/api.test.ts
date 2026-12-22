@@ -14,6 +14,9 @@ let adminCookie = '';
 
 describe('Shri Dau Dada Guest House API', () => {
   before(async () => {
+    env.nodeEnv = 'test';
+    env.useMemoryDb = true;
+    env.mongodbUri = '';
     if (!env.adminPassword) {
       env.adminPassword = 'OwnerTest#Govardhan2026!';
     }
