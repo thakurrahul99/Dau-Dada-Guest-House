@@ -73,17 +73,27 @@ export const FacilitiesPanel: React.FC = () => {
   const handleMove = async (idx: number, dir: -1 | 1) => {
     const target = idx + dir;
     if (target < 0 || target >= facilities.length) return;
+    const prevList = facilities;
     const next = [...facilities];
     const [item] = next.splice(idx, 1);
     next.splice(target, 0, item);
     setFacilities(next);
-    await adminApi.reorderFacilities(next.map((f) => f._id));
+    try {
+      await adminApi.reorderFacilities(next.map((f) => f._id));
+    } catch (err) {
+      setFacilities(prevList);
+      setFeedback({ type: 'err', msg: err instanceof Error ? err.message : 'Reorder failed.' });
+    }
   };
 
   const handleDelete = async (id: string) => {
-    await adminApi.deleteFacility(id);
-    setFacilities((prev) => prev.filter((f) => f._id !== id));
-    setFeedback({ type: 'ok', msg: 'Facility removed.' });
+    try {
+      await adminApi.deleteFacility(id);
+      setFacilities((prev) => prev.filter((f) => f._id !== id));
+      setFeedback({ type: 'ok', msg: 'Facility removed.' });
+    } catch (err) {
+      setFeedback({ type: 'err', msg: err instanceof Error ? err.message : 'Delete failed.' });
+    }
   };
 
   return (

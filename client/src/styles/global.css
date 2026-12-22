@@ -337,16 +337,7 @@ button {
 .editorial-photo-pending__crest {
   width: 38px;
   height: 38px;
-  opacity: 0.55;
-}
-
-.editorial-photo-pending__label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-  max-width: 18rem;
+  opacity: 0.45;
 }
 
 /* Scroll Reveal Animations */

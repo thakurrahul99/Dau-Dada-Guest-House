@@ -41,6 +41,15 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       document.title =
         'Shri Dau Dada Guest House | Govardhan Parikrama Marg, Anyor, Braj Bhoomi';
     }
+
+    const siteOrigin = (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/$/, '');
+    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = `${siteOrigin}${window.location.pathname === '/' ? '/' : window.location.pathname}`;
   }, [lang]);
 
   return (

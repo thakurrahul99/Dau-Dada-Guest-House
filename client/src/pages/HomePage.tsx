@@ -3,7 +3,7 @@ import { publicApi } from '../api/client';
 import type { PublicSiteData } from '../types/site';
 import { Navbar } from '../components/public/Navbar';
 import { Hero } from '../components/public/Hero';
-import { GallerySection } from '../components/public/GallerySection';
+import { CinematicSlideshow } from '../components/public/CinematicSlideshow';
 import { AboutSection } from '../components/public/AboutSection';
 import { RoomsSection } from '../components/public/RoomsSection';
 import { FacilitiesSection } from '../components/public/FacilitiesSection';
@@ -67,7 +67,7 @@ export const HomePage: React.FC = () => {
 
         {data && (
           <>
-            <GallerySection items={data.gallery} content={data.content} />
+            <CinematicSlideshow items={data.gallery} />
             <AboutSection
               content={data.content}
               settings={data.settings}
@@ -84,6 +84,7 @@ export const HomePage: React.FC = () => {
             <BookingSection
               selectedRoomType={selectedRoomType}
               onChangeRoomType={setSelectedRoomType}
+              whatsappNumber={data.settings?.whatsappNumber}
             />
           </>
         )}

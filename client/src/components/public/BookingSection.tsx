@@ -8,6 +8,7 @@ import './BookingSection.css';
 interface BookingSectionProps {
   selectedRoomType: 'ac' | 'non-ac';
   onChangeRoomType: (roomType: 'ac' | 'non-ac') => void;
+  whatsappNumber?: string;
 }
 
 interface FormState {
@@ -30,6 +31,7 @@ function getTodayYmd(): string {
 export const BookingSection: React.FC<BookingSectionProps> = ({
   selectedRoomType,
   onChangeRoomType,
+  whatsappNumber = '+91 9997544294',
 }) => {
   const { lang, t } = useLanguage();
   const { ref, visible } = useReveal<HTMLElement>();
@@ -167,7 +169,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   <CheckCircle2 size={30} aria-hidden="true" />
                 </div>
                 <h3 className="booking-success__title">{t.booking.successTitle}</h3>
-                <p className="booking-success__body">{t.booking.successBody}</p>
+                <p className="booking-success__body">
+                  {t.booking.successBody.replace('+91 9997544294', whatsappNumber)}
+                </p>
                 <div className="booking-success__actions">
                   <a
                     href={submittedResult.whatsappUrl}

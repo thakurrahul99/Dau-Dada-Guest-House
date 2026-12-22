@@ -30,9 +30,9 @@ export function createApp() {
           scriptSrc: ["'self'", "'unsafe-inline'"],
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-          imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com'],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
           frameSrc: ["'self'", 'https://maps.google.com', 'https://www.google.com'],
-          connectSrc: ["'self'"],
+          connectSrc: ["'self'", 'https:'],
         },
       },
     })
@@ -59,6 +59,19 @@ export function createApp() {
   app.use(cookieParser());
   app.use('/api', apiRateLimiter);
 
+  // CSRF defense-in-depth for cookie-authenticated mutations
+  app.use('/api/admin', (req: Request, res: Response, next: NextFunction) => {
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+      const origin = req.headers.origin;
+      const sameOrigin = origin && origin === `${req.protocol}://${req.get('host')}`;
+      if (origin && !sameOrigin && !allowedOrigins.includes(origin)) {
+        res.status(403).json({ error: 'Cross-site request blocked.' });
+        return;
+      }
+    }
+    next();
+  });
+
   // Serve local dev uploads safely when Cloudinary is not configured
   app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '7d' }));
 
@@ -70,6 +83,26 @@ export function createApp() {
   app.use('/api/public', publicRoutes);
   app.use('/api/admin', adminRoutes);
 
+  // Explicit 404 for unknown API endpoints
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
+  // Dynamic robots.txt & sitemap.xml using configured SITE_URL or request host (no fake domain)
+  app.get('/robots.txt', (req, res) => {
+    const base = env.siteUrl || `${req.protocol}://${req.get('host')}`;
+    res.type('text/plain').send(
+      `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`
+    );
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    const base = env.siteUrl || `${req.protocol}://${req.get('host')}`;
+    res.type('application/xml').send(
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${base}/</loc>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`
+    );
+  });
+
   // Serve built client in unified production deployments
   if (fs.existsSync(CLIENT_DIST)) {
     app.use(express.static(CLIENT_DIST, { maxAge: '1d' }));
@@ -80,14 +113,17 @@ export function createApp() {
 
   // Global error handler (never leaks stack traces in production)
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.message.includes('Invalid file type') || err.message.includes('File too large')
-      ? 400
-      : 500;
+    const status =
+      err.message.includes('Invalid file type') || err.message.includes('File too large')
+        ? 400
+        : err.message.includes('CORS')
+        ? 403
+        : 500;
     if (env.nodeEnv !== 'production') {
       console.error('[server error]', err);
     }
     res.status(status).json({
-      error: status === 400 ? err.message : 'An unexpected server error occurred.',
+      error: status < 500 ? err.message : 'An unexpected server error occurred.',
     });
   });
 

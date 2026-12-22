@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, BedDouble, MapPin, ShieldCheck, Snowflake } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
+import { temporaryHospitalityVisuals } from '../../config/brandAssets';
 import type { SiteContent } from '../../types/site';
 import './Hero.css';
 
@@ -33,7 +34,7 @@ export const Hero: React.FC<HeroProps> = ({
     lang,
     lang === 'hi'
       ? 'गोवर्धन परिक्रमा मार्ग, आन्यौर में शांत, स्वच्छ और परिवार-अनुकूल आतिथ्य।'
-      : 'Peaceful spiritual hospitality on Govardhan Parikrama Marg, Anyor, Braj Bhoomi.'
+      : 'Peaceful hospitality on Govardhan Parikrama Marg, Anyor, Braj Bhoomi.'
   );
 
   const highlights = [
@@ -43,12 +44,12 @@ export const Hero: React.FC<HeroProps> = ({
     { icon: <ShieldCheck size={16} aria-hidden="true" />, label: t.hero.highlights.hospitality },
   ];
 
-  const hasRealPhoto = Boolean(heroImageUrl && !heroImageIsPlaceholder);
+  const hasUploadedPhoto = Boolean(heroImageUrl && !heroImageIsPlaceholder);
 
   return (
     <section id="home" className="hero">
       <div className="hero__backdrop" aria-hidden="true">
-        {hasRealPhoto ? (
+        {hasUploadedPhoto ? (
           <img
             src={heroImageUrl}
             alt=""
@@ -56,7 +57,29 @@ export const Hero: React.FC<HeroProps> = ({
             fetchPriority="high"
           />
         ) : (
-          <div className="hero__ambient-canvas" />
+          <picture className="hero__picture">
+            <source
+              media="(max-width: 767px)"
+              srcSet={temporaryHospitalityVisuals.heroMobile.webp}
+              type="image/webp"
+            />
+            <source
+              media="(max-width: 767px)"
+              srcSet={temporaryHospitalityVisuals.heroMobile.fallback}
+              type="image/jpeg"
+            />
+            <source
+              media="(min-width: 768px)"
+              srcSet={temporaryHospitalityVisuals.heroDesktop.webp}
+              type="image/webp"
+            />
+            <img
+              src={temporaryHospitalityVisuals.heroDesktop.fallback}
+              alt=""
+              className="hero__img"
+              fetchPriority="high"
+            />
+          </picture>
         )}
         <div className="hero__scrim" />
       </div>
@@ -78,13 +101,6 @@ export const Hero: React.FC<HeroProps> = ({
             </a>
           </div>
         </div>
-
-        {!hasRealPhoto && (
-          <div className="hero__photo-status" aria-hidden="true">
-            <span className="hero__photo-status-dot" />
-            <span>{t.hero.photoNotice}</span>
-          </div>
-        )}
       </div>
 
       <div className="hero__ledger">

@@ -56,10 +56,9 @@
   min-height: 320px;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  padding: 0.5rem;
+  padding: 0.45rem;
   background: var(--color-ivory);
-  border: 1px solid var(--color-border-gold);
-  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border-strong);
 }
 
 .location-folio__map iframe {

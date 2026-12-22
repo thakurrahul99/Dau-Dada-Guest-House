@@ -2,6 +2,7 @@ import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { useReveal } from '../../hooks/useReveal';
+import { temporaryHospitalityVisuals } from '../../config/brandAssets';
 import type { PropertySettings, SiteContent } from '../../types/site';
 import { EditorialMedia } from './EditorialMedia';
 import './AboutSection.css';
@@ -66,8 +67,9 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
               src={featureImageUrl}
               alt={heading}
               isPlaceholder={!featureImageUrl || featureImageIsPlaceholder}
+              fallbackVisualSrc={temporaryHospitalityVisuals.slideshowSlides[2].fallbackSrc}
+              fallbackWebpSrc={temporaryHospitalityVisuals.slideshowSlides[2].webpSrc}
               className="about-folio__img"
-              pendingCaption={t.gallery.placeholderBadge}
             />
           </div>
           <p className="about-folio__caption">

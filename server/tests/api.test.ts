@@ -190,10 +190,52 @@ describe('Shri Dau Dada Guest House API', () => {
     const ac = pub.rooms.find((r: { slug: string }) => r.slug === 'ac');
     assert.equal(ac.pricePerNight, 1450);
 
+    // Verify unified SPA routes, SEO routes, 404 API, ownerNotes, and invalid ObjectId
+    const enqListRes = await fetch(`${baseUrl}/api/admin/enquiries`, {
+      headers: { Cookie: adminCookie },
+    });
+    assert.equal(enqListRes.status, 200);
+    const { enquiries } = await enqListRes.json();
+    assert.ok(enquiries.length >= 1);
+
+    const noteRes = await fetch(`${baseUrl}/api/admin/enquiries/${enquiries[0]._id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ status: 'Contacted', ownerNotes: 'Verified via call' }),
+    });
+    assert.equal(noteRes.status, 200);
+    const noteBody = await noteRes.json();
+    assert.equal(noteBody.enquiry.ownerNotes, 'Verified via call');
+    assert.equal(noteBody.enquiry.status, 'Contacted');
+
+    const badIdRes = await fetch(`${baseUrl}/api/admin/rooms/not-an-object-id`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ totalCount: 10 }),
+    });
+    assert.equal(badIdRes.status, 400);
+
+    const api404 = await fetch(`${baseUrl}/api/non-existent-endpoint`);
+    assert.equal(api404.status, 404);
+
+    const robotsRes = await fetch(`${baseUrl}/robots.txt`);
+    assert.equal(robotsRes.status, 200);
+    const robotsTxt = await robotsRes.text();
+    assert.ok(robotsTxt.includes('Disallow: /admin'));
+
+    const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
+    assert.equal(sitemapRes.status, 200);
+
     const homeHtml = await fetch(`${baseUrl}/`);
     assert.equal(homeHtml.status, 200);
     assert.equal(homeHtml.headers.get('x-content-type-options'), 'nosniff');
     const adminHtml = await fetch(`${baseUrl}/admin`);
     assert.equal(adminHtml.status, 200);
+
+    const logoutRes = await fetch(`${baseUrl}/api/auth/logout`, {
+      method: 'POST',
+      headers: { Cookie: adminCookie },
+    });
+    assert.equal(logoutRes.status, 200);
   });
 });

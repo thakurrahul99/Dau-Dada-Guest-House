@@ -56,6 +56,8 @@ export const AdminDashboardPage: React.FC = () => {
 
   useEffect(() => {
     document.title = 'Owner Admin Console | Shri Dau Dada Guest House';
+    const robots = document.querySelector('meta[name="robots"]');
+    if (robots) robots.setAttribute('content', 'noindex, nofollow');
     authApi
       .me()
       .then((res) => setAdmin(res.admin))

@@ -1,56 +1,64 @@
 import React from 'react';
 import { defaultBrandAssets } from '../../config/brandAssets';
-import { useLanguage } from '../../context/LanguageContext';
 
 interface EditorialMediaProps {
   src?: string;
   alt: string;
   isPlaceholder?: boolean;
+  fallbackVisualSrc?: string;
+  fallbackWebpSrc?: string;
   className?: string;
   loading?: 'lazy' | 'eager';
-  pendingCaption?: string;
 }
 
 /**
- * Renders an authentic uploaded photograph cleanly, or a refined sandstone
- * architectural matte frame when a real property photograph is still pending.
+ * Renders an uploaded property photograph, an unlabelled architectural visual
+ * fallback when provided, or a clean sandstone emblem matte without text labels.
  */
 export const EditorialMedia: React.FC<EditorialMediaProps> = ({
   src,
   alt,
   isPlaceholder = false,
+  fallbackVisualSrc,
+  fallbackWebpSrc,
   className = '',
   loading = 'lazy',
-  pendingCaption,
 }) => {
-  const { lang } = useLanguage();
+  if (src && !isPlaceholder) {
+    return <img src={src} alt={alt} loading={loading} decoding="async" className={className} />;
+  }
 
-  if (!src || isPlaceholder) {
-    const label =
-      pendingCaption ||
-      (lang === 'hi'
-        ? 'वास्तविक फ़ोटो शीघ्र उपलब्ध होगी'
-        : 'Official Photograph Pending Upload');
-
-    return (
-      <div className={`editorial-photo-pending ${className}`} role="img" aria-label={alt}>
+  if (fallbackVisualSrc) {
+    return fallbackWebpSrc ? (
+      <picture style={{ display: 'block', width: '100%', height: '100%' }}>
+        <source srcSet={fallbackWebpSrc} type="image/webp" />
         <img
-          src={defaultBrandAssets.emblemSvg}
-          alt=""
-          aria-hidden="true"
-          className="editorial-photo-pending__crest"
+          src={fallbackVisualSrc}
+          alt={alt}
+          loading={loading}
+          decoding="async"
+          className={className}
         />
-        <span className="editorial-photo-pending__label">{label}</span>
-      </div>
+      </picture>
+    ) : (
+      <img
+        src={fallbackVisualSrc}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        className={className}
+      />
     );
   }
 
   return (
-    <img
-      src={src}
-      alt={alt}
-      loading={loading}
-      className={className}
-    />
+    <div className={`editorial-photo-pending ${className}`} role="img" aria-label={alt}>
+      <img
+        src={defaultBrandAssets.emblemSvg}
+        alt=""
+        aria-hidden="true"
+        className="editorial-photo-pending__crest"
+      />
+    </div>
   );
 };

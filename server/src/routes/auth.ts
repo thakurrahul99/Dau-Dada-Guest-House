@@ -13,6 +13,16 @@ import { env } from '../config/env.js';
 
 const router = Router();
 
+function getCookieOptions() {
+  const isCrossSiteNone = env.cookieSameSite === 'none';
+  return {
+    httpOnly: true,
+    sameSite: env.cookieSameSite,
+    secure: env.nodeEnv === 'production' || isCrossSiteNone,
+    path: '/',
+  } as const;
+}
+
 const loginSchema = z.object({
   email: z.string().email().trim().toLowerCase(),
   password: z.string().min(6).max(128),
@@ -49,11 +59,8 @@ router.post('/login', loginRateLimiter, async (req, res) => {
   });
 
   res.cookie(AUTH_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
+    ...getCookieOptions(),
     maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: '/',
   });
 
   res.json({
@@ -67,12 +74,7 @@ router.post('/login', loginRateLimiter, async (req, res) => {
 });
 
 router.post('/logout', (_req, res) => {
-  res.clearCookie(AUTH_COOKIE_NAME, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
-    path: '/',
-  });
+  res.clearCookie(AUTH_COOKIE_NAME, getCookieOptions());
   res.json({ ok: true });
 });
 

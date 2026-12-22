@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Upload } from 'lucide-react';
+import { Trash2, Upload } from 'lucide-react';
 import { adminApi } from '../../api/client';
 import type { RoomCategory } from '../../types/site';
 
@@ -76,6 +76,32 @@ export const RoomsPanel: React.FC = () => {
     }
   };
 
+  const handleRemoveImage = async (room: RoomCategory, idxToRemove: number) => {
+    setFeedback(null);
+    const remaining = room.images.filter((_, idx) => idx !== idxToRemove);
+    const nextImages =
+      remaining.length > 0
+        ? remaining
+        : [
+            {
+              url:
+                room.slug === 'ac'
+                  ? '/placeholders/room-ac-placeholder.svg'
+                  : '/placeholders/room-nonac-placeholder.svg',
+              publicId: `placeholder:room-${room.slug}`,
+              isPlaceholder: true,
+              alt: { en: room.name.en, hi: room.name.hi },
+            },
+          ];
+    try {
+      const res = await adminApi.updateRoom(room._id, { images: nextImages });
+      setRooms((prev) => prev.map((r) => (r._id === room._id ? res.room : r)));
+      setFeedback({ type: 'ok', msg: 'Room image updated.' });
+    } catch (err) {
+      setFeedback({ type: 'err', msg: err instanceof Error ? err.message : 'Failed to remove image.' });
+    }
+  };
+
   const combinedTotal = rooms.reduce((sum, r) => sum + (r.totalCount || 0), 0);
 
   return (
@@ -115,12 +141,25 @@ export const RoomsPanel: React.FC = () => {
             </label>
           </div>
 
-          {room.images?.[0] && (
+          {room.images?.length > 0 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-              <img src={room.images[0].url} alt={room.name.en} className="admin-thumb" />
-              {room.images[0].isPlaceholder && (
-                <span className="badge badge--warning">Currently using temporary placeholder</span>
-              )}
+              {room.images.map((img, idx) => (
+                <div key={`${img.url}-${idx}`} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <img src={img.url} alt={room.name.en} className="admin-thumb" />
+                  {img.isPlaceholder ? (
+                    <span className="badge badge--warning">Placeholder</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn--outline-dark btn--sm"
+                      onClick={() => handleRemoveImage(room, idx)}
+                      aria-label={`Remove photo ${idx + 1}`}
+                    >
+                      <Trash2 size={14} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              ))}
             </div>
           )}
 

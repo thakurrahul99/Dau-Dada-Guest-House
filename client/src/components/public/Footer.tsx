@@ -47,11 +47,11 @@ export const Footer: React.FC<FooterProps> = ({ settings, content }) => {
           <h3 className="site-footer__heading">{t.footer.quickLinks}</h3>
           <ul className="site-footer__links">
             <li><a href="#home">{t.nav.home}</a></li>
+            <li><a href="#about">{t.nav.about}</a></li>
             <li><a href="#rooms">{t.nav.rooms}</a></li>
             <li><a href="#facilities">{t.nav.facilities}</a></li>
             <li><a href="#nearby">{t.nav.nearby}</a></li>
-            <li><a href="#gallery">{t.nav.gallery}</a></li>
-            <li><a href="#about">{t.nav.about}</a></li>
+            <li><a href="#contact">{t.nav.contact}</a></li>
             <li><a href="#book">{t.nav.bookNow}</a></li>
           </ul>
         </div>

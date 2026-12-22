@@ -1,9 +1,10 @@
 /**
- * Central Brand Asset Configuration
+ * Central Brand & Temporary Visual Asset Configuration
  * ----------------------------------------------------------------------------
- * Replace these paths (or configure custom logo URLs in the Owner Admin
- * Property Settings) when official photographs or a supplied logo file arrive.
- * Layouts automatically respect these asset references without structural edits.
+ * 1. Brand logos can be replaced here or overridden live in Admin -> Property Settings.
+ * 2. Temporary architectural visuals in /temp-visuals/ are used ONLY until official
+ *    property photographs are uploaded via Admin -> Gallery / Rooms. Replacing them
+ *    requires zero layout changes.
  */
 export interface BrandAssetConfig {
   logoLightSvg: string;
@@ -23,4 +24,51 @@ export const defaultBrandAssets: BrandAssetConfig = {
   emblemSvg: '/brand/emblem.svg',
   emblemPng: '/brand/emblem.png',
   faviconSvg: '/brand/favicon.svg',
+};
+
+export interface TemporaryVisualSlide {
+  id: string;
+  webpSrc: string;
+  fallbackSrc: string;
+  title: { en: string; hi: string };
+}
+
+export const temporaryHospitalityVisuals = {
+  heroDesktop: {
+    webp: '/temp-visuals/hero-desktop.webp',
+    fallback: '/temp-visuals/hero-desktop.jpg',
+  },
+  heroMobile: {
+    webp: '/temp-visuals/hero-mobile.webp',
+    fallback: '/temp-visuals/hero-mobile.jpg',
+  },
+  slideshowSlides: [
+    {
+      id: 'temp-exterior',
+      webpSrc: '/temp-visuals/hero-desktop.webp',
+      fallbackSrc: '/temp-visuals/hero-desktop.jpg',
+      title: {
+        en: 'Shri Dau Dada Guest House Courtyard',
+        hi: 'श्री दाऊ दादा गेस्ट हाउस प्रांगण',
+      },
+    },
+    {
+      id: 'temp-suite',
+      webpSrc: '/temp-visuals/suite-interior.webp',
+      fallbackSrc: '/temp-visuals/suite-interior.jpg',
+      title: {
+        en: 'Guest Suite Interior',
+        hi: 'अतिथि कक्ष आंतरिक दृश्य',
+      },
+    },
+    {
+      id: 'temp-verandah',
+      webpSrc: '/temp-visuals/courtyard-dawn.webp',
+      fallbackSrc: '/temp-visuals/courtyard-dawn.jpg',
+      title: {
+        en: 'Morning Verandah',
+        hi: 'प्रातःकालीन बरामदा',
+      },
+    },
+  ] satisfies TemporaryVisualSlide[],
 };

@@ -10,14 +10,21 @@ export const EnquiriesPanel: React.FC = () => {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('newest');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
 
   const load = () => {
     setLoading(true);
+    setFeedback(null);
     adminApi
       .getEnquiries({ status: statusFilter, search, sort })
       .then((res) => setEnquiries(res.enquiries))
-      .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load enquiries.'))
+      .catch((err) =>
+        setFeedback({
+          type: 'err',
+          msg: err instanceof Error ? err.message : 'Unable to load enquiries.',
+        })
+      )
       .finally(() => setLoading(false));
   };
 
@@ -26,11 +33,37 @@ export const EnquiriesPanel: React.FC = () => {
   }, [statusFilter, sort]);
 
   const handleStatusChange = async (id: string, status: EnquiryStatus) => {
+    setFeedback(null);
     try {
       const res = await adminApi.updateEnquiry(id, { status });
       setEnquiries((prev) => prev.map((e) => (e._id === id ? res.enquiry : e)));
+      setFeedback({ type: 'ok', msg: `Status updated to ${status}.` });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update status.');
+      setFeedback({
+        type: 'err',
+        msg: err instanceof Error ? err.message : 'Failed to update status.',
+      });
+    }
+  };
+
+  const handleNoteChange = (id: string, ownerNotes: string) => {
+    setEnquiries((prev) => prev.map((e) => (e._id === id ? { ...e, ownerNotes } : e)));
+  };
+
+  const handleSaveNote = async (eq: EnquiryRecord) => {
+    setFeedback(null);
+    setSavingNoteId(eq._id);
+    try {
+      const res = await adminApi.updateEnquiry(eq._id, { ownerNotes: eq.ownerNotes || '' });
+      setEnquiries((prev) => prev.map((e) => (e._id === eq._id ? res.enquiry : e)));
+      setFeedback({ type: 'ok', msg: `Owner note saved for ${eq.fullName}.` });
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        msg: err instanceof Error ? err.message : 'Failed to save owner note.',
+      });
+    } finally {
+      setSavingNoteId(null);
     }
   };
 
@@ -65,7 +98,9 @@ export const EnquiriesPanel: React.FC = () => {
         </div>
       </div>
 
-      {error && <div className="admin-toast admin-toast--err">{error}</div>}
+      {feedback && (
+        <div className={`admin-toast admin-toast--${feedback.type}`}>{feedback.msg}</div>
+      )}
 
       {loading ? (
         <p>Loading enquiries...</p>
@@ -81,7 +116,7 @@ export const EnquiriesPanel: React.FC = () => {
                 <th>Stay Dates</th>
                 <th>Category</th>
                 <th>Rooms / Guests</th>
-                <th>Submitted</th>
+                <th>Owner Notes</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -90,9 +125,12 @@ export const EnquiriesPanel: React.FC = () => {
                 <tr key={eq._id}>
                   <td>
                     <strong>{eq.fullName}</strong>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--color-ink-subtle)' }}>
+                      {new Date(eq.createdAt).toLocaleDateString()}
+                    </div>
                     {eq.specialRequests && (
                       <div style={{ fontSize: '0.78rem', color: 'var(--color-ink-muted)' }}>
-                        Note: {eq.specialRequests}
+                        Request: {eq.specialRequests}
                       </div>
                     )}
                   </td>
@@ -113,7 +151,34 @@ export const EnquiriesPanel: React.FC = () => {
                   <td>
                     {eq.numRooms} / {eq.numGuests}
                   </td>
-                  <td>{new Date(eq.createdAt).toLocaleDateString()}</td>
+                  <td>
+                    <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', minWidth: '180px' }}>
+                      <input
+                        type="text"
+                        aria-label={`Owner notes for ${eq.fullName}`}
+                        value={eq.ownerNotes || ''}
+                        maxLength={500}
+                        placeholder="Add internal note..."
+                        onChange={(e) => handleNoteChange(eq._id, e.target.value)}
+                        style={{
+                          flex: 1,
+                          minWidth: '110px',
+                          padding: '0.35rem 0.55rem',
+                          borderRadius: '4px',
+                          border: '1px solid var(--color-sandstone-muted)',
+                          fontSize: '0.8rem',
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn--outline-dark btn--sm"
+                        disabled={savingNoteId === eq._id}
+                        onClick={() => handleSaveNote(eq)}
+                      >
+                        {savingNoteId === eq._id ? '...' : 'Save'}
+                      </button>
+                    </div>
+                  </td>
                   <td>
                     <select
                       aria-label={`Status for ${eq.fullName}`}

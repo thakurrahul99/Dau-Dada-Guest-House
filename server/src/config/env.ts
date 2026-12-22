@@ -7,10 +7,19 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
+function resolveCookieSameSite(): 'lax' | 'none' | 'strict' {
+  const raw = (process.env.COOKIE_SAME_SITE || '').toLowerCase();
+  if (raw === 'none' || raw === 'lax' || raw === 'strict') return raw;
+  // Default to 'none' in production when frontend & backend are split (e.g. Vercel + Render)
+  return process.env.NODE_ENV === 'production' ? 'none' : 'lax';
+}
+
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT || 5000),
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  siteUrl: (process.env.SITE_URL || '').replace(/\/$/, ''),
+  cookieSameSite: resolveCookieSameSite(),
   mongodbUri: process.env.MONGODB_URI || '',
   useMemoryDb: process.env.USE_MEMORY_DB !== 'false',
   jwtSecret:

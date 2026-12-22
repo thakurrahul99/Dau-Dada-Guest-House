@@ -77,17 +77,27 @@ export const GalleryPanel: React.FC = () => {
   const handleMove = async (idx: number, dir: -1 | 1) => {
     const target = idx + dir;
     if (target < 0 || target >= items.length) return;
+    const prevItems = items;
     const next = [...items];
     const [moved] = next.splice(idx, 1);
     next.splice(target, 0, moved);
     setItems(next);
-    await adminApi.reorderGallery(next.map((i) => i._id));
+    try {
+      await adminApi.reorderGallery(next.map((i) => i._id));
+    } catch (err) {
+      setItems(prevItems);
+      setFeedback({ type: 'err', msg: err instanceof Error ? err.message : 'Reorder failed.' });
+    }
   };
 
   const handleDelete = async (id: string) => {
-    await adminApi.deleteGalleryItem(id);
-    setItems((prev) => prev.filter((i) => i._id !== id));
-    setFeedback({ type: 'ok', msg: 'Gallery item deleted.' });
+    try {
+      await adminApi.deleteGalleryItem(id);
+      setItems((prev) => prev.filter((i) => i._id !== id));
+      setFeedback({ type: 'ok', msg: 'Gallery item deleted.' });
+    } catch (err) {
+      setFeedback({ type: 'err', msg: err instanceof Error ? err.message : 'Delete failed.' });
+    }
   };
 
   return (

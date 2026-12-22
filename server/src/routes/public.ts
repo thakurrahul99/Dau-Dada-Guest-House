@@ -30,6 +30,8 @@ router.get('/site-data', async (_req, res) => {
   });
 });
 
+const YMD_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
 const enquirySchema = z.object({
   fullName: z.string().trim().min(2, 'Full name is required').max(120),
   mobile: z
@@ -39,8 +41,14 @@ const enquirySchema = z.object({
     .refine((val) => /^(\+91)?[6-9]\d{9}$/.test(val), {
       message: 'Please enter a valid 10-digit Indian mobile number.',
     }),
-  checkIn: z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'Invalid check-in date.'),
-  checkOut: z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'Invalid check-out date.'),
+  checkIn: z
+    .string()
+    .trim()
+    .refine((v) => YMD_REGEX.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)), 'Invalid check-in date.'),
+  checkOut: z
+    .string()
+    .trim()
+    .refine((v) => YMD_REGEX.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)), 'Invalid check-out date.'),
   roomType: z.enum(['ac', 'non-ac']),
   numRooms: z.coerce.number().int().min(1).max(27),
   numGuests: z.coerce.number().int().min(1).max(100),
@@ -48,8 +56,13 @@ const enquirySchema = z.object({
   language: z.enum(['en', 'hi']).optional().default('en'),
 });
 
-function formatDateYmd(d: Date): string {
-  return d.toISOString().slice(0, 10);
+function getTodayIstYmd(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
 }
 
 router.post('/enquiries', enquiryRateLimiter, async (req, res) => {
@@ -63,13 +76,9 @@ router.post('/enquiries', enquiryRateLimiter, async (req, res) => {
   }
 
   const data = parsed.data;
-  const checkInDate = new Date(data.checkIn);
-  const checkOutDate = new Date(data.checkOut);
-
-  // Compare calendar dates (UTC YYYY-MM-DD) to avoid timezone off-by-one rejection
-  const todayStr = formatDateYmd(new Date());
-  const checkInStr = formatDateYmd(checkInDate);
-  const checkOutStr = formatDateYmd(checkOutDate);
+  const checkInStr = data.checkIn;
+  const checkOutStr = data.checkOut;
+  const todayStr = getTodayIstYmd();
 
   if (checkInStr < todayStr) {
     res.status(400).json({ error: 'Check-in date cannot be in the past.' });
@@ -80,7 +89,10 @@ router.post('/enquiries', enquiryRateLimiter, async (req, res) => {
     return;
   }
 
-  // Duplicate prevention within a short window (same mobile + dates + roomType within 15 minutes)
+  const checkInDate = new Date(`${checkInStr}T00:00:00.000Z`);
+  const checkOutDate = new Date(`${checkOutStr}T00:00:00.000Z`);
+
+  // Duplicate prevention within 15 minutes for identical guest mobile + dates + roomType + numRooms
   const dedupeKey = crypto
     .createHash('sha256')
     .update(`${data.mobile}|${checkInStr}|${checkOutStr}|${data.roomType}|${data.numRooms}`)

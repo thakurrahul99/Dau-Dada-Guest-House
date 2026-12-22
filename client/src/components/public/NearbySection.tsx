@@ -33,7 +33,7 @@ export const NearbySection: React.FC<NearbySectionProps> = ({ places }) => {
               {t.nearby.verifiedDistanceLabel} {place.distanceText}
             </span>
           ) : (
-            <span className="nearby-meta--pending">{t.nearby.distancePending}</span>
+            <span>{t.nearby.regionFallback}</span>
           )}
         </div>
 
@@ -78,7 +78,6 @@ export const NearbySection: React.FC<NearbySectionProps> = ({ places }) => {
                 alt={pickLang(leadPlace.name, lang)}
                 isPlaceholder={leadPlace.isPlaceholder}
                 className="nearby-media-img"
-                pendingCaption={t.gallery.placeholderBadge}
               />
             </div>
             {renderPlaceBody(leadPlace, true)}
@@ -95,7 +94,6 @@ export const NearbySection: React.FC<NearbySectionProps> = ({ places }) => {
                     alt={pickLang(place.name, lang)}
                     isPlaceholder={place.isPlaceholder}
                     className="nearby-media-img"
-                    pendingCaption={t.gallery.placeholderBadge}
                   />
                 </div>
                 {renderPlaceBody(place, false)}

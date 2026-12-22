@@ -1,4 +1,5 @@
-import { Router } from 'express';
+import { Router, type Request, type Response, type NextFunction } from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { requireAdminAuth, requireRole } from '../middleware/auth.js';
 import { imageUpload } from '../middleware/upload.js';
@@ -14,6 +15,16 @@ const router = Router();
 
 // Every admin route requires authenticated owner/staff session
 router.use(requireAdminAuth);
+
+function validateObjectId(req: Request, res: Response, next: NextFunction): void {
+  if (req.params.id && !mongoose.isValidObjectId(req.params.id)) {
+    res.status(400).json({ error: 'Invalid resource ID.' });
+    return;
+  }
+  next();
+}
+
+router.param('id', (req, res, next) => validateObjectId(req, res, next));
 
 const bilingualSchema = z.object({
   en: z.string().trim().max(2000).default(''),
@@ -178,7 +189,12 @@ router.put('/rooms/:id', requireRole('owner', 'staff'), async (req, res) => {
   room.maintenanceCount = nextMaintenance;
   if (data.availabilityStatus) room.availabilityStatus = data.availabilityStatus;
   if (data.isActive !== undefined) room.isActive = data.isActive;
-  if (data.images) room.images = data.images;
+  if (data.images) {
+    const nextIds = new Set(data.images.map((i) => i.publicId).filter(Boolean));
+    const removed = room.images.filter((i) => i.publicId && !nextIds.has(i.publicId));
+    await Promise.all(removed.map((i) => deleteUploadedImage(i.publicId)));
+    room.images = data.images;
+  }
 
   await room.save();
   res.json({ room });

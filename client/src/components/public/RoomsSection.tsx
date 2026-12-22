@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, Snowflake, Sun } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { useReveal } from '../../hooks/useReveal';
+import { temporaryHospitalityVisuals } from '../../config/brandAssets';
 import type { RoomCategory } from '../../types/site';
 import { EditorialMedia } from './EditorialMedia';
 import './RoomsSection.css';
@@ -62,8 +63,17 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomT
                     src={primaryImage?.url}
                     alt={pickLang(primaryImage?.alt, lang, pickLang(room.name, lang))}
                     isPlaceholder={isPlaceholder}
+                    fallbackVisualSrc={
+                      room.slug === 'ac'
+                        ? temporaryHospitalityVisuals.slideshowSlides[1].fallbackSrc
+                        : temporaryHospitalityVisuals.slideshowSlides[2].fallbackSrc
+                    }
+                    fallbackWebpSrc={
+                      room.slug === 'ac'
+                        ? temporaryHospitalityVisuals.slideshowSlides[1].webpSrc
+                        : temporaryHospitalityVisuals.slideshowSlides[2].webpSrc
+                    }
                     className="room-showcase__img"
-                    pendingCaption={t.gallery.placeholderBadge}
                   />
                   <span className={`badge ${status.cls} room-showcase__status`}>
                     <CheckCircle2 size={13} aria-hidden="true" />

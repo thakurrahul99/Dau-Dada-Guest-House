@@ -87,9 +87,13 @@ export const NearbyPanel: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    await adminApi.deleteNearbyPlace(id);
-    setPlaces((prev) => prev.filter((p) => p._id !== id));
-    setFeedback({ type: 'ok', msg: 'Destination removed.' });
+    try {
+      await adminApi.deleteNearbyPlace(id);
+      setPlaces((prev) => prev.filter((p) => p._id !== id));
+      setFeedback({ type: 'ok', msg: 'Destination removed.' });
+    } catch (err) {
+      setFeedback({ type: 'err', msg: err instanceof Error ? err.message : 'Delete failed.' });
+    }
   };
 
   return (

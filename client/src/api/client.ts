@@ -21,6 +21,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     credentials: 'include',
     ...init,
     headers: {
+      'X-Requested-With': 'XMLHttpRequest',
       ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...(init.headers || {}),
     },
