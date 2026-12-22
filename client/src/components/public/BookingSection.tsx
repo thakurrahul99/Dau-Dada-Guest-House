@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, ExternalLink, MessageCircle } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { useReveal } from '../../hooks/useReveal';
 import { publicApi } from '../../api/client';
 import './BookingSection.css';
 
@@ -34,7 +33,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   whatsappNumber = '+91 9997544294',
 }) => {
   const { lang, t } = useLanguage();
-  const { ref, visible } = useReveal<HTMLElement>();
 
   const [form, setForm] = useState<FormState>({
     fullName: '',
@@ -146,11 +144,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   };
 
   return (
-    <section
-      id="book"
-      ref={ref}
-      className={`section section--ivory booking-section reveal ${visible ? 'is-visible' : ''}`}
-    >
+    <section id="book" className="section section--ivory booking-section">
       <div className="container">
         <div className="booking-folio">
           <div className="booking-concierge">

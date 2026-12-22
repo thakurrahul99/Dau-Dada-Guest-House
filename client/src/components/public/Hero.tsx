@@ -88,6 +88,9 @@ export const Hero: React.FC<HeroProps> = ({
 
       <div className="container hero__layout">
         <div className="hero__editorial">
+          <p className="hero__devotional" lang="hi">
+            जय दाऊ दादा की • राधे राधे
+          </p>
           <p className="hero__eyebrow">{t.hero.eyebrow}</p>
           <h1 className="hero__title">{heading}</h1>
           <p className="hero__tagline">{tagline}</p>

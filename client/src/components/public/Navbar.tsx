@@ -38,9 +38,8 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
     { href: '#contact', label: t.nav.contact },
   ];
 
-  const lightLogo = settings?.logoOverrides?.lightUrl || defaultBrandAssets.logoLightSvg;
   const darkLogo = settings?.logoOverrides?.darkUrl || defaultBrandAssets.logoDarkSvg;
-  const logoSrc = scrolled ? lightLogo : darkLogo;
+  const logoSrc = darkLogo;
 
   return (
     <header className={`site-nav ${scrolled ? 'site-nav--scrolled' : ''}`}>

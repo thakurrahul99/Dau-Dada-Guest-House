@@ -5,6 +5,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { FALLBACK_SITE_DATA } from '../config/fallbackSiteData';
 import type { PublicSiteData } from '../types/site';
 import { PublicPageSkeleton } from '../components/common/Skeleton';
+import { SacredDivider } from '../components/common/SacredMotifs';
+import { ParikramaPath } from '../components/public/ParikramaPath';
 import { Navbar } from '../components/public/Navbar';
 import { Hero } from '../components/public/Hero';
 import { CinematicSlideshow } from '../components/public/CinematicSlideshow';
@@ -129,7 +131,7 @@ export const HomePage: React.FC = () => {
         {loading && !displayData && <PublicPageSkeleton />}
 
         {displayData && (
-          <>
+          <ParikramaPath>
             <CinematicSlideshow items={displayData.gallery} excludeId={realExteriorPhoto?._id} />
             <AboutSection
               content={displayData.content}
@@ -137,19 +139,21 @@ export const HomePage: React.FC = () => {
               featureImageUrl={realAboutPhoto?.imageUrl || realExteriorPhoto?.imageUrl}
               featureImageIsPlaceholder={!(realAboutPhoto || realExteriorPhoto)}
             />
+            <SacredDivider variant="plough" />
             <RoomsSection
               rooms={displayData.rooms}
               onSelectRoomType={(roomType) => setSelectedRoomType(roomType)}
             />
             <FacilitiesSection facilities={displayData.facilities} />
             {displayData.nearbyPlaces.length > 0 && <NearbySection places={displayData.nearbyPlaces} />}
+            <SacredDivider variant="lotus" />
             <LocationSection settings={displayData.settings} content={displayData.content} />
             <BookingSection
               selectedRoomType={selectedRoomType}
               onChangeRoomType={setSelectedRoomType}
               whatsappNumber={displayData.settings?.whatsappNumber}
             />
-          </>
+          </ParikramaPath>
         )}
       </main>
       <Footer

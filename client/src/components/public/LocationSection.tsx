@@ -2,7 +2,6 @@ import React from 'react';
 import { ExternalLink, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
-import { useReveal } from '../../hooks/useReveal';
 import type { PropertySettings, SiteContent } from '../../types/site';
 import './LocationSection.css';
 
@@ -13,7 +12,6 @@ interface LocationSectionProps {
 
 export const LocationSection: React.FC<LocationSectionProps> = ({ settings, content }) => {
   const { lang, t } = useLanguage();
-  const { ref, visible } = useReveal<HTMLElement>();
 
   const address = pickLang(settings?.address, lang, t.location.parikramaNote);
   const contactDesc = pickLang(content?.contactDescription, lang);
@@ -27,11 +25,7 @@ export const LocationSection: React.FC<LocationSectionProps> = ({ settings, cont
     'https://maps.google.com/maps?q=27.4731875,77.4504375&t=&z=16&ie=UTF8&iwloc=&output=embed';
 
   return (
-    <section
-      id="contact"
-      ref={ref}
-      className={`section section--sandstone location-section reveal ${visible ? 'is-visible' : ''}`}
-    >
+    <section id="contact" className="section section--sandstone location-section">
       <div className="container location-folio">
         <div className="location-folio__info">
           <span className="section-eyebrow">{t.location.eyebrow}</span>

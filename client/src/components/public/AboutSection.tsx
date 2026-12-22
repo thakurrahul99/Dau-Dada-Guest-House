@@ -1,7 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
-import { useReveal } from '../../hooks/useReveal';
 import { temporaryHospitalityVisuals } from '../../config/brandAssets';
 import type { PropertySettings, SiteContent } from '../../types/site';
 import { EditorialMedia } from './EditorialMedia';
@@ -21,7 +20,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   featureImageIsPlaceholder = true,
 }) => {
   const { lang, t } = useLanguage();
-  const { ref, visible } = useReveal<HTMLElement>();
 
   const heading = pickLang(
     content?.aboutHeading,
@@ -51,14 +49,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   ];
 
   return (
-    <section
-      id="about"
-      ref={ref}
-      className={`section section--cream about-section reveal ${visible ? 'is-visible' : ''}`}
-    >
+    <section id="about" className="section section--cream about-section">
       <div className="container about-folio">
         <div className="about-folio__media-col">
-          <div className="about-folio__frame">
+          <div className="about-folio__frame editorial-media--arch">
             <EditorialMedia
               src={featureImageUrl}
               alt={heading}

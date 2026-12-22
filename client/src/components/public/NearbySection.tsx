@@ -2,7 +2,6 @@ import React from 'react';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
-import { useReveal } from '../../hooks/useReveal';
 import type { NearbyPlace } from '../../types/site';
 import { EditorialMedia } from './EditorialMedia';
 import './NearbySection.css';
@@ -13,16 +12,11 @@ interface NearbySectionProps {
 
 export const NearbySection: React.FC<NearbySectionProps> = ({ places }) => {
   const { lang, t } = useLanguage();
-  const { ref, visible } = useReveal<HTMLElement>();
 
   if (places.length === 0) return null;
 
   return (
-    <section
-      id="nearby"
-      ref={ref}
-      className={`section section--ivory nearby-section reveal ${visible ? 'is-visible' : ''}`}
-    >
+    <section id="nearby" className="section section--ivory nearby-section">
       <div className="container">
         <div className="section-header section-header--split">
           <div>

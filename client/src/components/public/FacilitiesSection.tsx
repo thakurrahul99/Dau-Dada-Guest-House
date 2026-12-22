@@ -1,7 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
-import { useReveal } from '../../hooks/useReveal';
 import { defaultBrandAssets } from '../../config/brandAssets';
 import type { Facility } from '../../types/site';
 import { FacilityIcon } from './FacilityIcon';
@@ -13,16 +12,11 @@ interface FacilitiesSectionProps {
 
 export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({ facilities }) => {
   const { lang, t } = useLanguage();
-  const { ref, visible } = useReveal<HTMLElement>();
 
   if (facilities.length === 0) return null;
 
   return (
-    <section
-      id="facilities"
-      ref={ref}
-      className={`section section--cream facilities-section reveal ${visible ? 'is-visible' : ''}`}
-    >
+    <section id="facilities" className="section section--cream facilities-section">
       <div className="container facilities-layout">
         <div className="facilities-intro">
           <span className="section-eyebrow">{t.facilities.eyebrow}</span>

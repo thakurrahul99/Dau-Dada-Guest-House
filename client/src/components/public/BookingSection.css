@@ -10,8 +10,8 @@
 
 .booking-concierge {
   min-width: 0;
-  background: linear-gradient(160deg, #3c101d 0%, #2a0913 100%);
-  color: var(--color-ivory);
+  background: linear-gradient(160deg, var(--color-neelambar) 0%, var(--color-neelambar-deep) 100%);
+  color: var(--color-on-dark);
   padding: clamp(1.35rem, 4vw, 3.25rem);
   display: grid;
   gap: 1.05rem;
@@ -25,37 +25,37 @@
   font-size: 0.72rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: var(--color-gold-bright);
+  letter-spacing: 0.16em;
+  color: var(--color-genda-bright);
 }
 
 .booking-concierge__eyebrow::before {
   content: '';
   width: 1.5rem;
-  height: 1px;
-  background: var(--color-gold-bright);
+  height: 1.5px;
+  background: var(--color-genda-bright);
 }
 
 .booking-concierge__title {
   font-size: var(--text-2xl);
-  color: var(--color-ivory);
+  color: var(--color-on-dark);
 }
 
 .booking-concierge__subtitle {
-  color: rgba(251, 248, 242, 0.82);
+  color: var(--color-on-dark-muted);
   font-size: var(--text-sm);
   line-height: 1.72;
 }
 
 .booking-steps {
-  border-top: 1px solid rgba(212, 173, 99, 0.28);
-  border-bottom: 1px solid rgba(212, 173, 99, 0.28);
+  border-top: 1px solid var(--color-genda-rule);
+  border-bottom: 1px solid var(--color-genda-rule);
   padding-block: 1.15rem;
 }
 
 .booking-steps__heading {
   font-size: var(--text-lg);
-  color: var(--color-gold-bright);
+  color: var(--color-genda-bright);
   margin-bottom: 0.65rem;
 }
 
@@ -65,13 +65,13 @@
   display: grid;
   gap: 0.45rem;
   font-size: var(--text-xs);
-  color: rgba(251, 248, 242, 0.88);
+  color: var(--color-on-dark-muted);
   line-height: 1.6;
 }
 
 .booking-disclaimer {
   font-size: 0.76rem;
-  color: rgba(251, 248, 242, 0.72);
+  color: var(--color-on-dark-subtle);
   line-height: 1.65;
 }
 
@@ -137,8 +137,8 @@
 .form-field textarea:focus {
   outline: none;
   background: var(--color-surface);
-  border-color: var(--color-burgundy);
-  box-shadow: 0 0 0 3px rgba(74, 21, 37, 0.1);
+  border-color: var(--color-yamuna);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .form-field input[aria-invalid='true'],

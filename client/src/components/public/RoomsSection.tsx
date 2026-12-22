@@ -2,7 +2,6 @@ import React from 'react';
 import { ArrowRight, CheckCircle2, Snowflake, Sun } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
-import { useReveal } from '../../hooks/useReveal';
 import { temporaryHospitalityVisuals } from '../../config/brandAssets';
 import type { RoomCategory } from '../../types/site';
 import { EditorialMedia } from './EditorialMedia';
@@ -15,7 +14,6 @@ interface RoomsSectionProps {
 
 export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomType }) => {
   const { lang, t } = useLanguage();
-  const { ref, visible } = useReveal<HTMLElement>();
 
   const getStatusBadge = (room: RoomCategory) => {
     if (room.availabilityStatus === 'maintenance') {
@@ -31,11 +29,7 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomT
   };
 
   return (
-    <section
-      id="rooms"
-      ref={ref}
-      className={`section section--ivory rooms-section reveal ${visible ? 'is-visible' : ''}`}
-    >
+    <section id="rooms" className="section section--ivory rooms-section">
       <div className="container">
         <div className="section-header section-header--split">
           <div>
@@ -58,7 +52,7 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomT
                 key={room._id}
                 className={`room-showcase ${reversed ? 'room-showcase--reversed' : ''}`}
               >
-                <div className="room-showcase__media">
+                <div className="room-showcase__media editorial-media--arch">
                   <EditorialMedia
                     src={primaryImage?.url}
                     alt={pickLang(primaryImage?.alt, lang, pickLang(room.name, lang))}

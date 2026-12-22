@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Global Styles — Editorial Luxury Braj Hospitality
+   Global Styles — Shri Dau Dada Guest House ("Neelambar" Identity)
    ========================================================================== */
 
 *,
@@ -16,18 +16,18 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--color-ivory);
+  background-color: var(--color-chandan);
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-base);
-  line-height: 1.7;
+  line-height: 1.68;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
 html[lang='hi'] body {
   font-family: var(--font-hi-body);
-  line-height: 1.78;
+  line-height: 1.76;
 }
 
 h1,
@@ -37,10 +37,11 @@ h4,
 .font-display {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-  color: var(--color-burgundy);
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: 0.01em;
+  color: var(--color-giriraj);
+  padding-block: 0.04em;
 }
 
 html[lang='hi'] h1,
@@ -49,9 +50,10 @@ html[lang='hi'] h3,
 html[lang='hi'] h4,
 html[lang='hi'] .font-display {
   font-family: var(--font-hi-display);
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0;
-  line-height: 1.24;
+  line-height: 1.32;
+  padding-block: 0.08em;
 }
 
 p {
@@ -82,7 +84,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-gold);
+  outline: 2px solid var(--color-genda);
   outline-offset: 3px;
 }
 
@@ -99,17 +101,17 @@ button {
 }
 
 .section--ivory {
-  background-color: var(--color-ivory);
+  background-color: var(--color-chandan);
 }
 
 .section--cream {
-  background-color: var(--color-cream);
+  background-color: var(--color-chandan-cream);
   border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
 }
 
 .section--sandstone {
-  background: linear-gradient(180deg, #f3ece0 0%, #ede3d3 100%);
+  background: linear-gradient(180deg, var(--color-chandan-cream) 0%, var(--color-chandan-sandstone) 100%);
   border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
 }
@@ -117,7 +119,7 @@ button {
 /* Editorial Section Headers */
 .section-header {
   max-width: 44rem;
-  margin-bottom: clamp(1.6rem, 4vw, 3.5rem);
+  margin-bottom: clamp(1.6rem, 4vw, 3.25rem);
 }
 
 .section-header--center {
@@ -143,31 +145,31 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--color-gold-deep);
-  margin-bottom: 0.8rem;
+  letter-spacing: 0.16em;
+  color: var(--color-yamuna);
+  margin-bottom: 0.75rem;
 }
 
 .section-eyebrow::before {
   content: '';
   width: 1.75rem;
-  height: 1px;
-  background: var(--color-gold);
+  height: 1.5px;
+  background: var(--color-genda);
 }
 
 .section-header--center .section-eyebrow::after {
   content: '';
   width: 1.75rem;
-  height: 1px;
-  background: var(--color-gold);
+  height: 1.5px;
+  background: var(--color-genda);
 }
 
 .section-title {
   font-size: var(--text-3xl);
-  color: var(--color-burgundy);
+  color: var(--color-giriraj);
 }
 
 .section-subtitle {
@@ -182,33 +184,48 @@ button {
   margin-top: 0.85rem;
 }
 
-/* Subtle Temple Arch / Ornamental Divider */
+/* Temple-Arch (Mehrab) Selective Photo Frame */
+.editorial-media--arch {
+  border-radius: var(--radius-arch);
+  border: 1.5px solid var(--color-genda-rule);
+}
+
+/* Subtle Sacred Dividers (used sparingly between major bands) */
 .ornament-divider {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.9rem;
-  margin-block: 1.25rem;
+  padding-block: 0.65rem;
+  color: var(--color-giriraj);
+  background-color: var(--color-chandan);
+}
+
+.ornament-divider__motif {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.78;
 }
 
 .ornament-divider__line {
   height: 1px;
-  width: 3.5rem;
-  background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+  width: min(5rem, 18vw);
+  background: linear-gradient(90deg, transparent, var(--color-genda), transparent);
 }
 
-/* Refined Editorial Buttons */
+/* Buttons — WCAG AA Verified */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  padding: 0.88rem 1.65rem;
+  padding: 0.84rem 1.55rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   font-size: var(--text-sm);
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   white-space: normal;
   text-align: center;
   line-height: 1.35;
@@ -217,66 +234,62 @@ button {
     background-color var(--dur-fast) var(--ease-elegant),
     color var(--dur-fast) var(--ease-elegant),
     border-color var(--dur-fast) var(--ease-elegant),
-    transform var(--dur-fast) var(--ease-elegant),
     box-shadow var(--dur-fast) var(--ease-elegant);
 }
 
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
-  transform: none;
 }
 
-.btn--primary {
-  background-color: var(--color-burgundy);
-  color: var(--color-ivory);
-  border-color: var(--color-burgundy);
+.btn--primary,
+.btn--gold {
+  background-color: var(--color-genda);
+  color: var(--color-neelambar-deep);
+  border-color: var(--color-genda);
 }
 
-.btn--primary:hover:not(:disabled) {
-  background-color: var(--color-burgundy-soft);
-  transform: translateY(-1px);
+.btn--primary:hover:not(:disabled),
+.btn--gold:hover:not(:disabled) {
+  background-color: var(--color-genda-hover);
+  border-color: var(--color-genda-hover);
   box-shadow: var(--shadow-md);
 }
 
-.btn--gold {
-  background-color: var(--color-gold-bright);
-  color: var(--color-burgundy-deep);
-  border-color: var(--color-gold-bright);
-  font-weight: 600;
+.btn--neelambar {
+  background-color: var(--color-neelambar);
+  color: var(--color-on-dark);
+  border-color: var(--color-neelambar);
 }
 
-.btn--gold:hover:not(:disabled) {
-  background-color: #e0be7a;
-  transform: translateY(-1px);
-  box-shadow: 0 12px 28px rgba(184, 139, 61, 0.28);
+.btn--neelambar:hover:not(:disabled) {
+  background-color: var(--color-neelambar-soft);
 }
 
 .btn--outline-light {
-  background-color: rgba(251, 248, 242, 0.06);
-  color: var(--color-ivory);
-  border-color: rgba(251, 248, 242, 0.42);
-  backdrop-filter: blur(8px);
+  background-color: rgba(13, 23, 54, 0.45);
+  color: var(--color-on-dark);
+  border-color: var(--color-genda-rule);
 }
 
 .btn--outline-light:hover:not(:disabled) {
-  background-color: rgba(251, 248, 242, 0.14);
-  border-color: var(--color-gold-bright);
+  background-color: rgba(247, 238, 220, 0.14);
+  border-color: var(--color-genda-bright);
 }
 
 .btn--outline-dark {
   background-color: transparent;
-  color: var(--color-burgundy);
+  color: var(--color-neelambar);
   border-color: var(--color-border-strong);
 }
 
 .btn--outline-dark:hover:not(:disabled) {
-  background-color: var(--color-cream);
-  border-color: var(--color-burgundy);
+  background-color: var(--color-chandan-cream);
+  border-color: var(--color-giriraj);
 }
 
 .btn--sm {
-  padding: 0.58rem 1.05rem;
+  padding: 0.54rem 1rem;
   font-size: var(--text-xs);
 }
 
@@ -287,14 +300,14 @@ button {
   gap: 0.35rem;
   padding: 0.24rem 0.68rem;
   border-radius: var(--radius-pill);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.03em;
 }
 
 .badge--success {
-  background: var(--color-success-bg);
-  color: var(--color-success);
+  background: var(--color-tulsi-bg);
+  color: var(--color-tulsi);
 }
 
 .badge--warning {
@@ -309,21 +322,19 @@ button {
 
 .badge--info {
   background: var(--color-info-bg);
-  color: var(--color-info);
+  color: var(--color-yamuna);
 }
 
 .badge--neutral {
-  background: var(--color-cream);
+  background: var(--color-chandan-cream);
   color: var(--color-ink-muted);
 }
 
-/* Pending Photograph Frame (Editorial Matte) */
+/* Illustrated Arch Matte Placeholder */
 .editorial-photo-pending {
   width: 100%;
   height: 100%;
-  background:
-    radial-gradient(circle at 30% 25%, rgba(212, 173, 99, 0.14), transparent 55%),
-    linear-gradient(145deg, #efe6d7 0%, #e4d6c1 100%);
+  background: var(--bg-matte-fallback);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -331,27 +342,13 @@ button {
   gap: 0.65rem;
   padding: 1.5rem;
   text-align: center;
-  color: var(--color-burgundy);
+  color: var(--color-giriraj);
 }
 
 .editorial-photo-pending__crest {
-  width: 38px;
-  height: 38px;
-  opacity: 0.45;
-}
-
-/* Scroll Reveal Animations */
-.reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity var(--dur-slow) var(--ease-elegant),
-    transform var(--dur-slow) var(--ease-elegant);
-}
-
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+  width: 44px;
+  height: 44px;
+  opacity: 0.72;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -365,11 +362,6 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .reveal {
-    opacity: 1;
-    transform: none;
   }
 }
 

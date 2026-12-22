@@ -1,0 +1,62 @@
+.parikrama-stage {
+  position: relative;
+}
+
+.parikrama-rail {
+  position: absolute;
+  top: 1.5rem;
+  bottom: 2.5rem;
+  left: 6px;
+  width: 18px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.parikrama-rail__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.parikrama-rail__track {
+  stroke: rgba(232, 163, 23, 0.24);
+  stroke-width: 1.5;
+}
+
+.parikrama-rail__progress {
+  stroke: var(--color-genda);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 120ms linear;
+}
+
+.parikrama-rail__endcap {
+  position: sticky;
+  top: calc(100vh - 5.5rem);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-genda);
+  border: 2px solid var(--color-chandan);
+  box-shadow: 0 0 0 2px rgba(232, 163, 23, 0.35);
+  margin-left: 4px;
+}
+
+@media (min-width: 1360px) {
+  .parikrama-rail {
+    left: max(12px, calc(50% - 664px));
+  }
+}
+
+@media (max-width: 1359px) {
+  .parikrama-stage .container {
+    padding-left: max(var(--container-px), 1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parikrama-rail__progress {
+    transition: none;
+    stroke-dashoffset: 0 !important;
+  }
+}
