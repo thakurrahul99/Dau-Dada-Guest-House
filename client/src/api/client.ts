@@ -56,10 +56,17 @@ async function request<T>(
       },
     });
 
-    const payload = await res.json().catch(() => ({}));
+    const contentType = res.headers.get('content-type') || '';
     if (!res.ok) {
-      throw new Error(payload?.error || `Request failed (${res.status})`);
+      const errPayload = contentType.includes('application/json')
+        ? await res.json().catch(() => ({}))
+        : {};
+      throw new Error(errPayload?.error || `Request failed (${res.status})`);
     }
+    if (!contentType.includes('application/json')) {
+      throw new Error('Backend API did not return JSON.');
+    }
+    const payload = await res.json();
     return payload as T;
   } catch (err) {
     if (timedOut) {
@@ -72,8 +79,13 @@ async function request<T>(
 }
 
 export const publicApi = {
-  getSiteData: (signal?: AbortSignal) =>
-    request<PublicSiteData>('/public/site-data', { timeoutMs: 8000, signal }),
+  getSiteData: async (signal?: AbortSignal) => {
+    const res = await request<PublicSiteData>('/public/site-data', { timeoutMs: 8000, signal });
+    if (!res || !Array.isArray(res.rooms) || !Array.isArray(res.facilities)) {
+      throw new Error('Invalid site data payload.');
+    }
+    return res;
+  },
   submitEnquiry: (body: {
     fullName: string;
     mobile: string;
