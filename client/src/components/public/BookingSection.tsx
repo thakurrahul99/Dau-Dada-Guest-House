@@ -57,9 +57,17 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [submittedResult, setSubmittedResult] = useState<{
     whatsappUrl: string;
     duplicatePrevented: boolean;
+    popupBlocked: boolean;
   } | null>(null);
 
   const today = getTodayYmd();
+
+  const updateField = (field: keyof FormState, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+  };
 
   const validate = (): boolean => {
     const next: Partial<Record<keyof FormState, string>> = {};
@@ -89,7 +97,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     }
 
     const roomsCount = Number(form.numRooms);
-    if (!Number.isInteger(roomsCount) || roomsCount < 1 || roomsCount > 27) {
+    if (!Number.isInteger(roomsCount) || roomsCount < 1) {
       next.numRooms = v.numRoomsInvalid;
     }
 
@@ -122,13 +130,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         language: lang,
       });
 
+      // Open WhatsApp safely in a new tab; user sends the message manually
+      const opened = window.open(res.whatsappUrl, '_blank', 'noopener,noreferrer');
+
       setSubmittedResult({
         whatsappUrl: res.whatsappUrl,
         duplicatePrevented: res.duplicatePrevented,
+        popupBlocked: !opened,
       });
-
-      // Open WhatsApp safely in a new tab; user sends the message manually
-      window.open(res.whatsappUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : t.booking.errorRetry);
     } finally {
@@ -172,6 +181,13 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <p className="booking-success__body">
                   {t.booking.successBody.replace('+91 9997544294', whatsappNumber)}
                 </p>
+                {submittedResult.popupBlocked && (
+                  <p className="booking-success__body" style={{ fontWeight: 600 }}>
+                    {lang === 'hi'
+                      ? 'यदि व्हाट्सऐप स्वतः नहीं खुला, तो कृपया नीचे दिए गए बटन पर टैप करें।'
+                      : 'If WhatsApp did not open automatically, please tap Open WhatsApp Message below.'}
+                  </p>
+                )}
                 <div className="booking-success__actions">
                   <a
                     href={submittedResult.whatsappUrl}
@@ -210,9 +226,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     <input
                       id="bk-fullName"
                       type="text"
+                      autoComplete="name"
                       value={form.fullName}
                       placeholder={t.booking.fields.fullNamePlaceholder}
-                      onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                      onChange={(e) => updateField('fullName', e.target.value)}
                       aria-invalid={Boolean(errors.fullName)}
                     />
                     {errors.fullName && <span className="field-error">{errors.fullName}</span>}
@@ -223,10 +240,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     <input
                       id="bk-mobile"
                       type="tel"
+                      autoComplete="tel"
                       inputMode="tel"
                       value={form.mobile}
                       placeholder={t.booking.fields.mobilePlaceholder}
-                      onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                      onChange={(e) => updateField('mobile', e.target.value)}
                       aria-invalid={Boolean(errors.mobile)}
                     />
                     {errors.mobile && <span className="field-error">{errors.mobile}</span>}
@@ -241,7 +259,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       type="date"
                       min={today}
                       value={form.checkIn}
-                      onChange={(e) => setForm({ ...form, checkIn: e.target.value })}
+                      onChange={(e) => updateField('checkIn', e.target.value)}
                       aria-invalid={Boolean(errors.checkIn)}
                     />
                     {errors.checkIn && <span className="field-error">{errors.checkIn}</span>}
@@ -254,7 +272,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       type="date"
                       min={form.checkIn || today}
                       value={form.checkOut}
-                      onChange={(e) => setForm({ ...form, checkOut: e.target.value })}
+                      onChange={(e) => updateField('checkOut', e.target.value)}
                       aria-invalid={Boolean(errors.checkOut)}
                     />
                     {errors.checkOut && <span className="field-error">{errors.checkOut}</span>}
@@ -269,7 +287,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       value={form.roomType}
                       onChange={(e) => {
                         const val = e.target.value as 'ac' | 'non-ac';
-                        setForm({ ...form, roomType: val });
+                        updateField('roomType', val);
                         onChangeRoomType(val);
                       }}
                       aria-invalid={Boolean(errors.roomType)}
@@ -286,9 +304,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       id="bk-numRooms"
                       type="number"
                       min={1}
-                      max={27}
+                      max={100}
                       value={form.numRooms}
-                      onChange={(e) => setForm({ ...form, numRooms: e.target.value })}
+                      onChange={(e) => updateField('numRooms', e.target.value)}
                       aria-invalid={Boolean(errors.numRooms)}
                     />
                     {errors.numRooms && <span className="field-error">{errors.numRooms}</span>}
@@ -302,7 +320,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       min={1}
                       max={100}
                       value={form.numGuests}
-                      onChange={(e) => setForm({ ...form, numGuests: e.target.value })}
+                      onChange={(e) => updateField('numGuests', e.target.value)}
                       aria-invalid={Boolean(errors.numGuests)}
                     />
                     {errors.numGuests && <span className="field-error">{errors.numGuests}</span>}

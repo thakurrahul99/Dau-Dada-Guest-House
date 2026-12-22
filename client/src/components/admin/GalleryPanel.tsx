@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus } from 'lucide-react';
 import { adminApi } from '../../api/client';
 import type { GalleryCategory, GalleryItem } from '../../types/site';
+import { ConfirmDeleteButton } from './ConfirmDeleteButton';
 
 export const GalleryPanel: React.FC = () => {
   const [items, setItems] = useState<GalleryItem[]>([]);
@@ -12,13 +13,16 @@ export const GalleryPanel: React.FC = () => {
   const [category, setCategory] = useState<GalleryCategory>('exterior');
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
 
   const load = () => {
+    setLoading(true);
     adminApi
       .getGallery()
       .then((res) => setItems(res.items))
-      .catch((err) => setFeedback({ type: 'err', msg: err.message }));
+      .catch((err) => setFeedback({ type: 'err', msg: err.message }))
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {
@@ -166,6 +170,11 @@ export const GalleryPanel: React.FC = () => {
           <h2>Gallery Photographs ({items.length})</h2>
         </div>
 
+        {loading ? (
+          <p>Loading gallery photographs...</p>
+        ) : items.length === 0 ? (
+          <p style={{ color: 'var(--color-ink-muted)' }}>No photographs uploaded yet.</p>
+        ) : (
         <div className="admin-panel-grid">
           {items.map((item, idx) => (
             <div
@@ -269,14 +278,10 @@ export const GalleryPanel: React.FC = () => {
                 >
                   <ArrowDown size={14} />
                 </button>
-                <button
-                  type="button"
-                  className="btn btn--outline-dark btn--sm"
-                  onClick={() => handleDelete(item._id)}
-                  aria-label="Delete photograph"
-                >
-                  <Trash2 size={14} />
-                </button>
+                <ConfirmDeleteButton
+                  onConfirm={() => handleDelete(item._id)}
+                  ariaLabel={`Delete ${item.title.en}`}
+                />
                 {item.isPlaceholder && (
                   <span className="badge badge--warning">Temporary Placeholder</span>
                 )}
@@ -284,6 +289,7 @@ export const GalleryPanel: React.FC = () => {
             </div>
           ))}
         </div>
+        )}
       </div>
     </div>
   );

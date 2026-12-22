@@ -70,6 +70,11 @@ export const AdminDashboardPage: React.FC = () => {
     setAdmin(null);
   };
 
+  const handleLogoutAll = async () => {
+    await authApi.logoutAll().catch(() => undefined);
+    setAdmin(null);
+  };
+
   if (checkingAuth) {
     return (
       <div className="admin-login-page">
@@ -133,6 +138,10 @@ export const AdminDashboardPage: React.FC = () => {
           <button type="button" className="admin-nav__btn" onClick={handleLogout}>
             <LogOut size={16} />
             <span>Sign Out</span>
+          </button>
+          <button type="button" className="admin-nav__btn" onClick={handleLogoutAll}>
+            <LogOut size={16} />
+            <span>Sign Out All Devices</span>
           </button>
         </div>
       </aside>

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Upload } from 'lucide-react';
+import { Plus, Upload } from 'lucide-react';
 import { adminApi } from '../../api/client';
 import type { NearbyPlace } from '../../types/site';
+import { ConfirmDeleteButton } from './ConfirmDeleteButton';
 
 export const NearbyPanel: React.FC = () => {
   const [places, setPlaces] = useState<NearbyPlace[]>([]);
@@ -308,13 +309,10 @@ export const NearbyPanel: React.FC = () => {
                 >
                   {place.isPublished ? 'Published' : 'Unpublished'}
                 </button>
-                <button
-                  type="button"
-                  className="btn btn--outline-dark btn--sm"
-                  onClick={() => handleDelete(place._id)}
-                >
-                  <Trash2 size={14} />
-                </button>
+                <ConfirmDeleteButton
+                  onConfirm={() => handleDelete(place._id)}
+                  ariaLabel={`Delete ${place.name.en}`}
+                />
               </div>
             </div>
           ))}

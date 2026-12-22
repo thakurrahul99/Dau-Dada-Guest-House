@@ -42,16 +42,15 @@ export const temporaryHospitalityVisuals = {
     webp: '/temp-visuals/hero-mobile.webp',
     fallback: '/temp-visuals/hero-mobile.jpg',
   },
+  suiteInterior: {
+    webp: '/temp-visuals/suite-interior.webp',
+    fallback: '/temp-visuals/suite-interior.jpg',
+  },
+  courtyardDawn: {
+    webp: '/temp-visuals/courtyard-dawn.webp',
+    fallback: '/temp-visuals/courtyard-dawn.jpg',
+  },
   slideshowSlides: [
-    {
-      id: 'temp-exterior',
-      webpSrc: '/temp-visuals/hero-desktop.webp',
-      fallbackSrc: '/temp-visuals/hero-desktop.jpg',
-      title: {
-        en: 'Shri Dau Dada Guest House Courtyard',
-        hi: 'श्री दाऊ दादा गेस्ट हाउस प्रांगण',
-      },
-    },
     {
       id: 'temp-suite',
       webpSrc: '/temp-visuals/suite-interior.webp',

@@ -65,13 +65,13 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomT
                     isPlaceholder={isPlaceholder}
                     fallbackVisualSrc={
                       room.slug === 'ac'
-                        ? temporaryHospitalityVisuals.slideshowSlides[1].fallbackSrc
-                        : temporaryHospitalityVisuals.slideshowSlides[2].fallbackSrc
+                        ? temporaryHospitalityVisuals.suiteInterior.fallback
+                        : temporaryHospitalityVisuals.courtyardDawn.fallback
                     }
                     fallbackWebpSrc={
                       room.slug === 'ac'
-                        ? temporaryHospitalityVisuals.slideshowSlides[1].webpSrc
-                        : temporaryHospitalityVisuals.slideshowSlides[2].webpSrc
+                        ? temporaryHospitalityVisuals.suiteInterior.webp
+                        : temporaryHospitalityVisuals.courtyardDawn.webp
                     }
                     className="room-showcase__img"
                   />
@@ -108,11 +108,7 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomT
                       <p className="room-showcase__price-pending">{t.rooms.pricePending}</p>
                     )}
 
-                    <p className="room-showcase__avail">
-                      {room.totalCount > 0
-                        ? `${room.availableCount} ${t.rooms.roomsAvailableCount}`
-                        : t.rooms.availabilityPending}
-                    </p>
+                    <p className="room-showcase__avail">{t.rooms.availabilityPending}</p>
                   </div>
 
                   <a

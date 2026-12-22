@@ -67,7 +67,7 @@ export const HomePage: React.FC = () => {
 
         {data && (
           <>
-            <CinematicSlideshow items={data.gallery} />
+            <CinematicSlideshow items={data.gallery} excludeId={realExteriorPhoto?._id} />
             <AboutSection
               content={data.content}
               settings={data.settings}

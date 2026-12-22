@@ -7,6 +7,7 @@ import './CinematicSlideshow.css';
 
 interface CinematicSlideshowProps {
   items: GalleryItem[];
+  excludeId?: string;
 }
 
 interface SlideItem {
@@ -18,31 +19,45 @@ interface SlideItem {
 
 const SLIDE_INTERVAL_MS = 5000;
 
-export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({ items }) => {
+export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
+  items,
+  excludeId,
+}) => {
   const { lang, t } = useLanguage();
   const sectionRef = useRef<HTMLElement | null>(null);
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
 
   const slides: SlideItem[] = useMemo(() => {
-    const uploadedPhotos = items.filter((item) => !item.isPlaceholder && Boolean(item.imageUrl));
-    if (uploadedPhotos.length > 0) {
-      return uploadedPhotos.map((item) => ({
+    const uploaded = items.filter(
+      (item) => !item.isPlaceholder && Boolean(item.imageUrl) && !failedIds.has(item._id)
+    );
+    // Avoid duplicating the hero photo when other uploaded gallery photos exist
+    const deduped =
+      excludeId && uploaded.length > 1
+        ? uploaded.filter((item) => item._id !== excludeId)
+        : uploaded;
+
+    if (deduped.length > 0) {
+      return deduped.map((item) => ({
         id: item._id,
         src: item.imageUrl,
         alt: pickLang(item.title, lang, 'Shri Dau Dada Guest House'),
       }));
     }
 
-    return temporaryHospitalityVisuals.slideshowSlides.map((slide) => ({
-      id: slide.id,
-      src: slide.fallbackSrc,
-      webpSrc: slide.webpSrc,
-      alt: pickLang(slide.title, lang),
-    }));
-  }, [items, lang]);
+    return temporaryHospitalityVisuals.slideshowSlides
+      .filter((s) => !failedIds.has(s.id))
+      .map((slide) => ({
+        id: slide.id,
+        src: slide.fallbackSrc,
+        webpSrc: slide.webpSrc,
+        alt: pickLang(slide.title, lang),
+      }));
+  }, [items, excludeId, lang, failedIds]);
 
   useEffect(() => {
     if (activeIdx >= slides.length) {
@@ -72,7 +87,7 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({ items })
     return () => observer.disconnect();
   }, []);
 
-  // Preload the next slide image ahead of the crossfade for zero flash or blank gap
+  // Preload upcoming slide image for seamless crossfade without layout shifts
   useEffect(() => {
     if (slides.length <= 1) return;
     const nextSlide = slides[(activeIdx + 1) % slides.length];
@@ -89,7 +104,24 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({ items })
     return () => window.clearInterval(timer);
   }, [slides.length, isVisible, prefersReducedMotion]);
 
-  if (slides.length === 0) return null;
+  const handleImgError = (id: string) => {
+    setFailedIds((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  };
+
+  if (slides.length === 0) {
+    return (
+      <section id="glimpses" ref={sectionRef} className="slideshow-band" aria-label={t.slideshow.ariaLabel}>
+        <div className="container">
+          <div className="slideshow-viewport slideshow-viewport--fallback" />
+        </div>
+      </section>
+    );
+  }
 
   const nextIdx = (activeIdx + 1) % slides.length;
   const prevIdx = (activeIdx - 1 + slides.length) % slides.length;
@@ -105,7 +137,6 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({ items })
         <div className="slideshow-viewport">
           {slides.map((slide, idx) => {
             const isActive = idx === activeIdx;
-            // Mount active and immediate neighbors so transitions stay seamless without loading all images at once
             const shouldRender =
               slides.length === 1 || idx === activeIdx || idx === nextIdx || idx === prevIdx;
             if (!shouldRender) return null;
@@ -124,6 +155,7 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({ items })
                       alt={slide.alt}
                       loading={idx === 0 ? 'eager' : 'lazy'}
                       decoding="async"
+                      onError={() => handleImgError(slide.id)}
                       className="slideshow-slide__img"
                     />
                   </picture>
@@ -133,6 +165,7 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({ items })
                     alt={slide.alt}
                     loading={idx === 0 ? 'eager' : 'lazy'}
                     decoding="async"
+                    onError={() => handleImgError(slide.id)}
                     className="slideshow-slide__img"
                   />
                 )}

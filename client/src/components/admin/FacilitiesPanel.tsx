@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus } from 'lucide-react';
 import { adminApi } from '../../api/client';
 import type { Facility } from '../../types/site';
+import { ConfirmDeleteButton } from './ConfirmDeleteButton';
 
 const ICON_OPTIONS = [
   'wifi',
@@ -252,13 +253,10 @@ export const FacilitiesPanel: React.FC = () => {
                 >
                   <ArrowDown size={14} />
                 </button>
-                <button
-                  type="button"
-                  className="btn btn--outline-dark btn--sm"
-                  onClick={() => handleDelete(fac._id)}
-                >
-                  <Trash2 size={14} />
-                </button>
+                <ConfirmDeleteButton
+                  onConfirm={() => handleDelete(fac._id)}
+                  ariaLabel={`Delete ${fac.title.en}`}
+                />
               </div>
             </div>
           ))}

@@ -14,6 +14,7 @@ export interface IEnquiry extends Document {
   language: 'en' | 'hi';
   status: EnquiryStatus;
   dedupeKey: string;
+  dedupeBucket: number;
   ownerNotes: string;
   createdAt: Date;
   updatedAt: Date;
@@ -37,11 +38,13 @@ const EnquirySchema = new Schema<IEnquiry>(
       index: true,
     },
     dedupeKey: { type: String, index: true },
+    dedupeBucket: { type: Number, index: true },
     ownerNotes: { type: String, default: '', trim: true, maxlength: 500 },
   },
   { timestamps: true }
 );
 
 EnquirySchema.index({ createdAt: -1 });
+EnquirySchema.index({ dedupeKey: 1, dedupeBucket: 1 }, { unique: true, sparse: true });
 
 export const Enquiry = mongoose.model<IEnquiry>('Enquiry', EnquirySchema);

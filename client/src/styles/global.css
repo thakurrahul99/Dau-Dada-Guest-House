@@ -117,7 +117,7 @@ button {
 /* Editorial Section Headers */
 .section-header {
   max-width: 44rem;
-  margin-bottom: clamp(2.25rem, 4.5vw, 3.75rem);
+  margin-bottom: clamp(1.6rem, 4vw, 3.5rem);
 }
 
 .section-header--center {

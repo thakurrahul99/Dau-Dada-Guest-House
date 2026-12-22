@@ -56,6 +56,7 @@ router.post('/login', loginRateLimiter, async (req, res) => {
     email: user.email,
     role: user.role,
     name: user.name,
+    tokenVersion: user.tokenVersion ?? 0,
   });
 
   res.cookie(AUTH_COOKIE_NAME, token, {
@@ -74,6 +75,14 @@ router.post('/login', loginRateLimiter, async (req, res) => {
 });
 
 router.post('/logout', (_req, res) => {
+  res.clearCookie(AUTH_COOKIE_NAME, getCookieOptions());
+  res.json({ ok: true });
+});
+
+router.post('/logout-all', requireAdminAuth, async (req: AuthenticatedRequest, res) => {
+  if (req.admin?.userId) {
+    await AdminUser.findByIdAndUpdate(req.admin.userId, { $inc: { tokenVersion: 1 } });
+  }
   res.clearCookie(AUTH_COOKIE_NAME, getCookieOptions());
   res.json({ ok: true });
 });

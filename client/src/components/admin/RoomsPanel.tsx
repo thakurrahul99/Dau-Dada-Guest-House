@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Trash2, Upload } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { adminApi } from '../../api/client';
 import type { RoomCategory } from '../../types/site';
+import { ConfirmDeleteButton } from './ConfirmDeleteButton';
 
 export const RoomsPanel: React.FC = () => {
   const [rooms, setRooms] = useState<RoomCategory[]>([]);
@@ -149,14 +150,10 @@ export const RoomsPanel: React.FC = () => {
                   {img.isPlaceholder ? (
                     <span className="badge badge--warning">Placeholder</span>
                   ) : (
-                    <button
-                      type="button"
-                      className="btn btn--outline-dark btn--sm"
-                      onClick={() => handleRemoveImage(room, idx)}
-                      aria-label={`Remove photo ${idx + 1}`}
-                    >
-                      <Trash2 size={14} aria-hidden="true" />
-                    </button>
+                    <ConfirmDeleteButton
+                      onConfirm={() => handleRemoveImage(room, idx)}
+                      ariaLabel={`Remove photo ${idx + 1}`}
+                    />
                   )}
                 </div>
               ))}
@@ -289,11 +286,21 @@ export const RoomsPanel: React.FC = () => {
             </div>
           </div>
 
+          {room.availableCount + room.bookedCount + room.maintenanceCount > room.totalCount && (
+            <div className="admin-toast admin-toast--err">
+              Available ({room.availableCount}) + Booked ({room.bookedCount}) + Maintenance (
+              {room.maintenanceCount}) exceeds category total ({room.totalCount}).
+            </div>
+          )}
+
           <div>
             <button
               type="button"
               className="btn btn--primary"
-              disabled={savingId === room._id}
+              disabled={
+                savingId === room._id ||
+                room.availableCount + room.bookedCount + room.maintenanceCount > room.totalCount
+              }
               onClick={() => handleSave(room)}
             >
               {savingId === room._id ? 'Saving...' : `Save ${room.name.en}`}

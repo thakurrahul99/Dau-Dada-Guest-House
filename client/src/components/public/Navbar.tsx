@@ -35,7 +35,6 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
     { href: '#about', label: t.nav.about },
     { href: '#rooms', label: t.nav.rooms },
     { href: '#facilities', label: t.nav.facilities },
-    { href: '#nearby', label: t.nav.nearby },
     { href: '#contact', label: t.nav.contact },
   ];
 

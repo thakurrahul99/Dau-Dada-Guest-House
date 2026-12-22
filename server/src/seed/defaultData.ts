@@ -14,9 +14,12 @@ const VERIFIED_MAPS_EMBED_URL =
   'https://maps.google.com/maps?q=27.4731875,77.4504375&t=&z=16&ie=UTF8&iwloc=&output=embed';
 
 export async function ensureInitialData(): Promise<void> {
-  // 1. Ensure Owner Admin account exists
+  // 1. Ensure Owner Admin account exists (never seed predictable creds in production)
   const adminCount = await AdminUser.countDocuments();
   if (adminCount === 0) {
+    if (!env.adminEmail || !env.adminPassword) {
+      throw new Error('Cannot seed initial admin user without ADMIN_EMAIL and ADMIN_PASSWORD.');
+    }
     const passwordHash = await bcrypt.hash(env.adminPassword, 12);
     await AdminUser.create({
       email: env.adminEmail,
@@ -58,8 +61,8 @@ export async function ensureInitialData(): Promise<void> {
           hi: 'ब्रज की पावन भूमि में शांतिपूर्ण आतिथ्य',
         },
         aboutBody: {
-          en: 'Situated along Govardhan Parikrama Marg in Anyor, Shri Dau Dada Guest House welcomes pilgrims, families, and visitors with quiet comfort and heartfelt warmth. Rooted in the devotional spirit of Braj Bhoomi and inspired by Shri Dau Dada (Shri Balram Ji), our 27-room guest house is designed as a serene refuge after your darshan and parikrama.',
-          hi: 'गोवर्धन परिक्रमा मार्ग, आन्यौर में स्थित श्री दाऊ दादा गेस्ट हाउस श्रद्धालुओं, परिवारों और यात्रियों का शांत सुविधा और आत्मीयता के साथ स्वागत करता है। श्री दाऊ दादा (श्री बलराम जी) की भक्ति भावना से प्रेरित हमारा 27 कक्षों का परिसर दर्शन और परिक्रमा के पश्चात विश्राम का एक पावन और सहज ठिकाना है।',
+          en: 'Situated along Govardhan Parikrama Marg in Anyor, Shri Dau Dada Guest House welcomes pilgrims, families, and visitors with quiet comfort and heartfelt warmth. Rooted in the devotional spirit of Braj Bhoomi and inspired by Shri Dau Dada (Shri Balram Ji), our guest house is designed as a serene refuge after your darshan and parikrama.',
+          hi: 'गोवर्धन परिक्रमा मार्ग, आन्यौर में स्थित श्री दाऊ दादा गेस्ट हाउस श्रद्धालुओं, परिवारों और यात्रियों का शांत सुविधा और आत्मीयता के साथ स्वागत करता है। श्री दाऊ दादा (श्री बलराम जी) की भक्ति भावना से प्रेरित हमारा गेस्ट हाउस परिसर दर्शन और परिक्रमा के पश्चात विश्राम का एक पावन और सहज ठिकाना है।',
         },
         aboutSecondaryBody: {
           en: 'Whether you are visiting for Govardhan Parikrama or spending unhurried days in temple towns nearby, our clean AC and Non-AC rooms, essential modern amenities, and attentive family-friendly care help you feel at ease.',
@@ -129,6 +132,20 @@ export async function ensureInitialData(): Promise<void> {
       configExists.settings.mapsEmbedUrl?.includes('Anyor%20Govardhan%20Parikrama%20Marg')
     ) {
       configExists.settings.mapsEmbedUrl = VERIFIED_MAPS_EMBED_URL;
+      dirty = true;
+    }
+    if (configExists.content?.aboutBody?.en?.includes('27-room')) {
+      configExists.content.aboutBody.en = configExists.content.aboutBody.en.replace(
+        'our 27-room guest house',
+        'our guest house'
+      );
+      dirty = true;
+    }
+    if (configExists.content?.aboutBody?.hi?.includes('27 कक्षों का')) {
+      configExists.content.aboutBody.hi = configExists.content.aboutBody.hi.replace(
+        'हमारा 27 कक्षों का परिसर',
+        'हमारा गेस्ट हाउस परिसर'
+      );
       dirty = true;
     }
     if (dirty) {

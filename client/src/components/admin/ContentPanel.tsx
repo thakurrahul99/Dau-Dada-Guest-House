@@ -49,8 +49,6 @@ export const ContentPanel: React.FC = () => {
     { key: 'heroHeading', label: 'Hero Heading' },
     { key: 'tagline', label: 'Devotional Tagline' },
     { key: 'heroSubtitle', label: 'Hero Supporting Text', multiline: true },
-    { key: 'galleryHeading', label: 'Gallery Heading' },
-    { key: 'gallerySubtitle', label: 'Gallery Subtitle' },
     { key: 'aboutHeading', label: 'About Section Heading' },
     { key: 'aboutBody', label: 'About Primary Paragraph', multiline: true },
     { key: 'aboutSecondaryBody', label: 'About Secondary Paragraph', multiline: true },

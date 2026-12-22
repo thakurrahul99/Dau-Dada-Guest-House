@@ -35,10 +35,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
 
   const ledgerRows = [
     {
-      label: t.about.roomsStatLabel,
-      value: String(settings?.totalRooms ?? 27),
-    },
-    {
       label: t.about.categoriesStatLabel,
       value: t.about.categoriesStatValue,
     },
@@ -67,8 +63,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
               src={featureImageUrl}
               alt={heading}
               isPlaceholder={!featureImageUrl || featureImageIsPlaceholder}
-              fallbackVisualSrc={temporaryHospitalityVisuals.slideshowSlides[2].fallbackSrc}
-              fallbackWebpSrc={temporaryHospitalityVisuals.slideshowSlides[2].webpSrc}
+              fallbackVisualSrc={temporaryHospitalityVisuals.courtyardDawn.fallback}
+              fallbackWebpSrc={temporaryHospitalityVisuals.courtyardDawn.webp}
               className="about-folio__img"
             />
           </div>

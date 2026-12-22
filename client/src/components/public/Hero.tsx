@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowRight, BedDouble, MapPin, ShieldCheck, Snowflake } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, MapPin, ShieldCheck, Snowflake, Sun } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { temporaryHospitalityVisuals } from '../../config/brandAssets';
@@ -18,6 +18,7 @@ export const Hero: React.FC<HeroProps> = ({
   heroImageIsPlaceholder = true,
 }) => {
   const { lang, t } = useLanguage();
+  const [uploadedFailed, setUploadedFailed] = useState(false);
 
   const heading = pickLang(
     content?.heroHeading,
@@ -38,13 +39,13 @@ export const Hero: React.FC<HeroProps> = ({
   );
 
   const highlights = [
-    { icon: <BedDouble size={16} aria-hidden="true" />, label: t.hero.highlights.totalRooms },
-    { icon: <Snowflake size={16} aria-hidden="true" />, label: t.hero.highlights.roomTypes },
-    { icon: <MapPin size={16} aria-hidden="true" />, label: t.hero.highlights.location },
-    { icon: <ShieldCheck size={16} aria-hidden="true" />, label: t.hero.highlights.hospitality },
+    { icon: <Snowflake size={15} aria-hidden="true" />, label: t.hero.highlights.acRooms },
+    { icon: <Sun size={15} aria-hidden="true" />, label: t.hero.highlights.nonAcRooms },
+    { icon: <MapPin size={15} aria-hidden="true" />, label: t.hero.highlights.location },
+    { icon: <ShieldCheck size={15} aria-hidden="true" />, label: t.hero.highlights.hospitality },
   ];
 
-  const hasUploadedPhoto = Boolean(heroImageUrl && !heroImageIsPlaceholder);
+  const hasUploadedPhoto = Boolean(heroImageUrl && !heroImageIsPlaceholder && !uploadedFailed);
 
   return (
     <section id="home" className="hero">
@@ -55,6 +56,7 @@ export const Hero: React.FC<HeroProps> = ({
             alt=""
             className="hero__img"
             fetchPriority="high"
+            onError={() => setUploadedFailed(true)}
           />
         ) : (
           <picture className="hero__picture">

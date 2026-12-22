@@ -31,6 +31,31 @@ const bilingualSchema = z.object({
   hi: z.string().trim().max(2000).default(''),
 });
 
+function isSafeUrlOrPath(val: string): boolean {
+  if (!val) return true;
+  if (val.startsWith('/') && !val.startsWith('//')) return true;
+  try {
+    const parsed = new URL(val);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+const safeUrlSchema = z
+  .string()
+  .trim()
+  .max(600)
+  .refine(isSafeUrlOrPath, 'Invalid or unsafe URL protocol.');
+
+// Serializes concurrent room inventory updates to guarantee total <= 27
+let inventoryLockChain: Promise<unknown> = Promise.resolve();
+function withInventoryLock<T>(task: () => Promise<T>): Promise<T> {
+  const next = inventoryLockChain.then(task, task);
+  inventoryLockChain = next.catch(() => undefined);
+  return next;
+}
+
 // ---------------------------------------------------------------------------
 // A. Dashboard Overview
 // ---------------------------------------------------------------------------
@@ -113,7 +138,7 @@ const roomUpdateSchema = z.object({
   images: z
     .array(
       z.object({
-        url: z.string().trim().min(1),
+        url: safeUrlSchema.refine((v) => v.length > 0, 'Image URL is required.'),
         publicId: z.string().trim().default(''),
         isPlaceholder: z.boolean().default(false),
         alt: bilingualSchema.default({ en: '', hi: '' }),
@@ -129,75 +154,84 @@ router.put('/rooms/:id', requireRole('owner', 'staff'), async (req, res) => {
     return;
   }
 
-  const room = await RoomCategory.findById(req.params.id);
-  if (!room) {
-    res.status(404).json({ error: 'Room category not found.' });
-    return;
-  }
+  const outcome = await withInventoryLock(async () => {
+    const room = await RoomCategory.findById(req.params.id);
+    if (!room) {
+      return { status: 404 as const, body: { error: 'Room category not found.' } };
+    }
 
-  const data = parsed.data;
-  const nextTotal = data.totalCount ?? room.totalCount;
-  const nextAvailable = data.availableCount ?? room.availableCount;
-  const nextBooked = data.bookedCount ?? room.bookedCount;
-  const nextMaintenance = data.maintenanceCount ?? room.maintenanceCount;
+    const data = parsed.data;
+    const nextTotal = data.totalCount ?? room.totalCount;
+    const nextAvailable = data.availableCount ?? room.availableCount;
+    const nextBooked = data.bookedCount ?? room.bookedCount;
+    const nextMaintenance = data.maintenanceCount ?? room.maintenanceCount;
 
-  if (nextAvailable + nextBooked + nextMaintenance > nextTotal) {
-    res.status(400).json({
-      error: `Available (${nextAvailable}) + Booked (${nextBooked}) + Maintenance (${nextMaintenance}) cannot exceed category total (${nextTotal}).`,
-    });
-    return;
-  }
+    if (nextAvailable + nextBooked + nextMaintenance > nextTotal) {
+      return {
+        status: 400 as const,
+        body: {
+          error: `Available (${nextAvailable}) + Booked (${nextBooked}) + Maintenance (${nextMaintenance}) cannot exceed category total (${nextTotal}).`,
+        },
+      };
+    }
 
-  // Enforce combined configured room inventory <= 27
-  const otherRooms = await RoomCategory.find({ _id: { $ne: room._id } }).lean();
-  const otherTotal = otherRooms.reduce((sum, r) => sum + (r.totalCount || 0), 0);
-  if (otherTotal + nextTotal > MAX_PROPERTY_ROOMS) {
-    res.status(400).json({
-      error: `Combined AC and Non-AC rooms (${otherTotal + nextTotal}) cannot exceed ${MAX_PROPERTY_ROOMS} total rooms.`,
-    });
-    return;
-  }
+    const otherRooms = await RoomCategory.find({ _id: { $ne: room._id } }).lean();
+    const otherTotal = otherRooms.reduce((sum, r) => sum + (r.totalCount || 0), 0);
+    if (otherTotal + nextTotal > MAX_PROPERTY_ROOMS) {
+      return {
+        status: 400 as const,
+        body: {
+          error: `Combined AC and Non-AC rooms (${otherTotal + nextTotal}) cannot exceed ${MAX_PROPERTY_ROOMS} total rooms.`,
+        },
+      };
+    }
 
-  // Enforce AC room price > Non-AC room price when both are set
-  const nextPrice = data.pricePerNight !== undefined ? data.pricePerNight : room.pricePerNight;
-  if (nextPrice !== null) {
-    const counterpart = otherRooms.find((r) =>
-      room.slug === 'ac' ? r.slug === 'non-ac' : r.slug === 'ac'
-    );
-    if (counterpart && counterpart.pricePerNight !== null) {
-      if (room.slug === 'ac' && nextPrice <= counterpart.pricePerNight) {
-        res.status(400).json({
-          error: `AC room price (₹${nextPrice}) must be higher than Non-AC room price (₹${counterpart.pricePerNight}).`,
-        });
-        return;
-      }
-      if (room.slug === 'non-ac' && nextPrice >= counterpart.pricePerNight) {
-        res.status(400).json({
-          error: `Non-AC room price (₹${nextPrice}) must be lower than AC room price (₹${counterpart.pricePerNight}).`,
-        });
-        return;
+    const nextPrice = data.pricePerNight !== undefined ? data.pricePerNight : room.pricePerNight;
+    if (nextPrice !== null) {
+      const counterpart = otherRooms.find((r) =>
+        room.slug === 'ac' ? r.slug === 'non-ac' : r.slug === 'ac'
+      );
+      if (counterpart && counterpart.pricePerNight !== null) {
+        if (room.slug === 'ac' && nextPrice <= counterpart.pricePerNight) {
+          return {
+            status: 400 as const,
+            body: {
+              error: `AC room price (₹${nextPrice}) must be higher than Non-AC room price (₹${counterpart.pricePerNight}).`,
+            },
+          };
+        }
+        if (room.slug === 'non-ac' && nextPrice >= counterpart.pricePerNight) {
+          return {
+            status: 400 as const,
+            body: {
+              error: `Non-AC room price (₹${nextPrice}) must be lower than AC room price (₹${counterpart.pricePerNight}).`,
+            },
+          };
+        }
       }
     }
-  }
 
-  if (data.name) room.name = data.name;
-  if (data.description) room.description = data.description;
-  if (data.pricePerNight !== undefined) room.pricePerNight = data.pricePerNight;
-  room.totalCount = nextTotal;
-  room.availableCount = nextAvailable;
-  room.bookedCount = nextBooked;
-  room.maintenanceCount = nextMaintenance;
-  if (data.availabilityStatus) room.availabilityStatus = data.availabilityStatus;
-  if (data.isActive !== undefined) room.isActive = data.isActive;
-  if (data.images) {
-    const nextIds = new Set(data.images.map((i) => i.publicId).filter(Boolean));
-    const removed = room.images.filter((i) => i.publicId && !nextIds.has(i.publicId));
-    await Promise.all(removed.map((i) => deleteUploadedImage(i.publicId)));
-    room.images = data.images;
-  }
+    if (data.name) room.name = data.name;
+    if (data.description) room.description = data.description;
+    if (data.pricePerNight !== undefined) room.pricePerNight = data.pricePerNight;
+    room.totalCount = nextTotal;
+    room.availableCount = nextAvailable;
+    room.bookedCount = nextBooked;
+    room.maintenanceCount = nextMaintenance;
+    if (data.availabilityStatus) room.availabilityStatus = data.availabilityStatus;
+    if (data.isActive !== undefined) room.isActive = data.isActive;
+    if (data.images) {
+      const nextIds = new Set(data.images.map((i) => i.publicId).filter(Boolean));
+      const removed = room.images.filter((i) => i.publicId && !nextIds.has(i.publicId));
+      await Promise.all(removed.map((i) => deleteUploadedImage(i.publicId)));
+      room.images = data.images;
+    }
 
-  await room.save();
-  res.json({ room });
+    await room.save();
+    return { status: 200 as const, body: { room } };
+  });
+
+  res.status(outcome.status).json(outcome.body);
 });
 
 // ---------------------------------------------------------------------------
@@ -265,7 +299,7 @@ const gallerySchema = z.object({
   title: bilingualSchema,
   description: bilingualSchema.default({ en: '', hi: '' }),
   category: z.enum(['exterior', 'rooms', 'surroundings', 'amenities']).default('exterior'),
-  imageUrl: z.string().trim().min(1),
+  imageUrl: safeUrlSchema.refine((v) => v.length > 0, 'Image URL is required.'),
   publicId: z.string().trim().default(''),
   isPlaceholder: z.boolean().default(false),
   isPublished: z.boolean().default(true),
@@ -412,8 +446,8 @@ const nearbyPlaceSchema = z.object({
   description: bilingualSchema.default({ en: '', hi: '' }),
   distanceText: z.string().trim().max(80).default(''),
   isDistanceVerified: z.boolean().default(false),
-  mapsUrl: z.string().trim().max(500).default(''),
-  imageUrl: z.string().trim().default('/placeholders/temple-placeholder.svg'),
+  mapsUrl: safeUrlSchema.default(''),
+  imageUrl: safeUrlSchema.default('/placeholders/temple-placeholder.svg'),
   publicId: z.string().trim().default(''),
   isPlaceholder: z.boolean().default(false),
   isPublished: z.boolean().default(true),
@@ -491,17 +525,17 @@ const siteConfigUpdateSchema = z.object({
       email: z.string().trim().max(120),
       totalRooms: z.number().int().min(1).max(MAX_PROPERTY_ROOMS),
       indicativePriceRange: z.string().trim().max(80),
-      mapsDirectionsUrl: z.string().trim().max(600),
-      mapsEmbedUrl: z.string().trim().max(600),
+      mapsDirectionsUrl: safeUrlSchema,
+      mapsEmbedUrl: safeUrlSchema,
       socialLinks: z.object({
-        instagram: z.string().trim().max(300).default(''),
-        facebook: z.string().trim().max(300).default(''),
-        youtube: z.string().trim().max(300).default(''),
+        instagram: safeUrlSchema.default(''),
+        facebook: safeUrlSchema.default(''),
+        youtube: safeUrlSchema.default(''),
       }),
       logoOverrides: z.object({
-        lightUrl: z.string().trim().max(500).default(''),
-        darkUrl: z.string().trim().max(500).default(''),
-        emblemUrl: z.string().trim().max(500).default(''),
+        lightUrl: safeUrlSchema.default(''),
+        darkUrl: safeUrlSchema.default(''),
+        emblemUrl: safeUrlSchema.default(''),
       }),
     })
     .partial()

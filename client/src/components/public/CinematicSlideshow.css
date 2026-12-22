@@ -1,15 +1,21 @@
 .slideshow-band {
   background-color: var(--color-ivory);
-  padding-block: clamp(2.75rem, 5.5vw, 4.75rem);
+  padding-block: clamp(1.75rem, 4.5vw, 4.75rem);
 }
 
 .slideshow-viewport {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--color-cream);
+}
+
+.slideshow-viewport--fallback {
+  background:
+    radial-gradient(circle at 30% 35%, rgba(212, 173, 99, 0.16), transparent 60%),
+    linear-gradient(145deg, #efe6d7 0%, #e4d6c1 100%);
 }
 
 @media (min-width: 768px) {

@@ -8,6 +8,7 @@ export interface IAdminUser extends Document {
   passwordHash: string;
   role: AdminRole;
   isActive: boolean;
+  tokenVersion: number;
   lastLoginAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -39,6 +40,10 @@ const AdminUserSchema = new Schema<IAdminUser>(
     isActive: {
       type: Boolean,
       default: true,
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0,
     },
     lastLoginAt: {
       type: Date,

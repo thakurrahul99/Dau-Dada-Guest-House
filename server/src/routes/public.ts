@@ -12,6 +12,7 @@ import { enquiryRateLimiter } from '../middleware/rateLimiters.js';
 const router = Router();
 
 router.get('/site-data', async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, must-revalidate');
   const [config, rooms, facilities, nearbyPlaces, gallery] = await Promise.all([
     SiteConfig.findOne({ singletonKey: 'primary' }).lean(),
     RoomCategory.find({ isActive: true }).sort({ displayOrder: 1 }).lean(),
@@ -20,10 +21,37 @@ router.get('/site-data', async (_req, res) => {
     GalleryItem.find({ isPublished: true }).sort({ displayOrder: 1 }).lean(),
   ]);
 
+  const safeSettings = config?.settings
+    ? {
+        guestHouseName: config.settings.guestHouseName,
+        address: config.settings.address,
+        whatsappNumber: config.settings.whatsappNumber,
+        contactNumber: config.settings.contactNumber,
+        email: config.settings.email,
+        indicativePriceRange: config.settings.indicativePriceRange,
+        mapsDirectionsUrl: config.settings.mapsDirectionsUrl,
+        mapsEmbedUrl: config.settings.mapsEmbedUrl,
+        socialLinks: config.settings.socialLinks,
+        logoOverrides: config.settings.logoOverrides,
+      }
+    : null;
+
+  const publicRooms = rooms.map((r) => ({
+    _id: r._id,
+    slug: r.slug,
+    name: r.name,
+    description: r.description,
+    pricePerNight: r.pricePerNight,
+    availabilityStatus: r.availabilityStatus,
+    images: r.images,
+    displayOrder: r.displayOrder,
+    isActive: r.isActive,
+  }));
+
   res.json({
     content: config?.content ?? null,
-    settings: config?.settings ?? null,
-    rooms,
+    settings: safeSettings,
+    rooms: publicRooms,
     facilities,
     nearbyPlaces,
     gallery,
@@ -44,11 +72,17 @@ const enquirySchema = z.object({
   checkIn: z
     .string()
     .trim()
-    .refine((v) => YMD_REGEX.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)), 'Invalid check-in date.'),
+    .refine(
+      (v) => YMD_REGEX.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)),
+      'Invalid check-in date.'
+    ),
   checkOut: z
     .string()
     .trim()
-    .refine((v) => YMD_REGEX.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)), 'Invalid check-out date.'),
+    .refine(
+      (v) => YMD_REGEX.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)),
+      'Invalid check-out date.'
+    ),
   roomType: z.enum(['ac', 'non-ac']),
   numRooms: z.coerce.number().int().min(1).max(27),
   numGuests: z.coerce.number().int().min(1).max(100),
@@ -92,17 +126,12 @@ router.post('/enquiries', enquiryRateLimiter, async (req, res) => {
   const checkInDate = new Date(`${checkInStr}T00:00:00.000Z`);
   const checkOutDate = new Date(`${checkOutStr}T00:00:00.000Z`);
 
-  // Duplicate prevention within 15 minutes for identical guest mobile + dates + roomType + numRooms
+  // Duplicate prevention across 15-minute bucket (atomic unique index protects against double-click races)
   const dedupeKey = crypto
     .createHash('sha256')
     .update(`${data.mobile}|${checkInStr}|${checkOutStr}|${data.roomType}|${data.numRooms}`)
     .digest('hex');
-
-  const recentWindow = new Date(Date.now() - 15 * 60 * 1000);
-  const existingRecent = await Enquiry.findOne({
-    dedupeKey,
-    createdAt: { $gte: recentWindow },
-  }).lean();
+  const dedupeBucket = Math.floor(Date.now() / (15 * 60 * 1000));
 
   const config = await SiteConfig.findOne({ singletonKey: 'primary' }).lean();
   const whatsappRaw = (config?.settings?.whatsappNumber || '+91 9997544294').replace(/[^\d]/g, '');
@@ -127,6 +156,7 @@ router.post('/enquiries', enquiryRateLimiter, async (req, res) => {
     msgLines.join('\n')
   )}`;
 
+  const existingRecent = await Enquiry.findOne({ dedupeKey, dedupeBucket }).lean();
   if (existingRecent) {
     res.status(200).json({
       enquiryId: String(existingRecent._id),
@@ -138,27 +168,44 @@ router.post('/enquiries', enquiryRateLimiter, async (req, res) => {
     return;
   }
 
-  // Note: Saving an enquiry NEVER auto-deducts room availability.
-  const enquiry = await Enquiry.create({
-    fullName: data.fullName,
-    mobile: data.mobile,
-    checkIn: checkInDate,
-    checkOut: checkOutDate,
-    roomType: data.roomType,
-    numRooms: data.numRooms,
-    numGuests: data.numGuests,
-    specialRequests: data.specialRequests,
-    language: data.language,
-    status: 'New',
-    dedupeKey,
-  });
+  try {
+    // Note: Saving an enquiry NEVER auto-deducts room availability.
+    const enquiry = await Enquiry.create({
+      fullName: data.fullName,
+      mobile: data.mobile,
+      checkIn: checkInDate,
+      checkOut: checkOutDate,
+      roomType: data.roomType,
+      numRooms: data.numRooms,
+      numGuests: data.numGuests,
+      specialRequests: data.specialRequests,
+      language: data.language,
+      status: 'New',
+      dedupeKey,
+      dedupeBucket,
+    });
 
-  res.status(201).json({
-    enquiryId: String(enquiry._id),
-    duplicatePrevented: false,
-    whatsappUrl,
-    message: 'Enquiry saved. Please send the pre-filled WhatsApp message to receive confirmation.',
-  });
+    res.status(201).json({
+      enquiryId: String(enquiry._id),
+      duplicatePrevented: false,
+      whatsappUrl,
+      message: 'Enquiry saved. Please send the pre-filled WhatsApp message to receive confirmation.',
+    });
+  } catch (err) {
+    // Handle concurrent duplicate-key race cleanly
+    if (err && typeof err === 'object' && 'code' in err && (err as { code: number }).code === 11000) {
+      const winner = await Enquiry.findOne({ dedupeKey, dedupeBucket }).lean();
+      res.status(200).json({
+        enquiryId: winner ? String(winner._id) : '',
+        duplicatePrevented: true,
+        whatsappUrl,
+        message:
+          'An identical enquiry was already recorded moments ago. You can send the WhatsApp message directly.',
+      });
+      return;
+    }
+    throw err;
+  }
 });
 
 export default router;

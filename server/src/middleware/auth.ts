@@ -1,13 +1,14 @@
 import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
-import type { AdminRole } from '../models/AdminUser.js';
+import { AdminUser, type AdminRole } from '../models/AdminUser.js';
 
 export interface AuthPayload {
   userId: string;
   email: string;
   role: AdminRole;
   name: string;
+  tokenVersion: number;
 }
 
 export interface AuthenticatedRequest extends Request {
@@ -22,11 +23,11 @@ export function signAdminToken(payload: AuthPayload): string {
   });
 }
 
-export function requireAdminAuth(
+export async function requireAdminAuth(
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction
-): void {
+): Promise<void> {
   const cookieToken = req.cookies?.[AUTH_COOKIE_NAME];
   const header = req.headers.authorization;
   const bearerToken = header?.startsWith('Bearer ') ? header.slice(7).trim() : undefined;
@@ -39,7 +40,20 @@ export function requireAdminAuth(
 
   try {
     const decoded = jwt.verify(token, env.jwtSecret) as AuthPayload;
-    req.admin = decoded;
+    const user = await AdminUser.findById(decoded.userId)
+      .select('isActive tokenVersion role email name')
+      .lean();
+    if (!user || !user.isActive || (user.tokenVersion ?? 0) !== (decoded.tokenVersion ?? 0)) {
+      res.status(401).json({ error: 'Session invalidated. Please sign in again.' });
+      return;
+    }
+    req.admin = {
+      userId: String(user._id),
+      email: user.email,
+      role: user.role,
+      name: user.name,
+      tokenVersion: user.tokenVersion ?? 0,
+    };
     next();
   } catch {
     res.status(401).json({ error: 'Invalid or expired session. Please sign in again.' });

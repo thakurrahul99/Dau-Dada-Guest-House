@@ -12,9 +12,9 @@
   min-width: 0;
   background: linear-gradient(160deg, #3c101d 0%, #2a0913 100%);
   color: var(--color-ivory);
-  padding: clamp(1.75rem, 4vw, 3.25rem);
+  padding: clamp(1.35rem, 4vw, 3.25rem);
   display: grid;
-  gap: 1.25rem;
+  gap: 1.05rem;
   align-content: space-between;
 }
 
@@ -79,7 +79,7 @@
   min-width: 0;
   background: var(--color-surface);
   color: var(--color-ink);
-  padding: clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(1.25rem, 4vw, 3rem);
   display: grid;
   align-content: center;
 }

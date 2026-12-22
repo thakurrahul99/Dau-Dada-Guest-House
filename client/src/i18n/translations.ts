@@ -30,8 +30,8 @@ export const uiStrings = {
       exploreRooms: 'Explore Rooms',
       bookStay: 'Book Your Stay',
       highlights: {
-        totalRooms: '27 Rooms',
-        roomTypes: 'AC / Non-AC',
+        acRooms: 'AC Rooms',
+        nonAcRooms: 'Non-AC Rooms',
         location: 'Near Govardhan Parikrama',
         hospitality: 'Family-Friendly Stay',
       },
@@ -48,7 +48,6 @@ export const uiStrings = {
     },
     about: {
       eyebrow: 'Our Guest House',
-      roomsStatLabel: 'Total Guest Rooms',
       categoriesStatLabel: 'Room Categories',
       categoriesStatValue: 'AC & Non-AC',
       tariffStatLabel: 'Indicative Tariff Range',
@@ -67,11 +66,10 @@ export const uiStrings = {
       limited: 'Limited Availability',
       unavailable: 'Currently Unavailable',
       maintenance: 'Under Maintenance',
-      roomsAvailableCount: 'rooms currently available',
       availabilityPending: 'Availability confirmed directly on enquiry',
       bookCategory: 'Enquire for This Room',
       capacityNote:
-        'Property Total: 27 Rooms • Individual rooms are allotted by the guest house upon confirmation.',
+        'Individual rooms are allotted by the guest house upon confirmation.',
     },
     facilities: {
       eyebrow: 'Amenities',
@@ -136,7 +134,7 @@ export const uiStrings = {
         checkOutRequired: 'Please select a check-out date.',
         checkOutAfter: 'Check-out date must be after check-in date.',
         roomTypeRequired: 'Please choose AC or Non-AC room category.',
-        numRoomsInvalid: 'Number of rooms must be between 1 and 27.',
+        numRoomsInvalid: 'Please enter a valid number of rooms (minimum 1).',
         numGuestsInvalid: 'Number of guests must be at least 1.',
       },
     },
@@ -167,8 +165,8 @@ export const uiStrings = {
       exploreRooms: 'कक्ष देखें',
       bookStay: 'ठहरने की पूछताछ करें',
       highlights: {
-        totalRooms: '27 कक्ष',
-        roomTypes: 'AC / Non-AC',
+        acRooms: 'AC कक्ष',
+        nonAcRooms: 'Non-AC कक्ष',
         location: 'गोवर्धन परिक्रमा के निकट',
         hospitality: 'परिवार-अनुकूल विश्राम',
       },
@@ -185,7 +183,6 @@ export const uiStrings = {
     },
     about: {
       eyebrow: 'हमारा गेस्ट हाउस',
-      roomsStatLabel: 'कुल अतिथि कक्ष',
       categoriesStatLabel: 'कक्ष श्रेणियाँ',
       categoriesStatValue: 'AC एवं Non-AC',
       tariffStatLabel: 'अनुमानित शुल्क सीमा',
@@ -204,11 +201,10 @@ export const uiStrings = {
       limited: 'सीमित उपलब्धता',
       unavailable: 'वर्तमान में अनुपलब्ध',
       maintenance: 'रखरखाव में',
-      roomsAvailableCount: 'कक्ष वर्तमान में उपलब्ध',
       availabilityPending: 'उपलब्धता की पुष्टि पूछताछ पर की जाती है',
       bookCategory: 'इस कक्ष के लिए पूछताछ करें',
       capacityNote:
-        'कुल क्षमता: 27 कक्ष • पुष्टि होने पर गेस्ट हाउस द्वारा कक्ष आवंटित किया जाता है।',
+        'बुकिंग की पुष्टि होने पर गेस्ट हाउस द्वारा कक्ष आवंटित किया जाता है।',
     },
     facilities: {
       eyebrow: 'अतिथि सुविधाएँ',
@@ -273,7 +269,7 @@ export const uiStrings = {
         checkOutRequired: 'कृपया चेक-आउट तिथि चुनें।',
         checkOutAfter: 'चेक-आउट तिथि चेक-इन तिथि के बाद की होनी चाहिए।',
         roomTypeRequired: 'कृपया AC या Non-AC कक्ष श्रेणी चुनें।',
-        numRoomsInvalid: 'कक्षों की संख्या 1 से 27 के बीच होनी चाहिए।',
+        numRoomsInvalid: 'कृपया कक्षों की सही संख्या दर्ज करें (कम से कम 1)।',
         numGuestsInvalid: 'अतिथियों की संख्या कम से कम 1 होनी चाहिए।',
       },
     },

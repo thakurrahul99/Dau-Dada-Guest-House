@@ -65,6 +65,7 @@ export const authApi = {
       body: JSON.stringify({ email, password }),
     }),
   logout: () => request<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
+  logoutAll: () => request<{ ok: boolean }>('/auth/logout-all', { method: 'POST' }),
   me: () => request<{ admin: AdminUser }>('/auth/me'),
 };
 

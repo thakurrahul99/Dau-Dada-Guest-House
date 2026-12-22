@@ -4,7 +4,8 @@ import type { Server } from 'node:http';
 import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
 import { ensureInitialData } from '../src/seed/defaultData.js';
 import { createApp } from '../src/app.js';
-import { env } from '../src/config/env.js';
+import { env, assertProdEnv } from '../src/config/env.js';
+import { hasValidImageMagicBytes } from '../src/config/cloudinary.js';
 
 let server: Server;
 let baseUrl = '';
@@ -37,7 +38,7 @@ describe('Shri Dau Dada Guest House API', () => {
     const data = await res.json();
     assert.equal(data.rooms.length, 2);
     assert.equal(data.facilities.length, 10);
-    assert.equal(data.settings.totalRooms, 27);
+    assert.equal(data.settings.totalRooms, undefined);
     assert.equal(data.settings.whatsappNumber, '+91 9997544294');
     assert.equal(data.settings.address.en, 'Dau Dada Guest House, Anyor (Govardhan), Mathura');
     assert.equal(
@@ -169,10 +170,13 @@ describe('Shri Dau Dada Guest House API', () => {
     assert.ok(body.whatsappUrl.startsWith('https://wa.me/919997544294?text='));
     assert.ok(body.whatsappUrl.includes('Raghav%20Sharma'));
 
-    // Verify AC room availability was NOT automatically deducted
+    // Verify AC room availability was NOT automatically deducted and public API omits room counts
     const pub = await (await fetch(`${baseUrl}/api/public/site-data`)).json();
-    const ac = pub.rooms.find((r: { slug: string }) => r.slug === 'ac');
-    assert.equal(ac.availableCount, 15);
+    const acPub = pub.rooms.find((r: { slug: string }) => r.slug === 'ac');
+    assert.equal(acPub.availableCount, undefined);
+    const adminRooms = await (await fetch(`${baseUrl}/api/admin/rooms`, { headers: { Cookie: adminCookie } })).json();
+    const acAdmin = adminRooms.rooms.find((r: { slug: string }) => r.slug === 'ac');
+    assert.equal(acAdmin.availableCount, 15);
   });
 
   it('propagates Admin updates to DB, public API, and serves unified SPA routes', async () => {
@@ -246,5 +250,126 @@ describe('Shri Dau Dada Guest House API', () => {
       headers: { Cookie: adminCookie },
     });
     assert.equal(logoutRes.status, 200);
+  });
+
+  it('rejects spoofed upload magic bytes, enforces CSRF Origin, and serializes concurrent room/booking writes', async () => {
+    // 1. Magic-byte validation rejects spoofed non-image bytes
+    const fakeJpg = Buffer.from('<html><script>alert(1)</script></html>');
+    assert.equal(hasValidImageMagicBytes(fakeJpg, 'image/jpeg'), false);
+    const validPng = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
+    assert.equal(hasValidImageMagicBytes(validPng, 'image/png'), true);
+
+    // 2. Re-login for upload + concurrent inventory tests
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: env.adminEmail, password: env.adminPassword }),
+    });
+    assert.equal(loginRes.status, 200);
+    const freshCookie = (loginRes.headers.get('set-cookie') || '').split(';')[0];
+
+    // Upload spoofed payload through HTTP endpoint
+    const form = new FormData();
+    form.append('image', new Blob([fakeJpg], { type: 'image/jpeg' }), 'evil.jpg');
+    const badUpload = await fetch(`${baseUrl}/api/admin/upload`, {
+      method: 'POST',
+      headers: { Cookie: freshCookie },
+      body: form,
+    });
+    assert.equal(badUpload.status, 400);
+
+    // 3. CSRF blocks foreign Origin on admin mutation
+    const csrfBlocked = await fetch(`${baseUrl}/api/admin/rooms/bad-id`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: freshCookie,
+        Origin: 'https://malicious.example.com',
+      },
+      body: JSON.stringify({ totalCount: 1 }),
+    });
+    assert.equal(csrfBlocked.status, 403);
+
+    // 4. Concurrent room inventory updates cannot exceed 27 combined
+    const { rooms } = await (
+      await fetch(`${baseUrl}/api/admin/rooms`, { headers: { Cookie: freshCookie } })
+    ).json();
+    const ac = rooms.find((r: { slug: string }) => r.slug === 'ac');
+    const nonAc = rooms.find((r: { slug: string }) => r.slug === 'non-ac');
+
+    // Reset Non-AC to 10 first
+    await fetch(`${baseUrl}/api/admin/rooms/${nonAc._id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: freshCookie },
+      body: JSON.stringify({ totalCount: 10, availableCount: 10, bookedCount: 0, maintenanceCount: 0 }),
+    });
+
+    // Fire AC=16 and Non-AC=16 concurrently; total=32 > 27 so second serialized update must fail
+    const [r1, r2] = await Promise.all([
+      fetch(`${baseUrl}/api/admin/rooms/${ac._id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Cookie: freshCookie },
+        body: JSON.stringify({ totalCount: 16, availableCount: 16 }),
+      }),
+      fetch(`${baseUrl}/api/admin/rooms/${nonAc._id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Cookie: freshCookie },
+        body: JSON.stringify({ totalCount: 16, availableCount: 16 }),
+      }),
+    ]);
+    const statuses = [r1.status, r2.status].sort();
+    assert.deepEqual(statuses, [200, 400]);
+
+    // 5. Concurrent duplicate booking race creates only 1 enquiry (1x 201 + 1x 200 duplicatePrevented)
+    const today = new Date();
+    const checkIn = new Date(today.getTime() + 5 * 86400000).toISOString().slice(0, 10);
+    const checkOut = new Date(today.getTime() + 7 * 86400000).toISOString().slice(0, 10);
+    const racePayload = JSON.stringify({
+      fullName: 'Concurrent Guest',
+      mobile: '9876543222',
+      checkIn,
+      checkOut,
+      roomType: 'non-ac',
+      numRooms: 1,
+      numGuests: 2,
+    });
+    const [b1, b2] = await Promise.all([
+      fetch(`${baseUrl}/api/public/enquiries`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: racePayload,
+      }),
+      fetch(`${baseUrl}/api/public/enquiries`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: racePayload,
+      }),
+    ]);
+    const b1Body = await b1.json();
+    const b2Body = await b2.json();
+    assert.equal(
+      [b1Body.duplicatePrevented, b2Body.duplicatePrevented].filter(Boolean).length,
+      1
+    );
+
+    // 6. Logout-all invalidates active JWT session immediately via tokenVersion
+    const outAll = await fetch(`${baseUrl}/api/auth/logout-all`, {
+      method: 'POST',
+      headers: { Cookie: freshCookie },
+    });
+    assert.equal(outAll.status, 200);
+    const afterInvalidated = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Cookie: freshCookie },
+    });
+    assert.equal(afterInvalidated.status, 401);
+
+    // 7. Production env validator throws if production secrets/admin creds are missing
+    const prevNodeEnv = env.nodeEnv;
+    const prevPwd = env.adminPassword;
+    env.nodeEnv = 'production';
+    env.adminPassword = '';
+    assert.throws(() => assertProdEnv(), /ADMIN_PASSWORD|JWT_SECRET|MONGODB_URI/);
+    env.nodeEnv = prevNodeEnv;
+    env.adminPassword = prevPwd;
   });
 });

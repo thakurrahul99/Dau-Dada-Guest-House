@@ -17,44 +17,6 @@ export const NearbySection: React.FC<NearbySectionProps> = ({ places }) => {
 
   if (places.length === 0) return null;
 
-  const [leadPlace, ...otherPlaces] = places;
-
-  const renderPlaceBody = (place: NearbyPlace, isLead = false) => {
-    const name = pickLang(place.name, lang);
-    const desc = pickLang(place.description, lang);
-    const hasVerifiedDistance = place.isDistanceVerified && Boolean(place.distanceText?.trim());
-
-    return (
-      <div className={isLead ? 'nearby-lead__content' : 'nearby-entry__content'}>
-        <div className="nearby-meta">
-          <MapPin size={13} aria-hidden="true" />
-          {hasVerifiedDistance ? (
-            <span>
-              {t.nearby.verifiedDistanceLabel} {place.distanceText}
-            </span>
-          ) : (
-            <span>{t.nearby.regionFallback}</span>
-          )}
-        </div>
-
-        <h3 className={isLead ? 'nearby-lead__title' : 'nearby-entry__title'}>{name}</h3>
-        {desc && <p className="nearby-desc">{desc}</p>}
-
-        {place.mapsUrl && (
-          <a
-            href={place.mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="nearby-link"
-          >
-            <span>{t.nearby.getDirections}</span>
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-        )}
-      </div>
-    );
-  };
-
   return (
     <section
       id="nearby"
@@ -70,37 +32,63 @@ export const NearbySection: React.FC<NearbySectionProps> = ({ places }) => {
           <p className="section-subtitle">{t.nearby.subtitle}</p>
         </div>
 
-        {leadPlace && (
-          <article className="nearby-lead">
-            <div className="nearby-lead__media">
-              <EditorialMedia
-                src={leadPlace.imageUrl}
-                alt={pickLang(leadPlace.name, lang)}
-                isPlaceholder={leadPlace.isPlaceholder}
-                className="nearby-media-img"
-              />
-            </div>
-            {renderPlaceBody(leadPlace, true)}
-          </article>
-        )}
+        <div
+          className="nearby-collection"
+          role="region"
+          aria-label={t.nearby.title}
+        >
+          {places.map((place, idx) => {
+            const name = pickLang(place.name, lang);
+            const desc = pickLang(place.description, lang);
+            const hasVerifiedDistance =
+              place.isDistanceVerified && Boolean(place.distanceText?.trim());
+            const isLead = idx === 0;
 
-        {otherPlaces.length > 0 && (
-          <div className="nearby-chronicle">
-            {otherPlaces.map((place) => (
-              <article key={place._id} className="nearby-entry">
-                <div className="nearby-entry__media">
+            return (
+              <article
+                key={place._id}
+                className={`nearby-card ${isLead ? 'nearby-card--lead' : ''}`}
+              >
+                <div className="nearby-card__media">
                   <EditorialMedia
                     src={place.imageUrl}
-                    alt={pickLang(place.name, lang)}
+                    alt={name}
                     isPlaceholder={place.isPlaceholder}
                     className="nearby-media-img"
                   />
                 </div>
-                {renderPlaceBody(place, false)}
+
+                <div className="nearby-card__content">
+                  <div className="nearby-meta">
+                    <MapPin size={13} aria-hidden="true" />
+                    {hasVerifiedDistance ? (
+                      <span>
+                        {t.nearby.verifiedDistanceLabel} {place.distanceText}
+                      </span>
+                    ) : (
+                      <span>{t.nearby.regionFallback}</span>
+                    )}
+                  </div>
+
+                  <h3 className="nearby-card__title">{name}</h3>
+                  {desc && <p className="nearby-desc">{desc}</p>}
+
+                  {place.mapsUrl && (
+                    <a
+                      href={place.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="nearby-link"
+                    >
+                      <span>{t.nearby.getDirections}</span>
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
               </article>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </div>
     </section>
   );

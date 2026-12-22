@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { env } from './config/env.js';
 import { UPLOADS_DIR } from './config/cloudinary.js';
 import { apiRateLimiter } from './middleware/rateLimiters.js';
+import { AUTH_COOKIE_NAME } from './middleware/auth.js';
 import authRoutes from './routes/auth.js';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
@@ -21,27 +22,27 @@ export function createApp() {
 
   app.set('trust proxy', 1);
 
+  const allowedOrigins = env.clientOrigin
+    .split(',')
+    .map((o) => o.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", "'unsafe-inline'"],
+          scriptSrc: ["'self'"],
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-          imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com'],
           frameSrc: ["'self'", 'https://maps.google.com', 'https://www.google.com'],
-          connectSrc: ["'self'", 'https:'],
+          connectSrc: ["'self'", ...allowedOrigins],
         },
       },
     })
   );
-
-  const allowedOrigins = env.clientOrigin
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
 
   app.use(
     cors((req, callback) => {
@@ -60,17 +61,37 @@ export function createApp() {
   app.use('/api', apiRateLimiter);
 
   // CSRF defense-in-depth for cookie-authenticated mutations
-  app.use('/api/admin', (req: Request, res: Response, next: NextFunction) => {
-    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
-      const origin = req.headers.origin;
-      const sameOrigin = origin && origin === `${req.protocol}://${req.get('host')}`;
-      if (origin && !sameOrigin && !allowedOrigins.includes(origin)) {
+  const csrfGuard = (req: Request, res: Response, next: NextFunction): void => {
+    if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+      next();
+      return;
+    }
+    const origin = req.headers.origin;
+    const sameOrigin = origin && origin === `${req.protocol}://${req.get('host')}`;
+    if (origin) {
+      if (!sameOrigin && !allowedOrigins.includes(origin)) {
         res.status(403).json({ error: 'Cross-site request blocked.' });
+        return;
+      }
+      next();
+      return;
+    }
+    // If Origin is omitted in production while using session cookie, verify Referer or custom AJAX header
+    if (env.nodeEnv === 'production' && req.cookies?.[AUTH_COOKIE_NAME]) {
+      const referer = req.headers.referer || '';
+      const refererAllowed = allowedOrigins.some((o) => referer.startsWith(o));
+      const hasAjaxHeader = req.headers['x-requested-with'] === 'XMLHttpRequest';
+      if (!refererAllowed && !hasAjaxHeader) {
+        res.status(403).json({ error: 'Missing required CSRF verification headers.' });
         return;
       }
     }
     next();
-  });
+  };
+
+  app.use('/api/admin', csrfGuard);
+  app.use('/api/auth/logout', csrfGuard);
+  app.use('/api/auth/logout-all', csrfGuard);
 
   // Serve local dev uploads safely when Cloudinary is not configured
   app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '7d' }));
@@ -88,7 +109,7 @@ export function createApp() {
     res.status(404).json({ error: 'API endpoint not found.' });
   });
 
-  // Dynamic robots.txt & sitemap.xml using configured SITE_URL or request host (no fake domain)
+  // Dynamic robots.txt & sitemap.xml using configured SITE_URL or request host
   app.get('/robots.txt', (req, res) => {
     const base = env.siteUrl || `${req.protocol}://${req.get('host')}`;
     res.type('text/plain').send(
@@ -113,12 +134,12 @@ export function createApp() {
 
   // Global error handler (never leaks stack traces in production)
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-    const status =
-      err.message.includes('Invalid file type') || err.message.includes('File too large')
-        ? 400
-        : err.message.includes('CORS')
-        ? 403
-        : 500;
+    const isClientError =
+      err.message.includes('Invalid file type') ||
+      err.message.includes('File too large') ||
+      err.message.includes('Uploaded file content') ||
+      err.message.includes('Unsupported image format');
+    const status = isClientError ? 400 : err.message.includes('CORS') ? 403 : 500;
     if (env.nodeEnv !== 'production') {
       console.error('[server error]', err);
     }

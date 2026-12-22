@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { defaultBrandAssets } from '../../config/brandAssets';
 
 interface EditorialMediaProps {
@@ -12,8 +12,8 @@ interface EditorialMediaProps {
 }
 
 /**
- * Renders an uploaded property photograph, an unlabelled architectural visual
- * fallback when provided, or a clean sandstone emblem matte without text labels.
+ * Renders an uploaded property photograph with graceful fallback to an unlabelled
+ * architectural visual or clean sandstone emblem matte if missing or broken.
  */
 export const EditorialMedia: React.FC<EditorialMediaProps> = ({
   src,
@@ -24,8 +24,19 @@ export const EditorialMedia: React.FC<EditorialMediaProps> = ({
   className = '',
   loading = 'lazy',
 }) => {
-  if (src && !isPlaceholder) {
-    return <img src={src} alt={alt} loading={loading} decoding="async" className={className} />;
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (src && !isPlaceholder && !imgFailed) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        onError={() => setImgFailed(true)}
+        className={className}
+      />
+    );
   }
 
   if (fallbackVisualSrc) {
