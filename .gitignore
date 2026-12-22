@@ -21,6 +21,7 @@ server/.env.local
 # Local uploads fallback (development only)
 server/uploads/
 !server/uploads/.gitkeep
+server/private-uploads/
 
 # Logs & OS
 *.log

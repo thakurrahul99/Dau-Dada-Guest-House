@@ -1,9 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { adminApi } from '../../api/client';
-import type { EnquiryRecord, EnquiryStatus } from '../../types/site';
+import type { AdminIdProof, EnquiryRecord, EnquiryStatus } from '../../types/site';
 import { AdminPanelSkeleton } from '../common/Skeleton';
 
 const STATUSES: EnquiryStatus[] = ['New', 'Contacted', 'Confirmed', 'Cancelled', 'Completed'];
+const ID_TYPE_LABELS: Record<AdminIdProof['idType'], string> = {
+  masked_aadhaar: 'Masked Aadhaar',
+  passport: 'Passport',
+  national_id: 'Foreign national ID',
+  other: 'Other government ID',
+};
 
 export const EnquiriesPanel: React.FC = () => {
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
@@ -12,6 +18,9 @@ export const EnquiriesPanel: React.FC = () => {
   const [sort, setSort] = useState('newest');
   const [loading, setLoading] = useState(true);
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
+  const [openProofsId, setOpenProofsId] = useState<string | null>(null);
+  const [proofsByEnquiry, setProofsByEnquiry] = useState<Record<string, AdminIdProof[]>>({});
+  const [loadingProofsId, setLoadingProofsId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
 
   const load = () => {
@@ -68,6 +77,31 @@ export const EnquiriesPanel: React.FC = () => {
     }
   };
 
+  const handleToggleProofs = async (enquiryId: string) => {
+    if (openProofsId === enquiryId) {
+      setOpenProofsId(null);
+      return;
+    }
+
+    setOpenProofsId(enquiryId);
+    if (proofsByEnquiry[enquiryId]) return;
+
+    setLoadingProofsId(enquiryId);
+    setFeedback(null);
+    try {
+      const res = await adminApi.getEnquiryIdProofs(enquiryId);
+      setProofsByEnquiry((prev) => ({ ...prev, [enquiryId]: res.proofs }));
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        msg: err instanceof Error ? err.message : 'Unable to load identity documents.',
+      });
+      setOpenProofsId(null);
+    } finally {
+      setLoadingProofsId(null);
+    }
+  };
+
   return (
     <div className="admin-card">
       <div className="admin-card__header">
@@ -117,6 +151,7 @@ export const EnquiriesPanel: React.FC = () => {
                 <th>Stay Dates</th>
                 <th>Category</th>
                 <th>Rooms / Guests</th>
+                <th>ID Proofs</th>
                 <th>Owner Notes</th>
                 <th>Status</th>
               </tr>
@@ -151,6 +186,41 @@ export const EnquiriesPanel: React.FC = () => {
                   <td>{eq.roomType === 'ac' ? 'AC' : 'Non-AC'}</td>
                   <td>
                     {eq.numRooms} / {eq.numGuests}
+                  </td>
+                  <td>
+                    {eq.idProofCount > 0 ? (
+                      <div style={{ minWidth: '150px' }}>
+                        <button
+                          type="button"
+                          className="btn btn--outline-dark btn--sm"
+                          onClick={() => void handleToggleProofs(eq._id)}
+                        >
+                          {loadingProofsId === eq._id
+                            ? 'Loading...'
+                            : openProofsId === eq._id
+                            ? 'Hide ID proofs'
+                            : `View ID proofs (${eq.idProofCount})`}
+                        </button>
+                        {openProofsId === eq._id && proofsByEnquiry[eq._id] && (
+                          <ul style={{ margin: '0.45rem 0 0', paddingLeft: '1rem' }}>
+                            {proofsByEnquiry[eq._id].map((proof) => (
+                              <li key={proof.proofId} style={{ marginBottom: '0.25rem' }}>
+                                <a
+                                  href={adminApi.enquiryIdProofUrl(eq._id, proof.proofId)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={{ color: 'var(--color-burgundy)', fontSize: '0.78rem' }}
+                                >
+                                  Guest {proof.guestNumber} · {ID_TYPE_LABELS[proof.idType]}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ) : (
+                      '—'
+                    )}
                   </td>
                   <td>
                     <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', minWidth: '180px' }}>

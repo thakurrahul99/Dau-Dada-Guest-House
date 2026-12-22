@@ -5,18 +5,52 @@ import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
 import { ensureInitialData } from '../src/seed/defaultData.js';
 import { createApp } from '../src/app.js';
 import { env, assertProdEnv } from '../src/config/env.js';
-import { hasValidImageMagicBytes, compressUploadedImage } from '../src/config/cloudinary.js';
+import {
+  deletePrivateIdProofAsset,
+  compressUploadedImage,
+  hasValidImageMagicBytes,
+} from '../src/config/cloudinary.js';
+import { PrivateIdProof } from '../src/models/PrivateIdProof.js';
+import { cleanupExpiredIdProofs } from '../src/services/idProofRetention.js';
 import { setMailTransportForTesting } from '../src/services/mailer.js';
 
 let server: Server;
 let baseUrl = '';
 let adminCookie = '';
+let validIdImage: Buffer;
+
+async function uploadIdProof(guestNumber: number): Promise<string> {
+  const form = new FormData();
+  form.append(
+    'image',
+    new Blob([Uint8Array.from(validIdImage)], { type: 'image/png' }),
+    'identity.png'
+  );
+  form.append('guestNumber', String(guestNumber));
+  form.append('idType', 'masked_aadhaar');
+  const response = await fetch(`${baseUrl}/api/public/id-proofs`, {
+    method: 'POST',
+    body: form,
+  });
+  assert.equal(response.status, 201);
+  const body = await response.json();
+  assert.equal(typeof body.uploadToken, 'string');
+  assert.equal(body.url, undefined);
+  assert.equal(body.storageKey, undefined);
+  return body.uploadToken;
+}
 
 describe('Shri Dau Dada Guest House API', () => {
   before(async () => {
     env.nodeEnv = 'test';
     env.useMemoryDb = true;
     env.mongodbUri = '';
+    const sharpMod = (await import('sharp')).default;
+    validIdImage = await sharpMod({
+      create: { width: 2, height: 2, channels: 3, background: { r: 20, g: 34, b: 74 } },
+    })
+      .png()
+      .toBuffer();
     if (!env.adminPassword) {
       env.adminPassword = 'OwnerTest#Govardhan2026!';
     }
@@ -36,6 +70,11 @@ describe('Shri Dau Dada Guest House API', () => {
 
   after(async () => {
     await new Promise<void>((resolve) => server.close(() => resolve()));
+    const proofs = await PrivateIdProof.find().select('+storage +storageKey');
+    for (const proof of proofs) {
+      await deletePrivateIdProofAsset(proof.storage, proof.storageKey);
+    }
+    await PrivateIdProof.deleteMany({});
     await disconnectDatabase();
   });
 
@@ -157,6 +196,27 @@ describe('Shri Dau Dada Guest House API', () => {
     });
     assert.equal(invalidDates.status, 400);
 
+    const proofTokens = await Promise.all(
+      Array.from({ length: 4 }, (_, index) => uploadIdProof(index + 1))
+    );
+
+    const missingConsent = await fetch(`${baseUrl}/api/public/enquiries`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Raghav Sharma',
+        mobile: '9876543210',
+        checkIn,
+        checkOut,
+        roomType: 'ac',
+        numRooms: 2,
+        numGuests: 4,
+        idProofUploads: proofTokens,
+        idProofConsent: false,
+      }),
+    });
+    assert.equal(missingConsent.status, 400);
+
     // Valid enquiry
     const res = await fetch(`${baseUrl}/api/public/enquiries`, {
       method: 'POST',
@@ -169,6 +229,8 @@ describe('Shri Dau Dada Guest House API', () => {
         roomType: 'ac',
         numRooms: 2,
         numGuests: 4,
+        idProofUploads: proofTokens,
+        idProofConsent: true,
         specialRequests: 'Ground floor preferred',
       }),
     });
@@ -176,6 +238,67 @@ describe('Shri Dau Dada Guest House API', () => {
     const body = await res.json();
     assert.ok(body.whatsappUrl.startsWith('https://wa.me/919997544294?text='));
     assert.ok(body.whatsappUrl.includes('Raghav%20Sharma'));
+    assert.ok(body.whatsappUrl.includes('ID%20proofs'));
+
+    const replacementProofTokens = await Promise.all(
+      Array.from({ length: 4 }, (_, index) => uploadIdProof(index + 1))
+    );
+    const duplicateSubmission = await fetch(`${baseUrl}/api/public/enquiries`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Raghav Sharma',
+        mobile: '9876543210',
+        checkIn,
+        checkOut,
+        roomType: 'ac',
+        numRooms: 2,
+        numGuests: 4,
+        idProofUploads: replacementProofTokens,
+        idProofConsent: true,
+      }),
+    });
+    assert.equal(duplicateSubmission.status, 200);
+    assert.equal((await duplicateSubmission.json()).enquiryId, body.enquiryId);
+
+    const unauthenticatedProofs = await fetch(
+      `${baseUrl}/api/admin/enquiries/${body.enquiryId}/id-proofs`
+    );
+    assert.equal(unauthenticatedProofs.status, 401);
+    const proofListResponse = await fetch(
+      `${baseUrl}/api/admin/enquiries/${body.enquiryId}/id-proofs`,
+      { headers: { Cookie: adminCookie } }
+    );
+    assert.equal(proofListResponse.status, 200);
+    const { proofs } = await proofListResponse.json();
+    assert.equal(proofs.length, 4);
+    assert.equal(JSON.stringify(proofs).includes('storageKey'), false);
+    const privateProof = await PrivateIdProof.findById(proofs[0].proofId).select('+storageKey');
+    assert.ok(privateProof);
+    const publicFileAttempt = await fetch(`${baseUrl}/uploads/${privateProof.storageKey}`);
+    assert.equal(publicFileAttempt.status, 404);
+    const unauthenticatedImage = await fetch(
+      `${baseUrl}/api/admin/enquiries/${body.enquiryId}/id-proofs/${proofs[0].proofId}`
+    );
+    assert.equal(unauthenticatedImage.status, 401);
+    const imageResponse = await fetch(
+      `${baseUrl}/api/admin/enquiries/${body.enquiryId}/id-proofs/${proofs[0].proofId}`,
+      { headers: { Cookie: adminCookie } }
+    );
+    assert.equal(imageResponse.status, 200);
+    assert.equal(imageResponse.headers.get('cache-control'), 'private, no-store');
+    assert.deepEqual(Buffer.from(await imageResponse.arrayBuffer()), validIdImage);
+
+    await PrivateIdProof.updateOne(
+      { _id: proofs[0].proofId },
+      { $set: { expiresAt: new Date(Date.now() - 1000) } }
+    );
+    assert.equal(await cleanupExpiredIdProofs(), 1);
+    const expiredImage = await fetch(
+      `${baseUrl}/api/admin/enquiries/${body.enquiryId}/id-proofs/${proofs[0].proofId}`,
+      { headers: { Cookie: adminCookie } }
+    );
+    assert.equal(expiredImage.status, 404);
 
     // Verify AC room availability was NOT automatically deducted and public API omits room counts
     const pub = await (await fetch(`${baseUrl}/api/public/site-data`)).json();
@@ -339,6 +462,8 @@ describe('Shri Dau Dada Guest House API', () => {
       roomType: 'non-ac',
       numRooms: 1,
       numGuests: 2,
+      idProofUploads: await Promise.all([uploadIdProof(1), uploadIdProof(2)]),
+      idProofConsent: true,
     });
     const [b1, b2] = await Promise.all([
       fetch(`${baseUrl}/api/public/enquiries`, {
@@ -377,12 +502,16 @@ describe('Shri Dau Dada Guest House API', () => {
     const prevOrigin = env.clientOrigin;
     const prevEmail = env.adminEmail;
     const prevPwd = env.adminPassword;
+    const prevCloudinary = { ...env.cloudinary };
 
     env.nodeEnv = 'production';
     env.jwtSecret = 'a-very-long-production-jwt-secret-key-32-chars-minimum';
     env.mongodbUri = 'mongodb+srv://user:pass@cluster.mongodb.net/db';
     env.clientOrigin = 'https://shridaudadagh.in';
     env.adminEmail = 'owner@shridaudadagh.in';
+    env.cloudinary.cloudName = 'test-cloud';
+    env.cloudinary.apiKey = 'test-key';
+    env.cloudinary.apiSecret = 'test-secret';
 
     env.adminPassword = '';
     assert.throws(() => assertProdEnv(), /ADMIN_PASSWORD/);
@@ -399,6 +528,7 @@ describe('Shri Dau Dada Guest House API', () => {
     env.clientOrigin = prevOrigin;
     env.adminEmail = prevEmail;
     env.adminPassword = prevPwd;
+    Object.assign(env.cloudinary, prevCloudinary);
 
     // 8. Owner Change Password validates current password, strength rules, and invalidates older sessions
     const freshLogin2 = await fetch(`${baseUrl}/api/auth/login`, {
@@ -525,6 +655,8 @@ describe('Shri Dau Dada Guest House API', () => {
         roomType: 'ac',
         numRooms: 1,
         numGuests: 2,
+        idProofUploads: await Promise.all([uploadIdProof(1), uploadIdProof(2)]),
+        idProofConsent: true,
       }),
     });
     assert.equal(mailFailEnquiry.status, 201);

@@ -23,7 +23,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({ facilities
           <h2 className="section-title">{t.facilities.title}</h2>
           <p className="section-subtitle">{t.facilities.subtitle}</p>
           <img
-            src={defaultBrandAssets.emblemSvg}
+            src={defaultBrandAssets.emblemPng}
             alt=""
             aria-hidden="true"
             className="facilities-intro__seal"

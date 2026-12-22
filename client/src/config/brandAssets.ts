@@ -11,6 +11,7 @@ export interface BrandAssetConfig {
   logoDarkSvg: string;
   logoLightPng: string;
   logoDarkPng: string;
+  logoNavPng: string;
   emblemSvg: string;
   emblemPng: string;
   faviconSvg: string;
@@ -21,8 +22,9 @@ export const defaultBrandAssets: BrandAssetConfig = {
   logoDarkSvg: '/brand/logo-dark.svg',
   logoLightPng: '/brand/logo-light.png',
   logoDarkPng: '/brand/logo-dark.png',
+  logoNavPng: '/brand/golden-peacock-wordmark.png',
   emblemSvg: '/brand/emblem.svg',
-  emblemPng: '/brand/emblem.png',
+  emblemPng: '/brand/golden-peacock-emblem.png',
   faviconSvg: '/brand/favicon.svg',
 };
 

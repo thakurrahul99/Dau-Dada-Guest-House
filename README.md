@@ -47,7 +47,7 @@ Bilingual (English & Hindi) hospitality web application and owner-only admin con
    - `CLOUDINARY_CLOUD_NAME`
    - `CLOUDINARY_API_KEY`
    - `CLOUDINARY_API_SECRET`
-3. Keep `CLOUDINARY_API_SECRET` strictly on the backend (never prefix with `VITE_`). Uploads are automatically validated by magic bytes, compressed with `sharp`, and served with `f_auto,q_auto` responsive sizing.
+3. Keep `CLOUDINARY_API_SECRET` strictly on the backend (never prefix with `VITE_`). Public property photos are validated, compressed with `sharp`, and served with `f_auto,q_auto` responsive sizing. Guest identity images use Cloudinary's authenticated delivery type, are never put in public media folders, and can only be downloaded through the authenticated admin API. Cloudinary credentials are required for production so these private files remain durable.
 
 ### Step 3: Backend API (Render)
 1. Create a new **Web Service** on [Render](https://render.com/) connected to your GitHub repository (or use `render.yaml` Blueprint).
@@ -69,6 +69,8 @@ Bilingual (English & Hindi) hospitality web application and owner-only admin con
    - Optional SMTP notifications: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `OWNER_NOTIFY_EMAIL`
 
 > **Security note**: The production server refuses to start if `ADMIN_PASSWORD` is missing, weak, or equal to old defaults (`ChangeMe@Braj2026!`). After first login at `/admin`, you can rotate your password anytime via **Change Password** (which also invalidates older sessions).
+>
+> **Identity document retention**: Submitted ID images are deleted 30 days after the requested check-out date. Unsubmitted temporary uploads expire after 24 hours. The running API performs cleanup every 15 minutes; do not disable that server process if private ID documents are in use.
 
 ### Step 4: Frontend Web App (Vercel)
 1. Import the repository on [Vercel](https://vercel.com/) (`vercel.json` is already configured at repo root).

@@ -29,6 +29,9 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
   const [filter, setFilter] = useState<FilterKey>('all');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
+  const galleryTrackRef = useRef<HTMLDivElement>(null);
+  const [canScrollGalleryPrevious, setCanScrollGalleryPrevious] = useState(false);
+  const [canScrollGalleryNext, setCanScrollGalleryNext] = useState(false);
 
   const photos: DisplayGalleryPhoto[] = useMemo(() => {
     const uploaded = items.filter((g) => g.isPublished && !g.isPlaceholder && Boolean(g.imageUrl));
@@ -83,6 +86,32 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
   );
 
   useEffect(() => {
+    const track = galleryTrackRef.current;
+    if (!track) return;
+
+    track.scrollLeft = 0;
+    const updateControls = () => {
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      setCanScrollGalleryPrevious(track.scrollLeft > 1);
+      setCanScrollGalleryNext(maxScroll - track.scrollLeft > 1);
+    };
+    const observer = new ResizeObserver(updateControls);
+    observer.observe(track);
+    const frame = window.requestAnimationFrame(updateControls);
+
+    updateControls();
+    track.addEventListener('scroll', updateControls, { passive: true });
+    window.addEventListener('resize', updateControls);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      track.removeEventListener('scroll', updateControls);
+      window.removeEventListener('resize', updateControls);
+    };
+  }, [visiblePhotos]);
+
+  useEffect(() => {
     if (lightboxIdx === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -111,6 +140,18 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
   );
 
   const activePhoto = lightboxIdx !== null ? visiblePhotos[lightboxIdx] : null;
+
+  const scrollGallery = (direction: -1 | 1) => {
+    const track = galleryTrackRef.current;
+    const firstTile = track?.querySelector<HTMLElement>('.gallery-tile');
+    if (!track || !firstTile) return;
+
+    const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+    track.scrollBy({
+      left: direction * (firstTile.offsetWidth + gap),
+      behavior: 'smooth',
+    });
+  };
 
   return (
     <section id="gallery" className="section section--ivory gallery-section">
@@ -147,11 +188,19 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
           ))}
         </div>
 
-        <div className="gallery-grid">
+        <div
+          ref={galleryTrackRef}
+          id="gallery-carousel-track"
+          className="gallery-grid"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={t.gallery.eyebrow}
+          tabIndex={0}
+        >
           {visiblePhotos.map((photo, idx) => {
             const imgProps = getResponsiveImageProps(
               photo.src,
-              '(max-width: 639px) 100vw, (max-width: 1024px) 50vw, 33vw'
+              '(max-width: 639px) 86vw, (max-width: 1024px) 48vw, 33vw'
             );
             return (
               <button
@@ -189,6 +238,30 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
             );
           })}
         </div>
+        {(canScrollGalleryPrevious || canScrollGalleryNext) && (
+          <div className="gallery-carousel__controls">
+            <button
+              type="button"
+              className="gallery-carousel__arrow"
+              onClick={() => scrollGallery(-1)}
+              aria-label={t.gallery.prevImage}
+              aria-controls="gallery-carousel-track"
+              disabled={!canScrollGalleryPrevious}
+            >
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="gallery-carousel__arrow"
+              onClick={() => scrollGallery(1)}
+              aria-label={t.gallery.nextImage}
+              aria-controls="gallery-carousel-track"
+              disabled={!canScrollGalleryNext}
+            >
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
 
       {activePhoto && lightboxIdx !== null && (

@@ -6,6 +6,8 @@ import type {
   FaqItem,
   GalleryItem,
   HowToReach,
+  IdentityDocumentType,
+  AdminIdProof,
   NearbyPlace,
   PropertySettings,
   PublicSiteData,
@@ -96,6 +98,8 @@ export const publicApi = {
     numGuests: number;
     specialRequests: string;
     language: 'en' | 'hi';
+    idProofUploads: string[];
+    idProofConsent: boolean;
   }) =>
     request<{
       enquiryId: string;
@@ -106,6 +110,16 @@ export const publicApi = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  uploadIdProof: (file: File, idType: IdentityDocumentType, guestNumber: number) => {
+    const form = new FormData();
+    form.append('image', file);
+    form.append('idType', idType);
+    form.append('guestNumber', String(guestNumber));
+    return request<{ uploadToken: string }>('/public/id-proofs', {
+      method: 'POST',
+      body: form,
+    });
+  },
 };
 
 export const authApi = {
@@ -180,6 +194,10 @@ export const adminApi = {
       method: 'PATCH',
       body: JSON.stringify(data),
     }),
+  getEnquiryIdProofs: (id: string) =>
+    request<{ proofs: AdminIdProof[] }>(`/admin/enquiries/${id}/id-proofs`),
+  enquiryIdProofUrl: (enquiryId: string, proofId: string) =>
+    `${API_BASE}/admin/enquiries/${enquiryId}/id-proofs/${proofId}`,
 
   getGallery: () => request<{ items: GalleryItem[] }>('/admin/gallery'),
   createGalleryItem: (data: Omit<GalleryItem, '_id'>) =>

@@ -69,7 +69,7 @@ export const EditorialMedia: React.FC<EditorialMediaProps> = ({
   return (
     <div className={`editorial-photo-pending ${className}`} role="img" aria-label={alt}>
       <img
-        src={defaultBrandAssets.emblemSvg}
+        src={defaultBrandAssets.emblemPng}
         alt=""
         aria-hidden="true"
         className="editorial-photo-pending__crest"

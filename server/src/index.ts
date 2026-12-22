@@ -2,11 +2,13 @@ import { assertProdEnv, env } from './config/env.js';
 import { connectDatabase } from './config/db.js';
 import { ensureInitialData } from './seed/defaultData.js';
 import { createApp } from './app.js';
+import { startIdProofRetentionWorker } from './services/idProofRetention.js';
 
 async function bootstrap() {
   assertProdEnv();
   await connectDatabase();
   await ensureInitialData();
+  startIdProofRetentionWorker();
 
   const app = createApp();
   app.listen(env.port, () => {

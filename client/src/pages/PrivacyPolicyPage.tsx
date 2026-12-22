@@ -84,9 +84,17 @@ export const PrivacyPolicyPage: React.FC = () => {
                 इस जानकारी का उपयोग केवल कक्ष उपलब्धता जांचने, व्हाट्सऐप या फ़ोन कॉल द्वारा आपसे संपर्क करने और आपकी बुकिंग की पुष्टि करने के लिए किया जाता है।
                 हम आपका व्यक्तिगत डेटा किसी तृतीय-पक्ष विपणन या विज्ञापन कंपनी को न तो बेचते हैं और न ही साझा करते हैं।
               </p>
-              <h2 style={{ fontSize: 'var(--text-xl)' }}>3. डेटा सुरक्षा और हटाना</h2>
+              <h2 style={{ fontSize: 'var(--text-xl)' }}>3. पहचान दस्तावेज़ और सुरक्षित उपयोग</h2>
+              <p>
+                पूछताछ फ़ॉर्म में प्रत्येक अतिथि के लिए एक पहचान पत्र की तस्वीर देना आवश्यक है। कृपया मास्क्ड आधार
+                (पहले 8 अंक छिपाकर), पासपोर्ट या सरकारी राष्ट्रीय पहचान पत्र दें। तस्वीरें निजी रूप से संग्रहित होती हैं
+                और केवल अधिकृत गेस्ट हाउस प्रबंधन उन्हें देख सकता है। ये तस्वीरें व्हाट्सऐप संदेश के साथ नहीं भेजी जातीं;
+                संदेश में केवल पूछताछ संदर्भ संख्या होती है।
+              </p>
+              <h2 style={{ fontSize: 'var(--text-xl)' }}>4. डेटा सुरक्षा और हटाना</h2>
               <p>
                 आपका विवरण सुरक्षित सर्वर पर केवल गेस्ट हाउस प्रबंधन के उपयोग के लिए सहेजा जाता है।
+                पहचान तस्वीरें चेक-आउट के 30 दिन बाद अपने-आप हटा दी जाती हैं। अधूरी पूछताछ की तस्वीरें 24 घंटे में हटाई जाती हैं।
                 यदि आप अपनी पूछताछ का रिकॉर्ड हटाना या सुधारना चाहते हैं, तो कृपया +91 9997544294 पर फ़ोन या व्हाट्सऐप के माध्यम से संपर्क करें।
               </p>
             </>
@@ -108,11 +116,20 @@ export const PrivacyPolicyPage: React.FC = () => {
                 availability, reply via WhatsApp or phone, and coordinate your stay. We do not sell,
                 rent, or share guest contact details with third-party marketers or advertisers.
               </p>
-              <h2 style={{ fontSize: 'var(--text-xl)' }}>3. Data Storage & Removal Requests</h2>
+              <h2 style={{ fontSize: 'var(--text-xl)' }}>3. Identity Documents & Secure Use</h2>
+              <p>
+                The enquiry form requires one identity image for each guest. Please use a masked Aadhaar
+                (hide the first 8 digits), passport, or official national ID. Images are stored privately
+                and are visible only to authorized guest house management. They are not attached to the
+                WhatsApp message; it contains only an enquiry reference.
+              </p>
+              <h2 style={{ fontSize: 'var(--text-xl)' }}>4. Data Storage & Removal Requests</h2>
               <p>
                 Enquiry records are stored securely on our backend database and accessible only to
-                authorized guest house management. To update or request deletion of your enquiry
-                details, please call or message us on WhatsApp at +91 9997544294.
+                authorized guest house management. Identity images are automatically deleted 30 days
+                after check-out; images from enquiries that are not submitted are deleted within 24 hours.
+                To update or request deletion of your enquiry details, please call or message us on
+                WhatsApp at +91 9997544294.
               </p>
             </>
           )}

@@ -99,4 +99,7 @@ export function assertProdEnv(): void {
   if (passwordIssue) {
     throw new Error(`ADMIN_PASSWORD is invalid in production: ${passwordIssue}`);
   }
+  if (!env.cloudinary.cloudName || !env.cloudinary.apiKey || !env.cloudinary.apiSecret) {
+    throw new Error('Cloudinary must be configured in production for private identity document storage.');
+  }
 }

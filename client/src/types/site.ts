@@ -154,6 +154,7 @@ export interface PublicSiteData {
 }
 
 export type EnquiryStatus = 'New' | 'Contacted' | 'Confirmed' | 'Cancelled' | 'Completed';
+export type IdentityDocumentType = 'masked_aadhaar' | 'passport' | 'national_id' | 'other';
 
 export interface EnquiryRecord {
   _id: string;
@@ -164,11 +165,19 @@ export interface EnquiryRecord {
   roomType: 'ac' | 'non-ac';
   numRooms: number;
   numGuests: number;
+  idProofCount: number;
   specialRequests: string;
   language: 'en' | 'hi';
   status: EnquiryStatus;
   ownerNotes: string;
   createdAt: string;
+}
+
+export interface AdminIdProof {
+  proofId: string;
+  guestNumber: number;
+  idType: IdentityDocumentType;
+  expiresAt: string;
 }
 
 export interface AdminUser {

@@ -10,6 +10,8 @@ export interface IEnquiry extends Document {
   roomType: 'ac' | 'non-ac';
   numRooms: number;
   numGuests: number;
+  idProofCount: number;
+  idProofConsentAt: Date | null;
   specialRequests: string;
   language: 'en' | 'hi';
   status: EnquiryStatus;
@@ -29,6 +31,8 @@ const EnquirySchema = new Schema<IEnquiry>(
     roomType: { type: String, enum: ['ac', 'non-ac'], required: true },
     numRooms: { type: Number, required: true, min: 1, max: 27 },
     numGuests: { type: Number, required: true, min: 1, max: 100 },
+    idProofCount: { type: Number, default: 0, min: 0, max: 100 },
+    idProofConsentAt: { type: Date, default: null },
     specialRequests: { type: String, default: '', trim: true, maxlength: 500 },
     language: { type: String, enum: ['en', 'hi'], default: 'en' },
     status: {

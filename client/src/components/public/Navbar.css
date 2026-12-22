@@ -33,9 +33,9 @@
 }
 
 .site-nav__logo {
-  height: clamp(2.15rem, 3.6vw, 3rem);
+  height: clamp(3rem, 5vw, 3.5rem);
   width: auto;
-  max-width: clamp(144px, 42vw, 250px);
+  max-width: clamp(154px, 45vw, 270px);
   object-fit: contain;
 }
 
@@ -151,6 +151,27 @@ html[lang='hi'] a.site-nav__cta {
   border: 1px solid rgba(247, 238, 220, 0.28);
   background: rgba(13, 23, 54, 0.28);
   color: var(--color-chandan);
+}
+
+@media (max-width: 359px) {
+  .site-nav__inner,
+  .site-nav__actions {
+    gap: 0.45rem;
+  }
+
+  .site-nav__logo {
+    max-width: 128px;
+  }
+
+  .lang-toggle {
+    gap: 0.25rem;
+    padding-inline: 0.45rem;
+  }
+
+  .site-nav__hamburger {
+    width: 36px;
+    height: 36px;
+  }
 }
 
 /* Mobile Drawer */

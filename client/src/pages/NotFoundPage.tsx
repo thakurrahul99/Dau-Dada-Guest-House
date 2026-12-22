@@ -27,7 +27,7 @@ export const NotFoundPage: React.FC = () => {
         }}
       >
         <img
-          src={defaultBrandAssets.emblemSvg}
+          src={defaultBrandAssets.emblemPng}
           alt="Shri Dau Dada Guest House"
           style={{ width: '56px', height: '56px' }}
         />

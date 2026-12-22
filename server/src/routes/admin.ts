@@ -1,11 +1,17 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import mongoose from 'mongoose';
+import fs from 'node:fs/promises';
 import { z } from 'zod';
 import { requireAdminAuth, requireRole } from '../middleware/auth.js';
 import { imageUpload } from '../middleware/upload.js';
 import { uploadImageBuffer, deleteUploadedImage } from '../config/cloudinary.js';
 import { RoomCategory, MAX_PROPERTY_ROOMS } from '../models/RoomCategory.js';
 import { Enquiry } from '../models/Enquiry.js';
+import { PrivateIdProof } from '../models/PrivateIdProof.js';
+import {
+  getPrivateIdProofDownloadUrl,
+  getPrivateIdProofPath,
+} from '../config/cloudinary.js';
 import { GalleryItem } from '../models/GalleryItem.js';
 import { Facility } from '../models/Facility.js';
 import { NearbyPlace } from '../models/NearbyPlace.js';
@@ -266,6 +272,74 @@ router.get('/enquiries', async (req, res) => {
 
   const enquiries = await Enquiry.find(filter).sort(sortOrder).limit(200).lean();
   res.json({ enquiries });
+});
+
+router.get('/enquiries/:id/id-proofs', async (req, res) => {
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  const enquiryExists = await Enquiry.exists({ _id: req.params.id });
+  if (!enquiryExists) {
+    res.status(404).json({ error: 'Enquiry not found.' });
+    return;
+  }
+
+  const proofs = await PrivateIdProof.find({
+    enquiryId: req.params.id,
+    expiresAt: { $gt: new Date() },
+  })
+    .sort({ guestNumber: 1 })
+    .select('guestNumber idType expiresAt')
+    .lean();
+  res.json({
+    proofs: proofs.map((proof) => ({
+      proofId: String(proof._id),
+      guestNumber: proof.guestNumber,
+      idType: proof.idType,
+      expiresAt: proof.expiresAt,
+    })),
+  });
+});
+
+router.get('/enquiries/:id/id-proofs/:proofId', async (req, res) => {
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+
+  if (!mongoose.isValidObjectId(req.params.proofId)) {
+    res.status(400).json({ error: 'Invalid identity document ID.' });
+    return;
+  }
+
+  const proof = await PrivateIdProof.findOne({
+    _id: req.params.proofId,
+    enquiryId: req.params.id,
+    expiresAt: { $gt: new Date() },
+  }).select('+storageKey +storage +format +mimeType');
+  if (!proof) {
+    res.status(404).json({ error: 'Identity document not found or expired.' });
+    return;
+  }
+
+  if (proof.storage === 'cloudinary') {
+    res.redirect(302, getPrivateIdProofDownloadUrl(proof.storageKey, proof.format));
+    return;
+  }
+
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename="guest-${proof.guestNumber}-id-proof.${proof.format}"`
+  );
+  let image: Buffer;
+  try {
+    image = await fs.readFile(getPrivateIdProofPath(proof.storageKey));
+  } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+      res.status(404).json({ error: 'Identity document is no longer available.' });
+      return;
+    }
+    throw error;
+  }
+  res.type(proof.mimeType).send(image);
 });
 
 const enquiryUpdateSchema = z.object({

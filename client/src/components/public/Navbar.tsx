@@ -41,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
 
   const phone = settings?.contactNumber || settings?.whatsappNumber || '+91 9997544294';
   const telHref = `tel:${phone.replace(/[^\d+]/g, '')}`;
-  const logoSrc = settings?.logoOverrides?.darkUrl || defaultBrandAssets.logoDarkSvg;
+  const logoSrc = settings?.logoOverrides?.darkUrl || defaultBrandAssets.logoNavPng;
 
   return (
     <header className={`site-nav ${scrolled ? 'site-nav--scrolled' : ''}`}>
@@ -57,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
             alt="Shri Dau Dada Guest House"
             className="site-nav__logo"
             width={300}
-            height={68}
+            height={83}
           />
         </a>
 

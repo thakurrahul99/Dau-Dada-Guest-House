@@ -14,7 +14,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ settings, content }) => {
   const { lang, toggleLang, t } = useLanguage();
-  const darkLogo = settings?.logoOverrides?.darkUrl || defaultBrandAssets.logoDarkSvg;
+  const darkLogo = settings?.logoOverrides?.darkUrl || defaultBrandAssets.logoNavPng;
   const name = pickLang(
     settings?.guestHouseName,
     lang,
@@ -42,8 +42,8 @@ export const Footer: React.FC<FooterProps> = ({ settings, content }) => {
             src={darkLogo}
             alt={name}
             className="site-footer__logo"
-            width={230}
-            height={53}
+            width={300}
+            height={83}
             loading="lazy"
           />
           <p className="site-footer__note">{note}</p>

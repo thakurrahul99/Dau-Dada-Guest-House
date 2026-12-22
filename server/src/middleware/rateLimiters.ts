@@ -30,6 +30,16 @@ export const enquiryRateLimiter = rateLimit({
   },
 });
 
+export const idProofUploadRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: 'Too many identity document uploads. Please wait before trying again.',
+  },
+});
+
 export const apiRateLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 200,
