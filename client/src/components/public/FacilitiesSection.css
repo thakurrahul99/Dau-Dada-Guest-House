@@ -1,59 +1,89 @@
-.facilities-grid {
+.facilities-layout {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: 1.1rem;
+  gap: clamp(2.25rem, 5vw, 4.5rem);
+  align-items: start;
 }
 
-.facility-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 1.25rem;
+.facilities-intro {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.facilities-intro__seal {
+  width: 48px;
+  height: 48px;
+  margin-top: 0.65rem;
+  opacity: 0.78;
+}
+
+.facilities-compendium {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 3.5vw, 2.75rem);
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.facility-row {
   display: flex;
   align-items: flex-start;
   gap: 0.95rem;
-  box-shadow: var(--shadow-sm);
-  transition:
-    border-color var(--dur-fast) ease,
-    transform var(--dur-fast) var(--ease-elegant);
+  padding-block: 1.15rem;
+  border-bottom: 1px solid var(--color-border);
 }
 
-.facility-card:hover {
-  border-color: var(--color-border-gold);
-  transform: translateY(-2px);
-}
-
-.facility-card__icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);
-  background: var(--color-cream);
+.facility-row__icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
   border: 1px solid var(--color-border-gold);
+  background: var(--color-ivory);
   color: var(--color-burgundy);
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  margin-top: 0.1rem;
 }
 
-.facility-card__content {
+.facility-row__content {
   display: grid;
-  gap: 0.28rem;
+  gap: 0.25rem;
   min-width: 0;
 }
 
-.facility-card__title {
+.facility-row__title {
   font-family: var(--font-body);
   font-size: var(--text-base);
   font-weight: 600;
   color: var(--color-burgundy);
+  letter-spacing: 0;
 }
 
-html[lang='hi'] .facility-card__title {
+html[lang='hi'] .facility-row__title {
   font-family: var(--font-hi-body);
 }
 
-.facility-card__desc {
+.facility-row__desc {
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
-  line-height: 1.55;
+  line-height: 1.6;
+}
+
+@media (min-width: 640px) {
+  .facilities-compendium {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 980px) {
+  .facilities-layout {
+    grid-template-columns: 0.72fr 1.28fr;
+  }
+
+  .facilities-intro {
+    position: sticky;
+    top: 6rem;
+  }
 }

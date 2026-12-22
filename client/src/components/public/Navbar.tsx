@@ -15,7 +15,7 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => setScrolled(window.scrollY > 44);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -32,11 +32,11 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
 
   const navLinks = [
     { href: '#home', label: t.nav.home },
+    { href: '#gallery', label: t.nav.gallery },
+    { href: '#about', label: t.nav.about },
     { href: '#rooms', label: t.nav.rooms },
     { href: '#facilities', label: t.nav.facilities },
     { href: '#nearby', label: t.nav.nearby },
-    { href: '#gallery', label: t.nav.gallery },
-    { href: '#about', label: t.nav.about },
     { href: '#contact', label: t.nav.contact },
   ];
 
@@ -57,8 +57,8 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
             src={logoSrc}
             alt="Shri Dau Dada Guest House"
             className="site-nav__logo"
-            width={210}
-            height={48}
+            width={220}
+            height={50}
           />
         </a>
 
@@ -82,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
             aria-label={t.nav.languageLabel}
             title={t.nav.languageLabel}
           >
-            <Globe size={15} aria-hidden="true" />
+            <Globe size={14} aria-hidden="true" />
             <span>{lang === 'en' ? 'हिन्दी' : 'English'}</span>
           </button>
 
@@ -98,7 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
             aria-controls="mobile-nav-drawer"
             aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
           >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+            {menuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
         </div>
       </div>
@@ -127,7 +127,7 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
           <div className="mobile-drawer__footer">
             <a
               href="#book"
-              className="btn btn--gold mobile-drawer__book"
+              className="btn btn--primary mobile-drawer__book"
               tabIndex={menuOpen ? 0 : -1}
               onClick={() => setMenuOpen(false)}
             >

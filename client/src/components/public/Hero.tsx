@@ -3,7 +3,6 @@ import { ArrowRight, BedDouble, MapPin, ShieldCheck, Snowflake } from 'lucide-re
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import type { SiteContent } from '../../types/site';
-import { OrnamentDivider } from './OrnamentDivider';
 import './Hero.css';
 
 interface HeroProps {
@@ -14,7 +13,7 @@ interface HeroProps {
 
 export const Hero: React.FC<HeroProps> = ({
   content,
-  heroImageUrl = '/placeholders/hero-placeholder.svg',
+  heroImageUrl,
   heroImageIsPlaceholder = true,
 }) => {
   const { lang, t } = useLanguage();
@@ -44,23 +43,28 @@ export const Hero: React.FC<HeroProps> = ({
     { icon: <ShieldCheck size={16} aria-hidden="true" />, label: t.hero.highlights.hospitality },
   ];
 
+  const hasRealPhoto = Boolean(heroImageUrl && !heroImageIsPlaceholder);
+
   return (
     <section id="home" className="hero">
-      <div className="hero__media" aria-hidden="true">
-        <img
-          src={heroImageUrl}
-          alt=""
-          className="hero__img"
-          fetchPriority="high"
-        />
-        <div className="hero__overlay" />
+      <div className="hero__backdrop" aria-hidden="true">
+        {hasRealPhoto ? (
+          <img
+            src={heroImageUrl}
+            alt=""
+            className="hero__img"
+            fetchPriority="high"
+          />
+        ) : (
+          <div className="hero__ambient-canvas" />
+        )}
+        <div className="hero__scrim" />
       </div>
 
-      <div className="container hero__content">
-        <div className="hero__inner">
+      <div className="container hero__layout">
+        <div className="hero__editorial">
           <p className="hero__eyebrow">{t.hero.eyebrow}</p>
           <h1 className="hero__title">{heading}</h1>
-          <OrnamentDivider light />
           <p className="hero__tagline">{tagline}</p>
           <p className="hero__subtitle">{subtitle}</p>
 
@@ -73,19 +77,26 @@ export const Hero: React.FC<HeroProps> = ({
               {t.hero.bookStay}
             </a>
           </div>
+        </div>
 
-          <ul className="hero__highlights" aria-label="Key property highlights">
+        {!hasRealPhoto && (
+          <div className="hero__photo-status" aria-hidden="true">
+            <span className="hero__photo-status-dot" />
+            <span>{t.hero.photoNotice}</span>
+          </div>
+        )}
+      </div>
+
+      <div className="hero__ledger">
+        <div className="container">
+          <ul className="hero__ledger-list" aria-label="Key property highlights">
             {highlights.map((item) => (
-              <li key={item.label} className="hero__highlight-item">
+              <li key={item.label} className="hero__ledger-item">
                 {item.icon}
                 <span>{item.label}</span>
               </li>
             ))}
           </ul>
-
-          {heroImageIsPlaceholder && (
-            <p className="hero__placeholder-note">{t.hero.photoNotice}</p>
-          )}
         </div>
       </div>
     </section>

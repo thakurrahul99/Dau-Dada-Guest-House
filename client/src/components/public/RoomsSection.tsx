@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { useReveal } from '../../hooks/useReveal';
 import type { RoomCategory } from '../../types/site';
+import { EditorialMedia } from './EditorialMedia';
 import './RoomsSection.css';
 
 interface RoomsSectionProps {
@@ -32,74 +33,72 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomT
     <section
       id="rooms"
       ref={ref}
-      className={`section rooms-section reveal ${visible ? 'is-visible' : ''}`}
+      className={`section section--ivory rooms-section reveal ${visible ? 'is-visible' : ''}`}
     >
       <div className="container">
-        <div className="section-header section-header--center">
-          <span className="section-eyebrow">{t.rooms.eyebrow}</span>
-          <h2 className="section-title">{t.rooms.title}</h2>
+        <div className="section-header section-header--split">
+          <div>
+            <span className="section-eyebrow">{t.rooms.eyebrow}</span>
+            <h2 className="section-title">{t.rooms.title}</h2>
+          </div>
           <p className="section-subtitle">{t.rooms.subtitle}</p>
         </div>
 
-        <div className="rooms-grid">
-          {rooms.map((room) => {
+        <div className="rooms-showcases">
+          {rooms.map((room, idx) => {
             const primaryImage = room.images?.[0];
-            const imgUrl =
-              primaryImage?.url ||
-              (room.slug === 'ac'
-                ? '/placeholders/room-ac-placeholder.svg'
-                : '/placeholders/room-nonac-placeholder.svg');
             const isPlaceholder = primaryImage?.isPlaceholder ?? true;
             const status = getStatusBadge(room);
+            const num = String(idx + 1).padStart(2, '0');
+            const reversed = idx % 2 === 1;
 
             return (
-              <article key={room._id} className="room-card">
-                <div className="room-card__media">
-                  <img
-                    src={imgUrl}
+              <article
+                key={room._id}
+                className={`room-showcase ${reversed ? 'room-showcase--reversed' : ''}`}
+              >
+                <div className="room-showcase__media">
+                  <EditorialMedia
+                    src={primaryImage?.url}
                     alt={pickLang(primaryImage?.alt, lang, pickLang(room.name, lang))}
-                    loading="lazy"
-                    className="room-card__img"
+                    isPlaceholder={isPlaceholder}
+                    className="room-showcase__img"
+                    pendingCaption={t.gallery.placeholderBadge}
                   />
-                  <span className={`badge ${status.cls} room-card__status`}>
+                  <span className={`badge ${status.cls} room-showcase__status`}>
                     <CheckCircle2 size={13} aria-hidden="true" />
                     {status.label}
                   </span>
-                  {isPlaceholder && (
-                    <span className="room-card__placeholder-tag">
-                      {t.gallery.placeholderBadge}
-                    </span>
-                  )}
                 </div>
 
-                <div className="room-card__body">
-                  <div className="room-card__header">
-                    <div className="room-card__type-pill">
-                      {room.slug === 'ac' ? (
-                        <Snowflake size={15} aria-hidden="true" />
-                      ) : (
-                        <Sun size={15} aria-hidden="true" />
-                      )}
-                      <span>{room.slug === 'ac' ? 'AC' : 'Non-AC'}</span>
-                    </div>
-                    <h3 className="room-card__title">{pickLang(room.name, lang)}</h3>
+                <div className="room-showcase__dossier">
+                  <div className="room-showcase__kicker">
+                    <span>{num}</span>
+                    <span className="room-showcase__dot" aria-hidden="true" />
+                    {room.slug === 'ac' ? (
+                      <Snowflake size={14} aria-hidden="true" />
+                    ) : (
+                      <Sun size={14} aria-hidden="true" />
+                    )}
+                    <span>{room.slug === 'ac' ? 'AC' : 'Non-AC'}</span>
                   </div>
 
-                  <p className="room-card__desc">{pickLang(room.description, lang)}</p>
+                  <h3 className="room-showcase__title">{pickLang(room.name, lang)}</h3>
+                  <p className="room-showcase__desc">{pickLang(room.description, lang)}</p>
 
-                  <div className="room-card__pricing">
+                  <div className="room-showcase__ledger">
                     {room.pricePerNight !== null && room.pricePerNight > 0 ? (
-                      <div className="room-card__price-line">
-                        <span className="room-card__price font-display">
+                      <div className="room-showcase__price-row">
+                        <span className="room-showcase__price font-display">
                           ₹{room.pricePerNight.toLocaleString('en-IN')}
                         </span>
-                        <span className="room-card__per-night">/ {t.rooms.perNight}</span>
+                        <span className="room-showcase__per-night">/ {t.rooms.perNight}</span>
                       </div>
                     ) : (
-                      <p className="room-card__price-pending">{t.rooms.pricePending}</p>
+                      <p className="room-showcase__price-pending">{t.rooms.pricePending}</p>
                     )}
 
-                    <p className="room-card__avail-note">
+                    <p className="room-showcase__avail">
                       {room.totalCount > 0
                         ? `${room.availableCount} ${t.rooms.roomsAvailableCount}`
                         : t.rooms.availabilityPending}
@@ -108,7 +107,7 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomT
 
                   <a
                     href="#book"
-                    className="btn btn--primary room-card__cta"
+                    className="btn btn--primary room-showcase__cta"
                     onClick={() => onSelectRoomType(room.slug)}
                   >
                     <span>{t.rooms.bookCategory}</span>

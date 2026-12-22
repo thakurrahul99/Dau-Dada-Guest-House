@@ -30,37 +30,33 @@ export const LocationSection: React.FC<LocationSectionProps> = ({ settings, cont
     <section
       id="contact"
       ref={ref}
-      className={`section section--cream location-section reveal ${visible ? 'is-visible' : ''}`}
+      className={`section section--sandstone location-section reveal ${visible ? 'is-visible' : ''}`}
     >
-      <div className="container location-grid">
-        <div className="location-info">
+      <div className="container location-folio">
+        <div className="location-folio__info">
           <span className="section-eyebrow">{t.location.eyebrow}</span>
           <h2 className="section-title">{t.location.title}</h2>
-          {contactDesc && <p className="location-info__desc">{contactDesc}</p>}
+          {contactDesc && <p className="location-folio__desc">{contactDesc}</p>}
 
-          <div className="location-cards">
-            <div className="location-detail-card">
-              <div className="location-detail-card__icon">
-                <MapPin size={20} aria-hidden="true" />
+          <div className="location-folio__ledger">
+            <div className="location-folio__row">
+              <div className="location-folio__row-head">
+                <MapPin size={15} aria-hidden="true" />
+                <span>{t.location.addressLabel}</span>
               </div>
-              <div>
-                <h3 className="location-detail-card__label">{t.location.addressLabel}</h3>
-                <p className="location-detail-card__value">{address}</p>
-              </div>
+              <p className="location-folio__row-val">{address}</p>
             </div>
 
-            <div className="location-detail-card">
-              <div className="location-detail-card__icon">
-                <Phone size={20} aria-hidden="true" />
+            <div className="location-folio__row">
+              <div className="location-folio__row-head">
+                <Phone size={15} aria-hidden="true" />
+                <span>{t.location.whatsappLabel}</span>
               </div>
-              <div>
-                <h3 className="location-detail-card__label">{t.location.whatsappLabel}</h3>
-                <p className="location-detail-card__value">{whatsapp}</p>
-              </div>
+              <p className="location-folio__row-val">{whatsapp}</p>
             </div>
           </div>
 
-          <div className="location-actions">
+          <div className="location-folio__actions">
             <a
               href={mapsDirections}
               target="_blank"
@@ -82,7 +78,7 @@ export const LocationSection: React.FC<LocationSectionProps> = ({ settings, cont
           </div>
         </div>
 
-        <div className="location-map-frame">
+        <div className="location-folio__map">
           <iframe
             title="Shri Dau Dada Guest House Location Map"
             src={mapsEmbed}

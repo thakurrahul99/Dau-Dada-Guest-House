@@ -3,15 +3,22 @@ import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { useReveal } from '../../hooks/useReveal';
 import type { PropertySettings, SiteContent } from '../../types/site';
-import { OrnamentDivider } from './OrnamentDivider';
+import { EditorialMedia } from './EditorialMedia';
 import './AboutSection.css';
 
 interface AboutSectionProps {
   content: SiteContent | null;
   settings: PropertySettings | null;
+  featureImageUrl?: string;
+  featureImageIsPlaceholder?: boolean;
 }
 
-export const AboutSection: React.FC<AboutSectionProps> = ({ content, settings }) => {
+export const AboutSection: React.FC<AboutSectionProps> = ({
+  content,
+  settings,
+  featureImageUrl,
+  featureImageIsPlaceholder = true,
+}) => {
   const { lang, t } = useLanguage();
   const { ref, visible } = useReveal<HTMLElement>();
 
@@ -25,22 +32,24 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ content, settings })
   const body = pickLang(content?.aboutBody, lang);
   const secondary = pickLang(content?.aboutSecondaryBody, lang);
 
-  const stats = [
+  const ledgerRows = [
     {
-      value: String(settings?.totalRooms ?? 27),
       label: t.about.roomsStatLabel,
+      value: String(settings?.totalRooms ?? 27),
     },
     {
-      value: t.about.categoriesStatValue,
       label: t.about.categoriesStatLabel,
+      value: t.about.categoriesStatValue,
     },
     {
-      value: settings?.indicativePriceRange ? `${settings.indicativePriceRange}` : t.about.tariffStatValue,
       label: t.about.tariffStatLabel,
+      value: settings?.indicativePriceRange
+        ? `${settings.indicativePriceRange} / ${t.rooms.perNight}`
+        : t.about.tariffStatValue,
     },
     {
-      value: t.about.locationStatValue,
       label: t.about.locationStatLabel,
+      value: t.about.locationStatValue,
     },
   ];
 
@@ -50,22 +59,39 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ content, settings })
       ref={ref}
       className={`section section--cream about-section reveal ${visible ? 'is-visible' : ''}`}
     >
-      <div className="container about-grid">
-        <div className="about-story">
-          <span className="section-eyebrow">{t.about.eyebrow}</span>
-          <h2 className="section-title">{heading}</h2>
-          <OrnamentDivider />
-          <p className="about-story__p">{body}</p>
-          {secondary && <p className="about-story__p">{secondary}</p>}
+      <div className="container about-folio">
+        <div className="about-folio__media-col">
+          <div className="about-folio__frame">
+            <EditorialMedia
+              src={featureImageUrl}
+              alt={heading}
+              isPlaceholder={!featureImageUrl || featureImageIsPlaceholder}
+              className="about-folio__img"
+              pendingCaption={t.gallery.placeholderBadge}
+            />
+          </div>
+          <p className="about-folio__caption">
+            {t.about.locationStatValue} • Braj Bhoomi
+          </p>
         </div>
 
-        <div className="about-stats" aria-label="Guest House Facts">
-          {stats.map((stat) => (
-            <div key={stat.label} className="about-stat-card">
-              <div className="about-stat-card__value font-display">{stat.value}</div>
-              <div className="about-stat-card__label">{stat.label}</div>
-            </div>
-          ))}
+        <div className="about-folio__story">
+          <span className="section-eyebrow">{t.about.eyebrow}</span>
+          <h2 className="section-title">{heading}</h2>
+
+          <div className="about-folio__copy">
+            <p className="about-folio__lead">{body}</p>
+            {secondary && <p className="about-folio__secondary">{secondary}</p>}
+          </div>
+
+          <dl className="about-ledger" aria-label="Guest House Facts">
+            {ledgerRows.map((row) => (
+              <div key={row.label} className="about-ledger__row">
+                <dt className="about-ledger__label">{row.label}</dt>
+                <dd className="about-ledger__value font-display">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>

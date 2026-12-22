@@ -36,7 +36,12 @@ export const HomePage: React.FC = () => {
     };
   }, []);
 
-  const heroGalleryItem = data?.gallery?.find((g) => g.category === 'exterior' && !g.isPlaceholder);
+  const realExteriorPhoto = data?.gallery?.find(
+    (g) => g.category === 'exterior' && !g.isPlaceholder
+  );
+  const realAboutPhoto = data?.gallery?.find(
+    (g) => !g.isPlaceholder && g._id !== realExteriorPhoto?._id
+  );
 
   return (
     <div className="public-shell">
@@ -44,8 +49,8 @@ export const HomePage: React.FC = () => {
       <main>
         <Hero
           content={data?.content ?? null}
-          heroImageUrl={heroGalleryItem?.imageUrl || '/placeholders/hero-placeholder.svg'}
-          heroImageIsPlaceholder={!heroGalleryItem}
+          heroImageUrl={realExteriorPhoto?.imageUrl}
+          heroImageIsPlaceholder={!realExteriorPhoto}
         />
 
         {loading && (
@@ -63,7 +68,12 @@ export const HomePage: React.FC = () => {
         {data && (
           <>
             <GallerySection items={data.gallery} content={data.content} />
-            <AboutSection content={data.content} settings={data.settings} />
+            <AboutSection
+              content={data.content}
+              settings={data.settings}
+              featureImageUrl={realAboutPhoto?.imageUrl || realExteriorPhoto?.imageUrl}
+              featureImageIsPlaceholder={!(realAboutPhoto || realExteriorPhoto)}
+            />
             <RoomsSection
               rooms={data.rooms}
               onSelectRoomType={(roomType) => setSelectedRoomType(roomType)}
