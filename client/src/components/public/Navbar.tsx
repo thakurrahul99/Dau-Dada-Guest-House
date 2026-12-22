@@ -41,9 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
 
   const phone = settings?.contactNumber || settings?.whatsappNumber || '+91 9997544294';
   const telHref = `tel:${phone.replace(/[^\d+]/g, '')}`;
-
-  const darkLogo = settings?.logoOverrides?.darkUrl || defaultBrandAssets.logoDarkSvg;
-  const logoSrc = darkLogo;
+  const logoSrc = settings?.logoOverrides?.darkUrl || defaultBrandAssets.logoDarkSvg;
 
   return (
     <header className={`site-nav ${scrolled ? 'site-nav--scrolled' : ''}`}>
@@ -58,8 +56,8 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
             src={logoSrc}
             alt="Shri Dau Dada Guest House"
             className="site-nav__logo"
-            width={220}
-            height={50}
+            width={300}
+            height={68}
           />
         </a>
 
@@ -76,6 +74,11 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
         </nav>
 
         <div className="site-nav__actions">
+          <a href={telHref} className="site-nav__link site-nav__call">
+            <Phone size={14} aria-hidden="true" />
+            <span>{t.nav.callNow}</span>
+          </a>
+
           <button
             type="button"
             className="lang-toggle"
@@ -86,11 +89,6 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
             <Globe size={14} aria-hidden="true" />
             <span>{lang === 'en' ? 'हिन्दी' : 'English'}</span>
           </button>
-
-          <a href={telHref} className="btn btn--outline-light btn--sm site-nav__call">
-            <Phone size={14} aria-hidden="true" />
-            <span>{t.nav.callNow}</span>
-          </a>
 
           <a href="#book" className="btn btn--gold btn--sm site-nav__cta">
             {t.nav.bookNow}
@@ -129,20 +127,24 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
                 </a>
               </li>
             ))}
+            <li>
+              <a
+                href={telHref}
+                className="mobile-drawer__link mobile-drawer__call-link"
+                tabIndex={menuOpen ? 0 : -1}
+                onClick={() => setMenuOpen(false)}
+              >
+                <Phone size={15} aria-hidden="true" />
+                <span>
+                  {t.nav.callNow}: {phone}
+                </span>
+              </a>
+            </li>
           </ul>
-          <div className="mobile-drawer__footer" style={{ display: 'grid', gap: '0.65rem' }}>
-            <a
-              href={telHref}
-              className="btn btn--outline-light mobile-drawer__book"
-              tabIndex={menuOpen ? 0 : -1}
-              onClick={() => setMenuOpen(false)}
-            >
-              <Phone size={16} aria-hidden="true" />
-              <span>{t.nav.callNow} ({phone})</span>
-            </a>
+          <div className="mobile-drawer__footer">
             <a
               href="#book"
-              className="btn btn--primary mobile-drawer__book"
+              className="btn btn--gold mobile-drawer__book"
               tabIndex={menuOpen ? 0 : -1}
               onClick={() => setMenuOpen(false)}
             >

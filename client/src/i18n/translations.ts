@@ -29,8 +29,10 @@ export const uiStrings = {
     },
     hero: {
       eyebrow: 'Govardhan Parikrama Marg • Anyor, Braj Bhoomi',
-      exploreRooms: 'Explore Rooms',
-      bookStay: 'Book Your Stay',
+      greeting: 'जय दाऊ दादा की',
+      subBrand: 'Guest House, Govardhan',
+      exploreRooms: 'Explore rooms',
+      bookStay: 'Book your stay',
       highlights: {
         acRooms: 'AC Rooms',
         nonAcRooms: 'Non-AC Rooms',
@@ -243,6 +245,8 @@ export const uiStrings = {
     },
     hero: {
       eyebrow: 'गोवर्धन परिक्रमा मार्ग • आन्यौर, ब्रज भूमि',
+      greeting: 'जय दाऊ दादा की',
+      subBrand: 'गेस्ट हाउस, गोवर्धन',
       exploreRooms: 'कक्ष देखें',
       bookStay: 'ठहरने की पूछताछ करें',
       highlights: {

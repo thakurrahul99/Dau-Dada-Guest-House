@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, MapPin, ShieldCheck, Snowflake, Sun } from 'lucide-react';
+import { MapPin, ShieldCheck, Snowflake, Sun } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { temporaryHospitalityVisuals } from '../../config/brandAssets';
@@ -13,6 +13,22 @@ interface HeroProps {
   heroImageIsPlaceholder?: boolean;
 }
 
+function splitGuestHouseTitle(raw: string, lang: 'en' | 'hi'): { primary: string; subBrand: string } {
+  const trimmed = raw.trim();
+  if (lang === 'hi') {
+    const cleaned = trimmed.replace(/\s*गेस्ट\s*हाउस\s*$/i, '').trim();
+    return {
+      primary: cleaned || 'श्री दाऊ दादा',
+      subBrand: 'गेस्ट हाउस, गोवर्धन',
+    };
+  }
+  const cleaned = trimmed.replace(/\s*Guest\s*House\s*$/i, '').trim();
+  return {
+    primary: cleaned || 'Shri Dau Dada',
+    subBrand: 'Guest House, Govardhan',
+  };
+}
+
 export const Hero: React.FC<HeroProps> = ({
   content,
   heroImageUrl,
@@ -21,23 +37,12 @@ export const Hero: React.FC<HeroProps> = ({
   const { lang, t } = useLanguage();
   const [uploadedFailed, setUploadedFailed] = useState(false);
 
-  const heading = pickLang(
+  const rawHeading = pickLang(
     content?.heroHeading,
     lang,
     lang === 'hi' ? 'श्री दाऊ दादा गेस्ट हाउस' : 'Shri Dau Dada Guest House'
   );
-  const tagline = pickLang(
-    content?.tagline,
-    lang,
-    lang === 'hi' ? 'भक्ति की भूमि, सुकून का ठिकाना।' : 'Stay in the Divine Land of Govardhan.'
-  );
-  const subtitle = pickLang(
-    content?.heroSubtitle,
-    lang,
-    lang === 'hi'
-      ? 'गोवर्धन परिक्रमा मार्ग, आन्यौर में शांत, स्वच्छ और परिवार-अनुकूल आतिथ्य।'
-      : 'Peaceful hospitality on Govardhan Parikrama Marg, Anyor, Braj Bhoomi.'
-  );
+  const { primary, subBrand } = splitGuestHouseTitle(rawHeading, lang);
 
   const highlights = [
     { icon: <Snowflake size={15} aria-hidden="true" />, label: t.hero.highlights.acRooms },
@@ -92,21 +97,34 @@ export const Hero: React.FC<HeroProps> = ({
 
       <div className="container hero__layout">
         <div className="hero__editorial">
-          <p className="hero__devotional" lang="hi">
-            जय दाऊ दादा की • राधे राधे
-          </p>
-          <p className="hero__eyebrow">{t.hero.eyebrow}</p>
-          <h1 className="hero__title">{heading}</h1>
-          <p className="hero__tagline">{tagline}</p>
-          <p className="hero__subtitle">{subtitle}</p>
+          <div className="hero__arch-frame">
+            <svg
+              className="hero__arch-outline"
+              viewBox="0 0 640 240"
+              preserveAspectRatio="none"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M14 238V118C14 66 138 28 320 6C502 28 626 66 626 118V238"
+                stroke="currentColor"
+                strokeWidth="1.25"
+              />
+            </svg>
+
+            <p className="hero__greeting" lang="hi">
+              <span>{t.hero.greeting}</span>
+            </p>
+            <h1 className="hero__title">{primary}</h1>
+            <p className="hero__subbrand">{subBrand}</p>
+          </div>
 
           <div className="hero__actions">
-            <a href="#rooms" className="btn btn--gold">
-              <span>{t.hero.exploreRooms}</span>
-              <ArrowRight size={17} aria-hidden="true" />
-            </a>
-            <a href="#book" className="btn btn--outline-light">
+            <a href="#book" className="btn btn--gold">
               {t.hero.bookStay}
+            </a>
+            <a href="#rooms" className="hero__explore-link">
+              {t.hero.exploreRooms}
             </a>
           </div>
         </div>

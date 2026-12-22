@@ -43,6 +43,20 @@
   gap: 0.9rem;
 }
 
+.about-folio__tagline {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--color-yamuna);
+  line-height: 1.38;
+}
+
+.about-folio__intro-subtitle {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--color-neelambar);
+  line-height: 1.68;
+}
+
 .about-folio__lead {
   font-size: var(--text-base);
   color: var(--color-ink);
