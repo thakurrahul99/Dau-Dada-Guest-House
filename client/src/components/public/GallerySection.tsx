@@ -17,6 +17,8 @@ type FilterKey = 'all' | GalleryCategory;
 interface DisplayGalleryPhoto {
   id: string;
   src: string;
+  avifSrc?: string;
+  webpSrc?: string;
   category: GalleryCategory;
   title: string;
   description: string;
@@ -44,6 +46,8 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
       {
         id: 'ill-ext',
         src: temporaryHospitalityVisuals.heroDesktop.fallback,
+        avifSrc: temporaryHospitalityVisuals.heroDesktop.avif,
+        webpSrc: temporaryHospitalityVisuals.heroDesktop.webp,
         category: 'exterior',
         title: lang === 'hi' ? 'अतिथि गृह परिवेश' : 'Guest House Architecture',
         description: '',
@@ -51,6 +55,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
       {
         id: 'ill-room',
         src: temporaryHospitalityVisuals.suiteInterior.fallback,
+        webpSrc: temporaryHospitalityVisuals.suiteInterior.webp,
         category: 'rooms',
         title: lang === 'hi' ? 'कक्ष सज्जा' : 'Guest Suite Interior',
         description: '',
@@ -58,6 +63,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
       {
         id: 'ill-courtyard',
         src: temporaryHospitalityVisuals.courtyardDawn.fallback,
+        webpSrc: temporaryHospitalityVisuals.courtyardDawn.webp,
         category: 'surroundings',
         title: lang === 'hi' ? 'प्रातःकालीन प्रांगण' : 'Morning Verandah',
         description: '',
@@ -155,15 +161,29 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
                 onClick={() => setLightboxIdx(idx)}
                 aria-label={photo.title}
               >
-                <img
-                  src={imgProps.src}
-                  srcSet={imgProps.srcSet}
-                  sizes={imgProps.sizes}
-                  alt={photo.title}
-                  loading="lazy"
-                  decoding="async"
-                  className="gallery-tile__img"
-                />
+                {photo.avifSrc || photo.webpSrc ? (
+                  <picture>
+                    {photo.avifSrc && <source srcSet={photo.avifSrc} type="image/avif" />}
+                    {photo.webpSrc && <source srcSet={photo.webpSrc} type="image/webp" />}
+                    <img
+                      src={photo.src}
+                      alt={photo.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="gallery-tile__img"
+                    />
+                  </picture>
+                ) : (
+                  <img
+                    src={imgProps.src}
+                    srcSet={imgProps.srcSet}
+                    sizes={imgProps.sizes}
+                    alt={photo.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="gallery-tile__img"
+                  />
+                )}
                 <span className="gallery-tile__caption">{photo.title}</span>
               </button>
             );
@@ -221,11 +241,23 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
             )}
 
             <figure className="gallery-lightbox__figure">
-              <img
-                src={activePhoto.src}
-                alt={activePhoto.title}
-                className="gallery-lightbox__img"
-              />
+              {activePhoto.avifSrc || activePhoto.webpSrc ? (
+                <picture>
+                  {activePhoto.avifSrc && <source srcSet={activePhoto.avifSrc} type="image/avif" />}
+                  {activePhoto.webpSrc && <source srcSet={activePhoto.webpSrc} type="image/webp" />}
+                  <img
+                    src={activePhoto.src}
+                    alt={activePhoto.title}
+                    className="gallery-lightbox__img"
+                  />
+                </picture>
+              ) : (
+                <img
+                  src={activePhoto.src}
+                  alt={activePhoto.title}
+                  className="gallery-lightbox__img"
+                />
+              )}
               <figcaption className="gallery-lightbox__cap">
                 {activePhoto.title}
                 {activePhoto.description && <small>{activePhoto.description}</small>}

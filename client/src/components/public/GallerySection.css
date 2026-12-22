@@ -41,6 +41,12 @@
   text-align: left;
 }
 
+.gallery-tile picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .gallery-tile__img {
   width: 100%;
   height: 100%;
@@ -115,6 +121,12 @@
   display: grid;
   gap: 0.55rem;
   justify-items: center;
+}
+
+.gallery-lightbox__figure picture {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
 }
 
 .gallery-lightbox__img {
