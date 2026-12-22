@@ -92,6 +92,7 @@ export function createApp() {
   app.use('/api/admin', csrfGuard);
   app.use('/api/auth/logout', csrfGuard);
   app.use('/api/auth/logout-all', csrfGuard);
+  app.use('/api/auth/change-password', csrfGuard);
 
   // Serve local dev uploads safely when Cloudinary is not configured
   app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '7d' }));

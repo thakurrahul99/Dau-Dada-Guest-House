@@ -16,7 +16,35 @@ function resolveCookieSameSite(): 'lax' | 'none' | 'strict' {
   return isProd ? 'none' : 'lax';
 }
 
-const WEAK_DEV_ADMIN_PASSWORD = 'ChangeMe@Braj2026!';
+const FORBIDDEN_ADMIN_PASSWORDS = new Set([
+  'changeme@braj2026!',
+  'password',
+  'password123',
+  'password@123',
+  'admin123',
+  'admin@123456',
+  '123456789012',
+  'qwertyuiop12',
+]);
+
+export function validateAdminPasswordStrength(password: string): string | null {
+  if (!password || password.length < 12) {
+    return 'Password must be at least 12 characters long.';
+  }
+  if (password.length > 128) {
+    return 'Password must be at most 128 characters long.';
+  }
+  if (FORBIDDEN_ADMIN_PASSWORDS.has(password.trim().toLowerCase())) {
+    return 'This password is a known default or too common. Choose a unique passphrase.';
+  }
+  const hasLower = /[a-z]/.test(password);
+  const hasUpper = /[A-Z]/.test(password);
+  const hasDigitOrSymbol = /[\d\W_]/.test(password);
+  if (!hasLower || !hasUpper || !hasDigitOrSymbol) {
+    return 'Password must include uppercase letters, lowercase letters, and at least one number or symbol.';
+  }
+  return null;
+}
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -34,8 +62,7 @@ export const env = {
     process.env.ADMIN_EMAIL || (isProd ? '' : 'owner@shridaudadagh.in')
   ).toLowerCase(),
   adminName: process.env.ADMIN_NAME || 'Guest House Owner',
-  adminPassword:
-    process.env.ADMIN_PASSWORD || (isProd ? '' : WEAK_DEV_ADMIN_PASSWORD),
+  adminPassword: process.env.ADMIN_PASSWORD || '',
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
     apiKey: process.env.CLOUDINARY_API_KEY || '',
@@ -59,13 +86,8 @@ export function assertProdEnv(): void {
   if (!env.adminEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.adminEmail)) {
     throw new Error('ADMIN_EMAIL must be explicitly configured with a valid email in production.');
   }
-  if (
-    !env.adminPassword ||
-    env.adminPassword.length < 12 ||
-    env.adminPassword === WEAK_DEV_ADMIN_PASSWORD
-  ) {
-    throw new Error(
-      'ADMIN_PASSWORD must be explicitly configured with at least 12 characters in production.'
-    );
+  const passwordIssue = validateAdminPasswordStrength(env.adminPassword);
+  if (passwordIssue) {
+    throw new Error(`ADMIN_PASSWORD is invalid in production: ${passwordIssue}`);
   }
 }

@@ -13,6 +13,9 @@ let adminCookie = '';
 
 describe('Shri Dau Dada Guest House API', () => {
   before(async () => {
+    if (!env.adminPassword) {
+      env.adminPassword = 'OwnerTest#Govardhan2026!';
+    }
     await connectDatabase();
     await ensureInitialData();
     const app = createApp();
@@ -363,13 +366,93 @@ describe('Shri Dau Dada Guest House API', () => {
     });
     assert.equal(afterInvalidated.status, 401);
 
-    // 7. Production env validator throws if production secrets/admin creds are missing
+    // 7. Production env validator throws if production secrets/admin creds are missing, weak, or legacy default
     const prevNodeEnv = env.nodeEnv;
+    const prevJwt = env.jwtSecret;
+    const prevMongo = env.mongodbUri;
+    const prevOrigin = env.clientOrigin;
+    const prevEmail = env.adminEmail;
     const prevPwd = env.adminPassword;
+
     env.nodeEnv = 'production';
+    env.jwtSecret = 'a-very-long-production-jwt-secret-key-32-chars-minimum';
+    env.mongodbUri = 'mongodb+srv://user:pass@cluster.mongodb.net/db';
+    env.clientOrigin = 'https://shridaudadagh.in';
+    env.adminEmail = 'owner@shridaudadagh.in';
+
     env.adminPassword = '';
-    assert.throws(() => assertProdEnv(), /ADMIN_PASSWORD|JWT_SECRET|MONGODB_URI/);
+    assert.throws(() => assertProdEnv(), /ADMIN_PASSWORD/);
+    env.adminPassword = 'ChangeMe@Braj2026!';
+    assert.throws(() => assertProdEnv(), /ADMIN_PASSWORD/);
+    env.adminPassword = 'weakpassword';
+    assert.throws(() => assertProdEnv(), /ADMIN_PASSWORD/);
+    env.adminPassword = 'Strong#BrajOwner2026';
+    assert.doesNotThrow(() => assertProdEnv());
+
     env.nodeEnv = prevNodeEnv;
+    env.jwtSecret = prevJwt;
+    env.mongodbUri = prevMongo;
+    env.clientOrigin = prevOrigin;
+    env.adminEmail = prevEmail;
     env.adminPassword = prevPwd;
+
+    // 8. Owner Change Password validates current password, strength rules, and invalidates older sessions
+    const freshLogin2 = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: env.adminEmail, password: env.adminPassword }),
+    });
+    assert.equal(freshLogin2.status, 200);
+    const oldCookie = (freshLogin2.headers.get('set-cookie') || '').split(';')[0];
+
+    const wrongCurRes = await fetch(`${baseUrl}/api/auth/change-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: oldCookie },
+      body: JSON.stringify({ currentPassword: 'WrongPassword1!', newPassword: 'NewStrong#Password99' }),
+    });
+    assert.equal(wrongCurRes.status, 400);
+
+    const weakNewRes = await fetch(`${baseUrl}/api/auth/change-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: oldCookie },
+      body: JSON.stringify({ currentPassword: env.adminPassword, newPassword: 'ChangeMe@Braj2026!' }),
+    });
+    assert.equal(weakNewRes.status, 400);
+
+    const rotatedPwd = 'Updated#Govardhan2027!';
+    const changeOkRes = await fetch(`${baseUrl}/api/auth/change-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: oldCookie },
+      body: JSON.stringify({ currentPassword: env.adminPassword, newPassword: rotatedPwd }),
+    });
+    assert.equal(changeOkRes.status, 200);
+    const rotatedCookie = (changeOkRes.headers.get('set-cookie') || '').split(';')[0];
+    assert.ok(rotatedCookie.includes('sddgh_admin_token='));
+
+    // Old session cookie must now be rejected (tokenVersion incremented)
+    const oldSessionRes = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Cookie: oldCookie },
+    });
+    assert.equal(oldSessionRes.status, 401);
+
+    // Rotated session works and login with new password works
+    const newSessionRes = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Cookie: rotatedCookie },
+    });
+    assert.equal(newSessionRes.status, 200);
+
+    const oldPwdLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: env.adminEmail, password: env.adminPassword }),
+    });
+    assert.equal(oldPwdLogin.status, 401);
+
+    const newPwdLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: env.adminEmail, password: rotatedPwd }),
+    });
+    assert.equal(newPwdLogin.status, 200);
   });
 });

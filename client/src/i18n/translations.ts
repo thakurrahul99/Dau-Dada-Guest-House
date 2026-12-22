@@ -146,6 +146,13 @@ export const uiStrings = {
       rights: 'All rights reserved.',
       spiritualLine: 'Dau Dada Guest House, Anyor (Govardhan), Mathura',
     },
+    status: {
+      fallbackTitle: 'Showing essential guest house information.',
+      fallbackSlow: 'Live availability is taking longer than usual to load.',
+      fallbackOffline: 'Unable to reach live room availability right now.',
+      retryBtn: 'Retry',
+      retrying: 'Retrying...',
+    },
   },
   hi: {
     nav: {
@@ -280,6 +287,13 @@ export const uiStrings = {
       languageLabel: 'भाषा',
       rights: 'सर्वाधिकार सुरक्षित।',
       spiritualLine: 'Dau Dada Guest House, Anyor (Govardhan), Mathura',
+    },
+    status: {
+      fallbackTitle: 'गेस्ट हाउस की मूल जानकारी दिखाई जा रही है।',
+      fallbackSlow: 'लाइव कक्ष उपलब्धता लोड होने में सामान्य से अधिक समय लग रहा है।',
+      fallbackOffline: 'इस समय लाइव कक्ष उपलब्धता से संपर्क नहीं हो सका।',
+      retryBtn: 'पुनः प्रयास करें',
+      retrying: 'पुनः प्रयास हो रहा है...',
     },
   },
 } as const;

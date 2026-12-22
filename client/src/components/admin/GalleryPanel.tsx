@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Plus } from 'lucide-react';
 import { adminApi } from '../../api/client';
 import type { GalleryCategory, GalleryItem } from '../../types/site';
 import { ConfirmDeleteButton } from './ConfirmDeleteButton';
+import { AdminPanelSkeleton } from '../common/Skeleton';
 
 export const GalleryPanel: React.FC = () => {
   const [items, setItems] = useState<GalleryItem[]>([]);
@@ -170,9 +171,9 @@ export const GalleryPanel: React.FC = () => {
           <h2>Gallery Photographs ({items.length})</h2>
         </div>
 
-        {loading ? (
-          <p>Loading gallery photographs...</p>
-        ) : items.length === 0 ? (
+      {loading ? (
+        <AdminPanelSkeleton rows={5} />
+      ) : items.length === 0 ? (
           <p style={{ color: 'var(--color-ink-muted)' }}>No photographs uploaded yet.</p>
         ) : (
         <div className="admin-panel-grid">

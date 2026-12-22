@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { adminApi, type AdminOverviewResponse } from '../../api/client';
+import { AdminPanelSkeleton } from '../common/Skeleton';
 
 export const OverviewPanel: React.FC = () => {
   const [data, setData] = useState<AdminOverviewResponse | null>(null);
@@ -13,7 +14,7 @@ export const OverviewPanel: React.FC = () => {
   }, []);
 
   if (error) return <div className="admin-toast admin-toast--err">{error}</div>;
-  if (!data) return <div className="admin-card">Loading dashboard metrics...</div>;
+  if (!data) return <AdminPanelSkeleton rows={6} />;
 
   const ac = data.rooms.find((r) => r.slug === 'ac');
   const nonAc = data.rooms.find((r) => r.slug === 'non-ac');

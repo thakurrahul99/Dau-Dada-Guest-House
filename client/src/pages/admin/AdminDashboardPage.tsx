@@ -5,6 +5,7 @@ import {
   ExternalLink,
   FileText,
   Image,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -16,6 +17,7 @@ import {
 import { authApi } from '../../api/client';
 import { defaultBrandAssets } from '../../config/brandAssets';
 import type { AdminUser } from '../../types/site';
+import { AdminPanelSkeleton } from '../../components/common/Skeleton';
 import { AdminLogin } from './AdminLogin';
 import { OverviewPanel } from '../../components/admin/OverviewPanel';
 import { RoomsPanel } from '../../components/admin/RoomsPanel';
@@ -25,6 +27,7 @@ import { FacilitiesPanel } from '../../components/admin/FacilitiesPanel';
 import { NearbyPanel } from '../../components/admin/NearbyPanel';
 import { ContentPanel } from '../../components/admin/ContentPanel';
 import { SettingsPanel } from '../../components/admin/SettingsPanel';
+import { ChangePasswordPanel } from '../../components/admin/ChangePasswordPanel';
 import './Admin.css';
 
 type AdminTab =
@@ -35,7 +38,8 @@ type AdminTab =
   | 'facilities'
   | 'nearby'
   | 'content'
-  | 'settings';
+  | 'settings'
+  | 'security';
 
 const NAV_ITEMS: Array<{ key: AdminTab; label: string; icon: React.ReactNode }> = [
   { key: 'overview', label: 'Overview', icon: <LayoutDashboard size={17} /> },
@@ -46,6 +50,7 @@ const NAV_ITEMS: Array<{ key: AdminTab; label: string; icon: React.ReactNode }> 
   { key: 'nearby', label: 'Nearby Places', icon: <MapPin size={17} /> },
   { key: 'content', label: 'Website Content', icon: <FileText size={17} /> },
   { key: 'settings', label: 'Property Settings', icon: <Settings size={17} /> },
+  { key: 'security', label: 'Change Password', icon: <KeyRound size={17} /> },
 ];
 
 export const AdminDashboardPage: React.FC = () => {
@@ -78,8 +83,8 @@ export const AdminDashboardPage: React.FC = () => {
   if (checkingAuth) {
     return (
       <div className="admin-login-page">
-        <div className="admin-login-card" style={{ textAlign: 'center' }}>
-          <p>Verifying owner session...</p>
+        <div className="admin-login-card">
+          <AdminPanelSkeleton rows={3} />
         </div>
       </div>
     );
@@ -160,6 +165,7 @@ export const AdminDashboardPage: React.FC = () => {
         {activeTab === 'nearby' && <NearbyPanel />}
         {activeTab === 'content' && <ContentPanel />}
         {activeTab === 'settings' && <SettingsPanel />}
+        {activeTab === 'security' && <ChangePasswordPanel />}
       </main>
     </div>
   );

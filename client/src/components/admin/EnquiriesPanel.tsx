@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { adminApi } from '../../api/client';
 import type { EnquiryRecord, EnquiryStatus } from '../../types/site';
+import { AdminPanelSkeleton } from '../common/Skeleton';
 
 const STATUSES: EnquiryStatus[] = ['New', 'Contacted', 'Confirmed', 'Cancelled', 'Completed'];
 
@@ -103,7 +104,7 @@ export const EnquiriesPanel: React.FC = () => {
       )}
 
       {loading ? (
-        <p>Loading enquiries...</p>
+        <AdminPanelSkeleton rows={5} />
       ) : enquiries.length === 0 ? (
         <p style={{ color: 'var(--color-ink-muted)' }}>No enquiries match your filters.</p>
       ) : (

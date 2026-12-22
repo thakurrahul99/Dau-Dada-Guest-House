@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { adminApi } from '../../api/client';
 import type { SiteContent } from '../../types/site';
+import { AdminPanelSkeleton } from '../common/Skeleton';
 
 export const ContentPanel: React.FC = () => {
   const [content, setContent] = useState<SiteContent | null>(null);
@@ -14,7 +15,7 @@ export const ContentPanel: React.FC = () => {
       .catch((err) => setFeedback({ type: 'err', msg: err.message }));
   }, []);
 
-  if (!content) return <div className="admin-card">Loading website content...</div>;
+  if (!content) return <AdminPanelSkeleton rows={6} />;
 
   const updateField = (key: keyof SiteContent, langKey: 'en' | 'hi', value: string) => {
     setContent((prev) =>

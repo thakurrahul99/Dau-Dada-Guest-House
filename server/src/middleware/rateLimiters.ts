@@ -10,6 +10,16 @@ export const loginRateLimiter = rateLimit({
   },
 });
 
+export const changePasswordRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: 'Too many password change attempts. Please wait 15 minutes before trying again.',
+  },
+});
+
 export const enquiryRateLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
   max: 20,

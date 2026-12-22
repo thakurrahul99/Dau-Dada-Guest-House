@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Upload } from 'lucide-react';
 import { adminApi } from '../../api/client';
 import type { PropertySettings } from '../../types/site';
+import { AdminPanelSkeleton } from '../common/Skeleton';
 
 export const SettingsPanel: React.FC = () => {
   const [settings, setSettings] = useState<PropertySettings | null>(null);
@@ -15,7 +16,7 @@ export const SettingsPanel: React.FC = () => {
       .catch((err) => setFeedback({ type: 'err', msg: err.message }));
   }, []);
 
-  if (!settings) return <div className="admin-card">Loading property settings...</div>;
+  if (!settings) return <AdminPanelSkeleton rows={6} />;
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();

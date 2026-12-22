@@ -15,27 +15,61 @@ const API_BASE = import.meta.env.VITE_API_URL
   ? `${import.meta.env.VITE_API_URL.replace(/\/$/, '')}/api`
   : '/api';
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const isFormData = init.body instanceof FormData;
-  const res = await fetch(`${API_BASE}${path}`, {
-    credentials: 'include',
-    ...init,
-    headers: {
-      'X-Requested-With': 'XMLHttpRequest',
-      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-      ...(init.headers || {}),
-    },
-  });
+async function request<T>(
+  path: string,
+  init: RequestInit & { timeoutMs?: number } = {}
+): Promise<T> {
+  const { timeoutMs, signal: externalSignal, ...fetchInit } = init;
+  const isFormData = fetchInit.body instanceof FormData;
+  const controller = new AbortController();
+  let timedOut = false;
 
-  const payload = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(payload?.error || `Request failed (${res.status})`);
+  const timer =
+    typeof timeoutMs === 'number' && timeoutMs > 0
+      ? window.setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, timeoutMs)
+      : null;
+
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', () => controller.abort(), { once: true });
+    }
   }
-  return payload as T;
+
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      credentials: 'include',
+      ...fetchInit,
+      signal: controller.signal,
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+        ...(fetchInit.headers || {}),
+      },
+    });
+
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(payload?.error || `Request failed (${res.status})`);
+    }
+    return payload as T;
+  } catch (err) {
+    if (timedOut) {
+      throw new Error('Request timed out while loading live availability.');
+    }
+    throw err;
+  } finally {
+    if (timer !== null) window.clearTimeout(timer);
+  }
 }
 
 export const publicApi = {
-  getSiteData: () => request<PublicSiteData>('/public/site-data'),
+  getSiteData: (signal?: AbortSignal) =>
+    request<PublicSiteData>('/public/site-data', { timeoutMs: 8000, signal }),
   submitEnquiry: (body: {
     fullName: string;
     mobile: string;
@@ -66,6 +100,11 @@ export const authApi = {
     }),
   logout: () => request<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
   logoutAll: () => request<{ ok: boolean }>('/auth/logout-all', { method: 'POST' }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<{ ok: boolean; message: string }>('/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    }),
   me: () => request<{ admin: AdminUser }>('/auth/me'),
 };
 

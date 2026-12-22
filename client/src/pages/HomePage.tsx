@@ -1,6 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
 import { publicApi } from '../api/client';
+import { useLanguage } from '../context/LanguageContext';
+import { FALLBACK_SITE_DATA } from '../config/fallbackSiteData';
 import type { PublicSiteData } from '../types/site';
+import { PublicPageSkeleton } from '../components/common/Skeleton';
 import { Navbar } from '../components/public/Navbar';
 import { Hero } from '../components/public/Hero';
 import { CinematicSlideshow } from '../components/public/CinematicSlideshow';
@@ -13,83 +17,145 @@ import { BookingSection } from '../components/public/BookingSection';
 import { Footer } from '../components/public/Footer';
 
 export const HomePage: React.FC = () => {
+  const { t } = useLanguage();
   const [data, setData] = useState<PublicSiteData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [slowResponse, setSlowResponse] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedRoomType, setSelectedRoomType] = useState<'ac' | 'non-ac'>('ac');
+  const abortRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    let active = true;
+  const loadSiteData = useCallback(() => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setLoading(true);
+    setError(null);
+    setSlowResponse(false);
+
+    const slowTimer = window.setTimeout(() => {
+      if (!controller.signal.aborted) {
+        setSlowResponse(true);
+      }
+    }, 3000);
+
     publicApi
-      .getSiteData()
+      .getSiteData(controller.signal)
       .then((res) => {
-        if (active) setData(res);
+        if (!controller.signal.aborted) {
+          setData(res);
+          setSlowResponse(false);
+          setError(null);
+        }
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to load guest house details.');
+        if (!controller.signal.aborted && (err as Error)?.name !== 'AbortError') {
+          setError(err instanceof Error ? err.message : t.status.fallbackOffline);
+        }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        window.clearTimeout(slowTimer);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       });
-    return () => {
-      active = false;
-    };
-  }, []);
 
-  const realExteriorPhoto = data?.gallery?.find(
+    return () => {
+      window.clearTimeout(slowTimer);
+      controller.abort();
+    };
+  }, [t.status.fallbackOffline]);
+
+  useEffect(() => {
+    const cleanup = loadSiteData();
+    return cleanup;
+  }, [loadSiteData]);
+
+  const showFallback = !data && (Boolean(error) || slowResponse);
+  const displayData: PublicSiteData | null = data ?? (showFallback ? FALLBACK_SITE_DATA : null);
+
+  const realExteriorPhoto = displayData?.gallery?.find(
     (g) => g.category === 'exterior' && !g.isPlaceholder
   );
-  const realAboutPhoto = data?.gallery?.find(
+  const realAboutPhoto = displayData?.gallery?.find(
     (g) => !g.isPlaceholder && g._id !== realExteriorPhoto?._id
   );
 
   return (
     <div className="public-shell">
-      <Navbar settings={data?.settings ?? null} />
+      <Navbar settings={displayData?.settings ?? FALLBACK_SITE_DATA.settings} />
       <main>
         <Hero
-          content={data?.content ?? null}
+          content={displayData?.content ?? FALLBACK_SITE_DATA.content}
           heroImageUrl={realExteriorPhoto?.imageUrl}
           heroImageIsPlaceholder={!realExteriorPhoto}
         />
 
-        {loading && (
-          <div className="container" style={{ paddingBlock: '3rem', textAlign: 'center' }}>
-            <p>Loading guest house details...</p>
+        {(error || (slowResponse && !data)) && (
+          <div className="container" style={{ paddingTop: '1.25rem' }}>
+            <div
+              role="status"
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.75rem',
+                padding: '0.85rem 1.1rem',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--color-border-strong)',
+                background: 'var(--color-cream)',
+                fontSize: 'var(--text-sm)',
+              }}
+            >
+              <span>
+                <strong>{t.status.fallbackTitle}</strong>{' '}
+                {error ? t.status.fallbackOffline : t.status.fallbackSlow}
+              </span>
+              <button
+                type="button"
+                className="btn btn--outline-dark btn--sm"
+                onClick={() => loadSiteData()}
+                disabled={loading}
+              >
+                <RefreshCw size={14} aria-hidden="true" />
+                <span>{loading ? t.status.retrying : t.status.retryBtn}</span>
+              </button>
+            </div>
           </div>
         )}
 
-        {error && !loading && (
-          <div className="container" style={{ paddingBlock: '2rem', textAlign: 'center' }}>
-            <p style={{ color: 'var(--color-danger)' }}>{error}</p>
-          </div>
-        )}
+        {loading && !displayData && <PublicPageSkeleton />}
 
-        {data && (
+        {displayData && (
           <>
-            <CinematicSlideshow items={data.gallery} excludeId={realExteriorPhoto?._id} />
+            <CinematicSlideshow items={displayData.gallery} excludeId={realExteriorPhoto?._id} />
             <AboutSection
-              content={data.content}
-              settings={data.settings}
+              content={displayData.content}
+              settings={displayData.settings}
               featureImageUrl={realAboutPhoto?.imageUrl || realExteriorPhoto?.imageUrl}
               featureImageIsPlaceholder={!(realAboutPhoto || realExteriorPhoto)}
             />
             <RoomsSection
-              rooms={data.rooms}
+              rooms={displayData.rooms}
               onSelectRoomType={(roomType) => setSelectedRoomType(roomType)}
             />
-            <FacilitiesSection facilities={data.facilities} />
-            <NearbySection places={data.nearbyPlaces} />
-            <LocationSection settings={data.settings} content={data.content} />
+            <FacilitiesSection facilities={displayData.facilities} />
+            {displayData.nearbyPlaces.length > 0 && <NearbySection places={displayData.nearbyPlaces} />}
+            <LocationSection settings={displayData.settings} content={displayData.content} />
             <BookingSection
               selectedRoomType={selectedRoomType}
               onChangeRoomType={setSelectedRoomType}
-              whatsappNumber={data.settings?.whatsappNumber}
+              whatsappNumber={displayData.settings?.whatsappNumber}
             />
           </>
         )}
       </main>
-      <Footer settings={data?.settings ?? null} content={data?.content ?? null} />
+      <Footer
+        settings={displayData?.settings ?? FALLBACK_SITE_DATA.settings}
+        content={displayData?.content ?? FALLBACK_SITE_DATA.content}
+      />
     </div>
   );
 };
