@@ -18,6 +18,7 @@ export interface RoomCategory {
   bookedCount: number;
   maintenanceCount: number;
   availabilityStatus: 'available' | 'limited' | 'booked' | 'maintenance';
+  amenities?: BilingualText[];
   images: RoomImage[];
   displayOrder: number;
   isActive: boolean;
@@ -96,9 +97,56 @@ export interface PropertySettings {
   };
 }
 
+export interface StayInfo {
+  checkInTime: BilingualText;
+  checkOutTime: BilingualText;
+  idProof: BilingualText;
+  cancellationPolicy: BilingualText;
+  advancePayment: BilingualText;
+  parkingInfo: BilingualText;
+  foodNearby: BilingualText;
+}
+
+export interface DarshanTimingItem {
+  templeName: BilingualText;
+  timingText: BilingualText;
+}
+
+export interface FestivalItem {
+  name: BilingualText;
+  note: BilingualText;
+}
+
+export interface YatraGuide {
+  parikramaTips: BilingualText;
+  darshanLastVerified: string;
+  darshanTimings: DarshanTimingItem[];
+  festivals: FestivalItem[];
+}
+
+export interface RouteEntry {
+  distanceText: string;
+  note: BilingualText;
+}
+
+export interface HowToReach {
+  fromMathura: RouteEntry;
+  fromDelhi: RouteEntry;
+  fromAgra: RouteEntry;
+}
+
+export interface FaqItem {
+  question: BilingualText;
+  answer: BilingualText;
+}
+
 export interface PublicSiteData {
   content: SiteContent | null;
   settings: PropertySettings | null;
+  stayInfo?: StayInfo | null;
+  yatraGuide?: YatraGuide | null;
+  howToReach?: HowToReach | null;
+  faqs?: FaqItem[];
   rooms: RoomCategory[];
   facilities: Facility[];
   nearbyPlaces: NearbyPlace[];

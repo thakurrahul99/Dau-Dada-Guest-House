@@ -135,6 +135,7 @@ const roomUpdateSchema = z.object({
   maintenanceCount: z.number().int().min(0).max(MAX_PROPERTY_ROOMS).optional(),
   availabilityStatus: z.enum(['available', 'limited', 'booked', 'maintenance']).optional(),
   isActive: z.boolean().optional(),
+  amenities: z.array(bilingualSchema).max(16).optional(),
   images: z
     .array(
       z.object({
@@ -220,6 +221,9 @@ router.put('/rooms/:id', requireRole('owner', 'staff'), async (req, res) => {
     room.maintenanceCount = nextMaintenance;
     if (data.availabilityStatus) room.availabilityStatus = data.availabilityStatus;
     if (data.isActive !== undefined) room.isActive = data.isActive;
+    if (data.amenities) {
+      room.amenities = data.amenities.filter((a) => a.en.trim() || a.hi.trim());
+    }
     if (data.images) {
       const nextIds = new Set(data.images.map((i) => i.publicId).filter(Boolean));
       const removed = room.images.filter((i) => i.publicId && !nextIds.has(i.publicId));
@@ -540,6 +544,58 @@ const siteConfigUpdateSchema = z.object({
     })
     .partial()
     .optional(),
+  stayInfo: z
+    .object({
+      checkInTime: bilingualSchema,
+      checkOutTime: bilingualSchema,
+      idProof: bilingualSchema,
+      cancellationPolicy: bilingualSchema,
+      advancePayment: bilingualSchema,
+      parkingInfo: bilingualSchema,
+      foodNearby: bilingualSchema,
+    })
+    .partial()
+    .optional(),
+  yatraGuide: z
+    .object({
+      parikramaTips: bilingualSchema,
+      darshanLastVerified: z.string().trim().max(40).default(''),
+      darshanTimings: z
+        .array(
+          z.object({
+            templeName: bilingualSchema,
+            timingText: bilingualSchema,
+          })
+        )
+        .max(20),
+      festivals: z
+        .array(
+          z.object({
+            name: bilingualSchema,
+            note: bilingualSchema,
+          })
+        )
+        .max(20),
+    })
+    .partial()
+    .optional(),
+  howToReach: z
+    .object({
+      fromMathura: z.object({ distanceText: z.string().trim().max(60).default(''), note: bilingualSchema }),
+      fromDelhi: z.object({ distanceText: z.string().trim().max(60).default(''), note: bilingualSchema }),
+      fromAgra: z.object({ distanceText: z.string().trim().max(60).default(''), note: bilingualSchema }),
+    })
+    .partial()
+    .optional(),
+  faqs: z
+    .array(
+      z.object({
+        question: bilingualSchema,
+        answer: bilingualSchema,
+      })
+    )
+    .max(25)
+    .optional(),
 });
 
 router.put('/site-config', requireRole('owner'), async (req, res) => {
@@ -560,6 +616,20 @@ router.put('/site-config', requireRole('owner'), async (req, res) => {
   }
   if (parsed.data.settings) {
     config.settings = { ...config.settings, ...parsed.data.settings };
+  }
+  if (parsed.data.stayInfo) {
+    config.stayInfo = { ...config.stayInfo, ...parsed.data.stayInfo };
+  }
+  if (parsed.data.yatraGuide) {
+    config.yatraGuide = { ...config.yatraGuide, ...parsed.data.yatraGuide };
+  }
+  if (parsed.data.howToReach) {
+    config.howToReach = { ...config.howToReach, ...parsed.data.howToReach };
+  }
+  if (parsed.data.faqs) {
+    config.faqs = parsed.data.faqs.filter(
+      (f) => (f.question.en || f.question.hi) && (f.answer.en || f.answer.hi)
+    );
   }
 
   await config.save();

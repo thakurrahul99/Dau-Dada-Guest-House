@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { temporaryHospitalityVisuals } from '../../config/brandAssets';
@@ -25,8 +26,10 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
 }) => {
   const { lang, t } = useLanguage();
   const sectionRef = useRef<HTMLElement | null>(null);
+  const touchStartX = useRef<number | null>(null);
 
   const [activeIdx, setActiveIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
@@ -35,7 +38,6 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
     const uploaded = items.filter(
       (item) => !item.isPlaceholder && Boolean(item.imageUrl) && !failedIds.has(item._id)
     );
-    // Avoid duplicating the hero photo when other uploaded gallery photos exist
     const deduped =
       excludeId && uploaded.length > 1
         ? uploaded.filter((item) => item._id !== excludeId)
@@ -55,9 +57,9 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
         id: slide.id,
         src: slide.fallbackSrc,
         webpSrc: slide.webpSrc,
-        alt: pickLang(slide.title, lang),
+        alt: `${pickLang(slide.title, lang)} (${t.gallery.illustrativeLabel})`,
       }));
-  }, [items, excludeId, lang, failedIds]);
+  }, [items, excludeId, lang, failedIds, t.gallery.illustrativeLabel]);
 
   useEffect(() => {
     if (activeIdx >= slides.length) {
@@ -87,7 +89,6 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  // Preload upcoming slide image for seamless crossfade without layout shifts
   useEffect(() => {
     if (slides.length <= 1) return;
     const nextSlide = slides[(activeIdx + 1) % slides.length];
@@ -97,12 +98,12 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
   }, [activeIdx, slides]);
 
   useEffect(() => {
-    if (slides.length <= 1 || !isVisible || prefersReducedMotion) return;
+    if (slides.length <= 1 || !isVisible || prefersReducedMotion || paused) return;
     const timer = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % slides.length);
     }, SLIDE_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [slides.length, isVisible, prefersReducedMotion]);
+  }, [slides.length, isVisible, prefersReducedMotion, paused]);
 
   const handleImgError = (id: string) => {
     setFailedIds((prev) => {
@@ -134,7 +135,19 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
       aria-label={t.slideshow.ariaLabel}
     >
       <div className="container">
-        <div className="slideshow-viewport">
+        <div
+          className="slideshow-viewport"
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null || slides.length <= 1) return;
+            const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+            if (dx > 40) setActiveIdx(prevIdx);
+            else if (dx < -40) setActiveIdx(nextIdx);
+            touchStartX.current = null;
+          }}
+        >
           {slides.map((slide, idx) => {
             const isActive = idx === activeIdx;
             const shouldRender =
@@ -172,6 +185,52 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
               </div>
             );
           })}
+
+          {slides.length > 1 && (
+            <>
+              <button
+                type="button"
+                className="slideshow-nav-btn slideshow-nav-btn--prev"
+                onClick={() => setActiveIdx(prevIdx)}
+                aria-label={t.slideshow.prev}
+              >
+                <ChevronLeft size={20} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="slideshow-nav-btn slideshow-nav-btn--next"
+                onClick={() => setActiveIdx(nextIdx)}
+                aria-label={t.slideshow.next}
+              >
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+
+              <div className="slideshow-controls-bar">
+                <button
+                  type="button"
+                  className="slideshow-pause-btn"
+                  onClick={() => setPaused((p) => !p)}
+                  aria-label={paused ? t.slideshow.play : t.slideshow.pause}
+                  aria-pressed={paused}
+                >
+                  {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+                </button>
+                <div className="slideshow-dots" role="tablist" aria-label={t.slideshow.ariaLabel}>
+                  {slides.map((s, idx) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={idx === activeIdx}
+                      aria-label={`${t.slideshow.goToSlide} ${idx + 1}`}
+                      className={`slideshow-dot ${idx === activeIdx ? 'is-active' : ''}`}
+                      onClick={() => setActiveIdx(idx)}
+                    />
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </section>

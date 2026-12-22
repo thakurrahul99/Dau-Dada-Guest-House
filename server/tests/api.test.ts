@@ -6,6 +6,7 @@ import { ensureInitialData } from '../src/seed/defaultData.js';
 import { createApp } from '../src/app.js';
 import { env, assertProdEnv } from '../src/config/env.js';
 import { hasValidImageMagicBytes } from '../src/config/cloudinary.js';
+import { setMailTransportForTesting } from '../src/services/mailer.js';
 
 let server: Server;
 let baseUrl = '';
@@ -454,5 +455,76 @@ describe('Shri Dau Dada Guest House API', () => {
       body: JSON.stringify({ email: env.adminEmail, password: rotatedPwd }),
     });
     assert.equal(newPwdLogin.status, 200);
+    const activeCookie = (newPwdLogin.headers.get('set-cookie') || '').split(';')[0];
+
+    // 9. Phase 3: Admin updates amenities, stayInfo, yatraGuide, howToReach, faqs + public exposure
+    const adminRooms2 = await (
+      await fetch(`${baseUrl}/api/admin/rooms`, { headers: { Cookie: activeCookie } })
+    ).json();
+    const acRoom2 = adminRooms2.rooms.find((r: { slug: string }) => r.slug === 'ac');
+    const amenityUpdate = await fetch(`${baseUrl}/api/admin/rooms/${acRoom2._id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: activeCookie },
+      body: JSON.stringify({
+        amenities: [{ en: 'Attached Bathroom', hi: 'संलग्न बाथरूम' }],
+      }),
+    });
+    assert.equal(amenityUpdate.status, 200);
+
+    const cfgUpdate3 = await fetch(`${baseUrl}/api/admin/site-config`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: activeCookie },
+      body: JSON.stringify({
+        stayInfo: {
+          checkInTime: { en: '12:00 PM', hi: 'दोपहर 12:00 बजे' },
+        },
+        yatraGuide: {
+          parikramaTips: { en: 'Start early morning.', hi: 'प्रातःकाल परिक्रमा प्रारंभ करें।' },
+          darshanLastVerified: '2026-12-22',
+          darshanTimings: [{ templeName: { en: 'Daan Ghati', hi: 'दान घाटी' }, timingText: { en: '5 AM - 10 PM', hi: 'सुबह 5 - रात 10' } }],
+          festivals: [{ name: { en: 'Govardhan Puja', hi: 'गोवर्धन पूजा' }, note: { en: 'Kartik Shukla Pratipada', hi: 'कार्तिक शुक्ल प्रतिपदा' } }],
+        },
+        howToReach: {
+          fromMathura: { distanceText: '24 km', note: { en: 'Auto/taxi available', hi: 'ऑटो/टैक्सी उपलब्ध' } },
+        },
+        faqs: [
+          { question: { en: 'Is parking available?', hi: 'क्या पार्किंग उपलब्ध है?' }, answer: { en: 'Yes, guest parking is provided.', hi: 'जी हाँ, पार्किंग सुविधा उपलब्ध है।' } },
+        ],
+      }),
+    });
+    assert.equal(cfgUpdate3.status, 200);
+
+    const pub3 = await (await fetch(`${baseUrl}/api/public/site-data`)).json();
+    const acPub3 = pub3.rooms.find((r: { slug: string }) => r.slug === 'ac');
+    assert.equal(acPub3.amenities.length, 1);
+    assert.equal(pub3.stayInfo.checkInTime.en, '12:00 PM');
+    assert.equal(pub3.yatraGuide.darshanLastVerified, '2026-12-22');
+    assert.equal(pub3.howToReach.fromMathura.distanceText, '24 km');
+    assert.equal(pub3.faqs.length, 1);
+
+    const privacyRouteRes = await fetch(`${baseUrl}/privacy-policy`);
+    assert.equal(privacyRouteRes.status, 200);
+
+    // 10. Non-blocking owner email notification: enquiry STILL saves (201) if mailer throws
+    setMailTransportForTesting(async () => {
+      throw new Error('Simulated SMTP outage');
+    });
+    const ci3 = new Date(Date.now() + 9 * 86400000).toISOString().slice(0, 10);
+    const co3 = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+    const mailFailEnquiry = await fetch(`${baseUrl}/api/public/enquiries`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Meera Devi',
+        mobile: '9876543233',
+        checkIn: ci3,
+        checkOut: co3,
+        roomType: 'ac',
+        numRooms: 1,
+        numGuests: 2,
+      }),
+    });
+    assert.equal(mailFailEnquiry.status, 201);
+    setMailTransportForTesting(null);
   });
 });

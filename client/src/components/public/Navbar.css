@@ -109,7 +109,8 @@
   background: var(--color-neelambar-soft);
 }
 
-a.site-nav__cta {
+a.site-nav__cta,
+a.site-nav__call {
   display: none;
 }
 
@@ -181,7 +182,8 @@ a.site-nav__cta {
 }
 
 @media (min-width: 640px) {
-  a.site-nav__cta {
+  a.site-nav__cta,
+  a.site-nav__call {
     display: inline-flex;
   }
 }

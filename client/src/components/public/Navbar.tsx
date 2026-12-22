@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Globe, Menu, X } from 'lucide-react';
+import { Globe, Menu, Phone, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { defaultBrandAssets } from '../../config/brandAssets';
 import type { PropertySettings } from '../../types/site';
@@ -35,8 +35,12 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
     { href: '#about', label: t.nav.about },
     { href: '#rooms', label: t.nav.rooms },
     { href: '#facilities', label: t.nav.facilities },
+    { href: '#gallery', label: t.nav.gallery },
     { href: '#contact', label: t.nav.contact },
   ];
+
+  const phone = settings?.contactNumber || settings?.whatsappNumber || '+91 9997544294';
+  const telHref = `tel:${phone.replace(/[^\d+]/g, '')}`;
 
   const darkLogo = settings?.logoOverrides?.darkUrl || defaultBrandAssets.logoDarkSvg;
   const logoSrc = darkLogo;
@@ -83,6 +87,11 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
             <span>{lang === 'en' ? 'हिन्दी' : 'English'}</span>
           </button>
 
+          <a href={telHref} className="btn btn--outline-light btn--sm site-nav__call">
+            <Phone size={14} aria-hidden="true" />
+            <span>{t.nav.callNow}</span>
+          </a>
+
           <a href="#book" className="btn btn--gold btn--sm site-nav__cta">
             {t.nav.bookNow}
           </a>
@@ -121,7 +130,16 @@ export const Navbar: React.FC<NavbarProps> = ({ settings }) => {
               </li>
             ))}
           </ul>
-          <div className="mobile-drawer__footer">
+          <div className="mobile-drawer__footer" style={{ display: 'grid', gap: '0.65rem' }}>
+            <a
+              href={telHref}
+              className="btn btn--outline-light mobile-drawer__book"
+              tabIndex={menuOpen ? 0 : -1}
+              onClick={() => setMenuOpen(false)}
+            >
+              <Phone size={16} aria-hidden="true" />
+              <span>{t.nav.callNow} ({phone})</span>
+            </a>
             <a
               href="#book"
               className="btn btn--primary mobile-drawer__book"

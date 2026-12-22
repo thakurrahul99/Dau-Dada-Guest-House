@@ -69,6 +69,15 @@ export const env = {
     apiSecret: process.env.CLOUDINARY_API_SECRET || '',
     folder: process.env.CLOUDINARY_FOLDER || 'shri-dau-dada-guesthouse',
   },
+  ownerNotifyEmail: (process.env.OWNER_NOTIFY_EMAIL || '').trim(),
+  smtp: {
+    host: (process.env.SMTP_HOST || '').trim(),
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: process.env.SMTP_SECURE === 'true',
+    user: (process.env.SMTP_USER || '').trim(),
+    pass: process.env.SMTP_PASS || '',
+    from: (process.env.SMTP_FROM || '').trim(),
+  },
 };
 
 export function assertProdEnv(): void {

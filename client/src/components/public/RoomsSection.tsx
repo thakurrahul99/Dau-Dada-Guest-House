@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowRight, CheckCircle2, Snowflake, Sun } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronRight, Snowflake, Sun } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { temporaryHospitalityVisuals } from '../../config/brandAssets';
@@ -14,6 +14,7 @@ interface RoomsSectionProps {
 
 export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomType }) => {
   const { lang, t } = useLanguage();
+  const [photoIndexes, setPhotoIndexes] = useState<Record<string, number>>({});
 
   const getStatusBadge = (room: RoomCategory) => {
     if (room.availabilityStatus === 'maintenance') {
@@ -41,11 +42,17 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomT
 
         <div className="rooms-showcases">
           {rooms.map((room, idx) => {
-            const primaryImage = room.images?.[0];
-            const isPlaceholder = primaryImage?.isPlaceholder ?? true;
+            const realImages = (room.images || []).filter((img) => !img.isPlaceholder && img.url);
+            const activePool = realImages.length > 0 ? realImages : room.images || [];
+            const currentIdx = Math.min(photoIndexes[room._id] ?? 0, Math.max(0, activePool.length - 1));
+            const primaryImage = activePool[currentIdx];
+            const isPlaceholder = primaryImage ? primaryImage.isPlaceholder : true;
             const status = getStatusBadge(room);
             const num = String(idx + 1).padStart(2, '0');
             const reversed = idx % 2 === 1;
+            const amenities = (room.amenities || []).filter(
+              (a) => pickLang(a, lang).trim().length > 0
+            );
 
             return (
               <article
@@ -73,6 +80,40 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomT
                     <CheckCircle2 size={13} aria-hidden="true" />
                     {status.label}
                   </span>
+
+                  {activePool.length > 1 && (
+                    <div className="room-showcase__pager">
+                      <button
+                        type="button"
+                        className="room-showcase__pager-btn"
+                        aria-label={t.rooms.prevPhoto}
+                        onClick={() =>
+                          setPhotoIndexes((prev) => ({
+                            ...prev,
+                            [room._id]: (currentIdx - 1 + activePool.length) % activePool.length,
+                          }))
+                        }
+                      >
+                        <ChevronLeft size={16} aria-hidden="true" />
+                      </button>
+                      <span className="room-showcase__pager-count">
+                        {currentIdx + 1} / {activePool.length}
+                      </span>
+                      <button
+                        type="button"
+                        className="room-showcase__pager-btn"
+                        aria-label={t.rooms.nextPhoto}
+                        onClick={() =>
+                          setPhotoIndexes((prev) => ({
+                            ...prev,
+                            [room._id]: (currentIdx + 1) % activePool.length,
+                          }))
+                        }
+                      >
+                        <ChevronRight size={16} aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="room-showcase__dossier">
@@ -89,6 +130,17 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomT
 
                   <h3 className="room-showcase__title">{pickLang(room.name, lang)}</h3>
                   <p className="room-showcase__desc">{pickLang(room.description, lang)}</p>
+
+                  {amenities.length > 0 && (
+                    <ul className="room-showcase__amenities" aria-label={t.rooms.amenitiesLabel}>
+                      {amenities.map((amenity, aIdx) => (
+                        <li key={aIdx} className="room-showcase__amenity">
+                          <Check size={14} aria-hidden="true" />
+                          <span>{pickLang(amenity, lang)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
 
                   <div className="room-showcase__ledger">
                     {room.pricePerNight !== null && room.pricePerNight > 0 ? (

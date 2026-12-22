@@ -13,10 +13,16 @@ import { CinematicSlideshow } from '../components/public/CinematicSlideshow';
 import { AboutSection } from '../components/public/AboutSection';
 import { RoomsSection } from '../components/public/RoomsSection';
 import { FacilitiesSection } from '../components/public/FacilitiesSection';
+import { GallerySection } from '../components/public/GallerySection';
+import { StayInfoSection } from '../components/public/StayInfoSection';
 import { NearbySection } from '../components/public/NearbySection';
+import { YatraGuideSection } from '../components/public/YatraGuideSection';
+import { HowToReachSection } from '../components/public/HowToReachSection';
+import { FaqSection } from '../components/public/FaqSection';
 import { LocationSection } from '../components/public/LocationSection';
 import { BookingSection } from '../components/public/BookingSection';
 import { Footer } from '../components/public/Footer';
+import { MobileBottomBar } from '../components/public/MobileBottomBar';
 
 export const HomePage: React.FC = () => {
   const { t } = useLanguage();
@@ -145,9 +151,14 @@ export const HomePage: React.FC = () => {
               onSelectRoomType={(roomType) => setSelectedRoomType(roomType)}
             />
             <FacilitiesSection facilities={displayData.facilities} />
+            <GallerySection items={displayData.gallery} content={displayData.content} />
+            <StayInfoSection stayInfo={displayData.stayInfo} />
             {displayData.nearbyPlaces.length > 0 && <NearbySection places={displayData.nearbyPlaces} />}
+            <YatraGuideSection guide={displayData.yatraGuide} />
+            <HowToReachSection howToReach={displayData.howToReach} />
             <SacredDivider variant="lotus" />
             <LocationSection settings={displayData.settings} content={displayData.content} />
+            <FaqSection faqs={displayData.faqs} />
             <BookingSection
               selectedRoomType={selectedRoomType}
               onChangeRoomType={setSelectedRoomType}
@@ -160,6 +171,7 @@ export const HomePage: React.FC = () => {
         settings={displayData?.settings ?? FALLBACK_SITE_DATA.settings}
         content={displayData?.content ?? FALLBACK_SITE_DATA.content}
       />
+      <MobileBottomBar settings={displayData?.settings ?? FALLBACK_SITE_DATA.settings} />
     </div>
   );
 };

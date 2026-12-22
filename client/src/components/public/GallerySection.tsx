@@ -1,0 +1,251 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
+import { pickLang } from '../../i18n/translations';
+import { temporaryHospitalityVisuals } from '../../config/brandAssets';
+import type { GalleryCategory, GalleryItem, SiteContent } from '../../types/site';
+import './GallerySection.css';
+
+interface GallerySectionProps {
+  items: GalleryItem[];
+  content: SiteContent | null;
+}
+
+type FilterKey = 'all' | GalleryCategory;
+
+interface DisplayGalleryPhoto {
+  id: string;
+  src: string;
+  category: GalleryCategory;
+  title: string;
+  description: string;
+  isIllustrative: boolean;
+}
+
+export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }) => {
+  const { lang, t } = useLanguage();
+  const [filter, setFilter] = useState<FilterKey>('all');
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  const photos: DisplayGalleryPhoto[] = useMemo(() => {
+    const uploaded = items.filter((g) => g.isPublished && !g.isPlaceholder && Boolean(g.imageUrl));
+    if (uploaded.length > 0) {
+      return uploaded.map((item) => ({
+        id: item._id,
+        src: item.imageUrl,
+        category: item.category,
+        title: pickLang(item.title, lang, 'Shri Dau Dada Guest House'),
+        description: pickLang(item.description, lang),
+        isIllustrative: false,
+      }));
+    }
+
+    return [
+      {
+        id: 'ill-ext',
+        src: temporaryHospitalityVisuals.heroDesktop.fallback,
+        category: 'exterior',
+        title: lang === 'hi' ? 'अतिथि गृह परिवेश (प्रतीकात्मक)' : 'Hospitality Exterior (Illustrative)',
+        description: t.gallery.illustrativeLabel,
+        isIllustrative: true,
+      },
+      {
+        id: 'ill-room',
+        src: temporaryHospitalityVisuals.suiteInterior.fallback,
+        category: 'rooms',
+        title: lang === 'hi' ? 'कक्ष सज्जा (प्रतीकात्मक)' : 'Guest Room Concept (Illustrative)',
+        description: t.gallery.illustrativeLabel,
+        isIllustrative: true,
+      },
+      {
+        id: 'ill-courtyard',
+        src: temporaryHospitalityVisuals.courtyardDawn.fallback,
+        category: 'surroundings',
+        title: lang === 'hi' ? 'प्रातःकालीन प्रांगण (प्रतीकात्मक)' : 'Dawn Courtyard (Illustrative)',
+        description: t.gallery.illustrativeLabel,
+        isIllustrative: true,
+      },
+    ];
+  }, [items, lang, t.gallery.illustrativeLabel]);
+
+  const categories = useMemo(() => {
+    const present = new Set(photos.map((p) => p.category));
+    const ordered: GalleryCategory[] = ['exterior', 'rooms', 'surroundings', 'amenities'];
+    return ordered.filter((c) => present.has(c));
+  }, [photos]);
+
+  const visiblePhotos = useMemo(
+    () => (filter === 'all' ? photos : photos.filter((p) => p.category === filter)),
+    [photos, filter]
+  );
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxIdx(null);
+      } else if (e.key === 'ArrowRight') {
+        setLightboxIdx((prev) => (prev === null ? null : (prev + 1) % visiblePhotos.length));
+      } else if (e.key === 'ArrowLeft') {
+        setLightboxIdx((prev) =>
+          prev === null ? null : (prev - 1 + visiblePhotos.length) % visiblePhotos.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIdx, visiblePhotos.length]);
+
+  const heading = pickLang(
+    content?.galleryHeading,
+    lang,
+    lang === 'hi' ? 'हमारे गेस्ट हाउस की झलक' : 'Explore Our Guest House'
+  );
+  const subtitle = pickLang(
+    content?.gallerySubtitle,
+    lang,
+    lang === 'hi' ? 'ब्रज में आपके शांत प्रवास की एक झलक।' : 'Take a closer look at your stay in Braj.'
+  );
+
+  const activePhoto = lightboxIdx !== null ? visiblePhotos[lightboxIdx] : null;
+
+  return (
+    <section id="gallery" className="section section--ivory gallery-section">
+      <div className="container">
+        <div className="section-header section-header--split">
+          <div>
+            <span className="section-eyebrow">{t.gallery.eyebrow}</span>
+            <h2 className="section-title">{heading}</h2>
+          </div>
+          <p className="section-subtitle">{subtitle}</p>
+        </div>
+
+        <div className="gallery-filters" role="tablist" aria-label={t.gallery.eyebrow}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filter === 'all'}
+            className={`gallery-filter-btn ${filter === 'all' ? 'is-active' : ''}`}
+            onClick={() => setFilter('all')}
+          >
+            {t.gallery.all}
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={filter === cat}
+              className={`gallery-filter-btn ${filter === cat ? 'is-active' : ''}`}
+              onClick={() => setFilter(cat)}
+            >
+              {t.gallery.categories[cat]}
+            </button>
+          ))}
+        </div>
+
+        <div className="gallery-grid">
+          {visiblePhotos.map((photo, idx) => (
+            <button
+              key={photo.id}
+              type="button"
+              className="gallery-tile"
+              onClick={() => setLightboxIdx(idx)}
+              aria-label={photo.title}
+            >
+              <img
+                src={photo.src}
+                alt={photo.title}
+                loading="lazy"
+                decoding="async"
+                className="gallery-tile__img"
+              />
+              {photo.isIllustrative && (
+                <span className="gallery-tile__badge">{t.gallery.illustrativeLabel}</span>
+              )}
+              <span className="gallery-tile__caption">{photo.title}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {activePhoto && lightboxIdx !== null && (
+        <div
+          className="gallery-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activePhoto.title}
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return;
+            const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+            if (dx > 45) {
+              setLightboxIdx((lightboxIdx - 1 + visiblePhotos.length) % visiblePhotos.length);
+            } else if (dx < -45) {
+              setLightboxIdx((lightboxIdx + 1) % visiblePhotos.length);
+            }
+            touchStartX.current = null;
+          }}
+        >
+          <div className="gallery-lightbox__topbar">
+            <span className="gallery-lightbox__counter">
+              {lightboxIdx + 1} / {visiblePhotos.length}
+              {activePhoto.isIllustrative ? ` • ${t.gallery.illustrativeLabel}` : ''}
+            </span>
+            <button
+              type="button"
+              className="gallery-lightbox__close"
+              onClick={() => setLightboxIdx(null)}
+              aria-label={t.gallery.closeLightbox}
+              autoFocus
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="gallery-lightbox__stage">
+            {visiblePhotos.length > 1 && (
+              <button
+                type="button"
+                className="gallery-lightbox__nav"
+                onClick={() =>
+                  setLightboxIdx((lightboxIdx - 1 + visiblePhotos.length) % visiblePhotos.length)
+                }
+                aria-label={t.gallery.prevImage}
+              >
+                <ChevronLeft size={22} aria-hidden="true" />
+              </button>
+            )}
+
+            <figure className="gallery-lightbox__figure">
+              <img
+                src={activePhoto.src}
+                alt={activePhoto.title}
+                className="gallery-lightbox__img"
+              />
+              <figcaption className="gallery-lightbox__cap">
+                {activePhoto.title}
+                {activePhoto.description && <small>{activePhoto.description}</small>}
+              </figcaption>
+            </figure>
+
+            {visiblePhotos.length > 1 && (
+              <button
+                type="button"
+                className="gallery-lightbox__nav"
+                onClick={() => setLightboxIdx((lightboxIdx + 1) % visiblePhotos.length)}
+                aria-label={t.gallery.nextImage}
+              >
+                <ChevronRight size={22} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <div />
+        </div>
+      )}
+    </section>
+  );
+};

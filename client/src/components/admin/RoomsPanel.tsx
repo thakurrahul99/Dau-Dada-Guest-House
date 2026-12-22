@@ -1,23 +1,27 @@
 import React, { useEffect, useState } from 'react';
-import { Upload } from 'lucide-react';
+import { Plus, Trash2, Upload } from 'lucide-react';
 import { adminApi } from '../../api/client';
 import type { RoomCategory } from '../../types/site';
 import { ConfirmDeleteButton } from './ConfirmDeleteButton';
+import { AdminPanelSkeleton } from '../common/Skeleton';
 
 export const RoomsPanel: React.FC = () => {
   const [rooms, setRooms] = useState<RoomCategory[]>([]);
   const [maxRooms, setMaxRooms] = useState(27);
+  const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
 
   const load = () => {
+    setLoading(true);
     adminApi
       .getRooms()
       .then((res) => {
         setRooms(res.rooms);
         setMaxRooms(res.maxPropertyRooms);
       })
-      .catch((err) => setFeedback({ type: 'err', msg: err.message }));
+      .catch((err) => setFeedback({ type: 'err', msg: err.message }))
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {
@@ -41,6 +45,7 @@ export const RoomsPanel: React.FC = () => {
         bookedCount: room.bookedCount,
         maintenanceCount: room.maintenanceCount,
         availabilityStatus: room.availabilityStatus,
+        amenities: room.amenities || [],
         images: room.images,
       });
       setRooms((prev) => prev.map((r) => (r._id === room._id ? res.room : r)));
@@ -102,6 +107,8 @@ export const RoomsPanel: React.FC = () => {
       setFeedback({ type: 'err', msg: err instanceof Error ? err.message : 'Failed to remove image.' });
     }
   };
+
+  if (loading) return <AdminPanelSkeleton rows={6} />;
 
   const combinedTotal = rooms.reduce((sum, r) => sum + (r.totalCount || 0), 0);
 
@@ -284,6 +291,68 @@ export const RoomsPanel: React.FC = () => {
                 }
               />
             </div>
+          </div>
+
+          <div style={{ display: 'grid', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <label style={{ fontSize: 'var(--text-sm)', fontWeight: 600 }}>
+                Per-Room Amenities (shown on room card when populated)
+              </label>
+              <button
+                type="button"
+                className="btn btn--outline-dark btn--sm"
+                onClick={() =>
+                  updateLocal(room._id, {
+                    amenities: [...(room.amenities || []), { en: '', hi: '' }],
+                  })
+                }
+              >
+                <Plus size={14} aria-hidden="true" />
+                <span>Add Amenity</span>
+              </button>
+            </div>
+            {(room.amenities || []).map((item, idx) => (
+              <div
+                key={idx}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr auto',
+                  gap: '0.5rem',
+                  alignItems: 'center',
+                }}
+              >
+                <input
+                  placeholder="English (e.g. Attached Bathroom)"
+                  value={item.en}
+                  onChange={(e) => {
+                    const next = [...(room.amenities || [])];
+                    next[idx] = { ...item, en: e.target.value };
+                    updateLocal(room._id, { amenities: next });
+                  }}
+                />
+                <input
+                  placeholder="Hindi (e.g. संलग्न बाथरूम)"
+                  value={item.hi}
+                  onChange={(e) => {
+                    const next = [...(room.amenities || [])];
+                    next[idx] = { ...item, hi: e.target.value };
+                    updateLocal(room._id, { amenities: next });
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn--outline-dark btn--sm"
+                  aria-label="Remove amenity"
+                  onClick={() =>
+                    updateLocal(room._id, {
+                      amenities: (room.amenities || []).filter((_, i) => i !== idx),
+                    })
+                  }
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                </button>
+              </div>
+            ))}
           </div>
 
           {room.availableCount + room.bookedCount + room.maintenanceCount > room.totalCount && (

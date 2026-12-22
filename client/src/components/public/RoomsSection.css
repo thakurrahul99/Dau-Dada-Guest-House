@@ -44,6 +44,61 @@
   box-shadow: var(--shadow-sm);
 }
 
+.room-showcase__pager {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: rgba(13, 23, 54, 0.78);
+  color: var(--color-on-dark);
+  border: 1px solid var(--color-genda-rule);
+}
+
+.room-showcase__pager-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--color-on-dark);
+}
+
+.room-showcase__pager-count {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding-inline: 0.2rem;
+}
+
+.room-showcase__amenities {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.45rem 1rem;
+}
+
+.room-showcase__amenity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+}
+
+.room-showcase__amenity svg {
+  color: var(--color-tulsi);
+  flex-shrink: 0;
+}
+
 .room-showcase__dossier {
   display: grid;
   gap: 1rem;

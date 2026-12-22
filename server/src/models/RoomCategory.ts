@@ -24,6 +24,7 @@ export interface IRoomCategory extends Document {
   bookedCount: number;
   maintenanceCount: number;
   availabilityStatus: 'available' | 'limited' | 'booked' | 'maintenance';
+  amenities: BilingualField[];
   images: RoomImage[];
   displayOrder: number;
   isActive: boolean;
@@ -98,6 +99,10 @@ const RoomCategorySchema = new Schema<IRoomCategory>(
       type: String,
       enum: ['available', 'limited', 'booked', 'maintenance'],
       default: 'available',
+    },
+    amenities: {
+      type: [BilingualSchema],
+      default: [],
     },
     images: {
       type: [RoomImageSchema],

@@ -1,5 +1,5 @@
 .slideshow-band {
-  background-color: var(--color-ivory);
+  background-color: var(--color-chandan);
   padding-block: clamp(1.75rem, 4.5vw, 4.75rem);
 }
 
@@ -9,7 +9,7 @@
   aspect-ratio: 16 / 10;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: var(--color-cream);
+  background: var(--color-chandan-cream);
 }
 
 .slideshow-viewport--fallback {
@@ -28,7 +28,7 @@
   inset: 0;
   opacity: 0;
   z-index: 0;
-  transition: opacity 1100ms var(--ease-elegant);
+  transition: opacity 900ms var(--ease-elegant);
   will-change: opacity;
 }
 
@@ -48,6 +48,84 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
+}
+
+.slideshow-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--color-genda-rule);
+  background: rgba(13, 23, 54, 0.72);
+  color: var(--color-on-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--dur-fast) ease;
+}
+
+.slideshow-nav-btn:hover {
+  background: var(--color-neelambar);
+}
+
+.slideshow-nav-btn--prev {
+  left: 0.75rem;
+}
+
+.slideshow-nav-btn--next {
+  right: 0.75rem;
+}
+
+.slideshow-controls-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 0.75rem;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: rgba(13, 23, 54, 0.78);
+  border: 1px solid var(--color-genda-rule);
+}
+
+.slideshow-pause-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--color-on-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slideshow-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.slideshow-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--color-on-dark);
+  background: transparent;
+  transition: background-color var(--dur-fast) ease, transform var(--dur-fast) ease;
+}
+
+.slideshow-dot.is-active {
+  background: var(--color-genda);
+  border-color: var(--color-genda);
+  transform: scale(1.2);
 }
 
 @media (prefers-reduced-motion: reduce) {

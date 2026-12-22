@@ -8,6 +8,7 @@ import { GalleryItem } from '../models/GalleryItem.js';
 import { SiteConfig } from '../models/SiteConfig.js';
 import { Enquiry } from '../models/Enquiry.js';
 import { enquiryRateLimiter } from '../middleware/rateLimiters.js';
+import { sendNewEnquiryNotification } from '../services/mailer.js';
 
 const router = Router();
 
@@ -43,6 +44,7 @@ router.get('/site-data', async (_req, res) => {
     description: r.description,
     pricePerNight: r.pricePerNight,
     availabilityStatus: r.availabilityStatus,
+    amenities: r.amenities || [],
     images: r.images,
     displayOrder: r.displayOrder,
     isActive: r.isActive,
@@ -51,6 +53,10 @@ router.get('/site-data', async (_req, res) => {
   res.json({
     content: config?.content ?? null,
     settings: safeSettings,
+    stayInfo: config?.stayInfo ?? null,
+    yatraGuide: config?.yatraGuide ?? null,
+    howToReach: config?.howToReach ?? null,
+    faqs: config?.faqs ?? [],
     rooms: publicRooms,
     facilities,
     nearbyPlaces,
@@ -184,6 +190,22 @@ router.post('/enquiries', enquiryRateLimiter, async (req, res) => {
       dedupeKey,
       dedupeBucket,
     });
+
+    // Fire-and-forget owner email notification; enquiry creation never fails if email fails
+    void sendNewEnquiryNotification(
+      {
+        enquiryId: String(enquiry._id),
+        fullName: data.fullName,
+        mobile: data.mobile,
+        checkIn: checkInStr,
+        checkOut: checkOutStr,
+        roomType: data.roomType,
+        numRooms: data.numRooms,
+        numGuests: data.numGuests,
+        specialRequests: data.specialRequests,
+      },
+      config?.settings?.email
+    ).catch(() => undefined);
 
     res.status(201).json({
       enquiryId: String(enquiry._id),

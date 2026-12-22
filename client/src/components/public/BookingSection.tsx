@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, ExternalLink, MessageCircle } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { publicApi } from '../../api/client';
@@ -341,6 +342,17 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   <MessageCircle size={18} aria-hidden="true" />
                   <span>{submitting ? t.booking.submitting : t.booking.submit}</span>
                 </button>
+
+                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-muted)', textAlign: 'center' }}>
+                  {t.privacy.consentNote}{' '}
+                  <Link
+                    to="/privacy-policy"
+                    style={{ color: 'var(--color-yamuna)', fontWeight: 600, textDecoration: 'underline' }}
+                  >
+                    {t.privacy.linkLabel}
+                  </Link>
+                  .
+                </p>
               </form>
             )}
           </div>

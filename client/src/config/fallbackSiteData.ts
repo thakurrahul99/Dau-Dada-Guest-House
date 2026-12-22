@@ -129,4 +129,8 @@ export const FALLBACK_SITE_DATA: PublicSiteData = {
   ],
   nearbyPlaces: [],
   gallery: [],
+  stayInfo: null,
+  yatraGuide: null,
+  howToReach: null,
+  faqs: [],
 };

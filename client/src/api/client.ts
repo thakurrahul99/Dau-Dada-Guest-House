@@ -3,12 +3,16 @@ import type {
   EnquiryRecord,
   EnquiryStatus,
   Facility,
+  FaqItem,
   GalleryItem,
+  HowToReach,
   NearbyPlace,
   PropertySettings,
   PublicSiteData,
   RoomCategory,
   SiteContent,
+  StayInfo,
+  YatraGuide,
 } from '../types/site';
 
 const API_BASE = import.meta.env.VITE_API_URL
@@ -218,16 +222,35 @@ export const adminApi = {
     request<{ ok: boolean }>(`/admin/nearby-places/${id}`, { method: 'DELETE' }),
 
   getSiteConfig: () =>
-    request<{ config: { content: SiteContent; settings: PropertySettings } }>('/admin/site-config'),
+    request<{
+      config: {
+        content: SiteContent;
+        settings: PropertySettings;
+        stayInfo: StayInfo;
+        yatraGuide: YatraGuide;
+        howToReach: HowToReach;
+        faqs: FaqItem[];
+      };
+    }>('/admin/site-config'),
   updateSiteConfig: (data: {
     content?: Partial<SiteContent>;
     settings?: Partial<PropertySettings>;
+    stayInfo?: Partial<StayInfo>;
+    yatraGuide?: Partial<YatraGuide>;
+    howToReach?: Partial<HowToReach>;
+    faqs?: FaqItem[];
   }) =>
-    request<{ config: { content: SiteContent; settings: PropertySettings } }>(
-      '/admin/site-config',
-      {
-        method: 'PUT',
-        body: JSON.stringify(data),
-      }
-    ),
+    request<{
+      config: {
+        content: SiteContent;
+        settings: PropertySettings;
+        stayInfo: StayInfo;
+        yatraGuide: YatraGuide;
+        howToReach: HowToReach;
+        faqs: FaqItem[];
+      };
+    }>('/admin/site-config', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
 };

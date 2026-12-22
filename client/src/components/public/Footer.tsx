@@ -1,5 +1,6 @@
 import React from 'react';
-import { ExternalLink, Globe, MapPin, MessageCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ExternalLink, Globe, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { defaultBrandAssets } from '../../config/brandAssets';
@@ -22,6 +23,8 @@ export const Footer: React.FC<FooterProps> = ({ settings, content }) => {
   const address = pickLang(settings?.address, lang, t.footer.spiritualLine);
   const note = pickLang(content?.footerNote, lang);
   const whatsapp = settings?.whatsappNumber || '+91 9997544294';
+  const contactPhone = settings?.contactNumber || whatsapp;
+  const telHref = `tel:${contactPhone.replace(/[^\d+]/g, '')}`;
   const digits = whatsapp.replace(/[^\d]/g, '');
   const waHref = `https://wa.me/${digits.startsWith('91') ? digits : `91${digits}`}`;
   const mapsDirections =
@@ -53,9 +56,11 @@ export const Footer: React.FC<FooterProps> = ({ settings, content }) => {
             <li><a href="#about">{t.nav.about}</a></li>
             <li><a href="#rooms">{t.nav.rooms}</a></li>
             <li><a href="#facilities">{t.nav.facilities}</a></li>
+            <li><a href="#gallery">{t.nav.gallery}</a></li>
             <li><a href="#nearby">{t.nav.nearby}</a></li>
             <li><a href="#contact">{t.nav.contact}</a></li>
             <li><a href="#book">{t.nav.bookNow}</a></li>
+            <li><Link to="/privacy-policy">{t.privacy.linkLabel}</Link></li>
           </ul>
         </div>
 
@@ -71,6 +76,10 @@ export const Footer: React.FC<FooterProps> = ({ settings, content }) => {
               <a href={mapsDirections} target="_blank" rel="noopener noreferrer">
                 {t.location.openMaps}
               </a>
+            </p>
+            <p className="site-footer__line">
+              <Phone size={16} aria-hidden="true" />
+              <a href={telHref}>{contactPhone}</a>
             </p>
             <p className="site-footer__line">
               <MessageCircle size={16} aria-hidden="true" />

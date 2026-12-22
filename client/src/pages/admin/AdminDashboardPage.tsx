@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   BedDouble,
+  BookOpen,
   ClipboardList,
   ExternalLink,
   FileText,
@@ -26,6 +27,7 @@ import { GalleryPanel } from '../../components/admin/GalleryPanel';
 import { FacilitiesPanel } from '../../components/admin/FacilitiesPanel';
 import { NearbyPanel } from '../../components/admin/NearbyPanel';
 import { ContentPanel } from '../../components/admin/ContentPanel';
+import { StayGuideAdminPanel } from '../../components/admin/StayGuideAdminPanel';
 import { SettingsPanel } from '../../components/admin/SettingsPanel';
 import { ChangePasswordPanel } from '../../components/admin/ChangePasswordPanel';
 import './Admin.css';
@@ -37,6 +39,7 @@ type AdminTab =
   | 'gallery'
   | 'facilities'
   | 'nearby'
+  | 'stayguide'
   | 'content'
   | 'settings'
   | 'security';
@@ -48,6 +51,7 @@ const NAV_ITEMS: Array<{ key: AdminTab; label: string; icon: React.ReactNode }> 
   { key: 'gallery', label: 'Gallery', icon: <Image size={17} /> },
   { key: 'facilities', label: 'Facilities', icon: <Sparkles size={17} /> },
   { key: 'nearby', label: 'Nearby Places', icon: <MapPin size={17} /> },
+  { key: 'stayguide', label: 'Stay, Yatra & FAQ', icon: <BookOpen size={17} /> },
   { key: 'content', label: 'Website Content', icon: <FileText size={17} /> },
   { key: 'settings', label: 'Property Settings', icon: <Settings size={17} /> },
   { key: 'security', label: 'Change Password', icon: <KeyRound size={17} /> },
@@ -163,6 +167,7 @@ export const AdminDashboardPage: React.FC = () => {
         {activeTab === 'gallery' && <GalleryPanel />}
         {activeTab === 'facilities' && <FacilitiesPanel />}
         {activeTab === 'nearby' && <NearbyPanel />}
+        {activeTab === 'stayguide' && <StayGuideAdminPanel />}
         {activeTab === 'content' && <ContentPanel />}
         {activeTab === 'settings' && <SettingsPanel />}
         {activeTab === 'security' && <ChangePasswordPanel />}
