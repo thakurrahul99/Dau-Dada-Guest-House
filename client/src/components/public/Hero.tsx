@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MapPin, ShieldCheck, Snowflake, Sun } from 'lucide-react';
+import { ArrowRight, MapPin, ShieldCheck, Snowflake, Sun } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { temporaryHospitalityVisuals } from '../../config/brandAssets';
@@ -13,20 +13,12 @@ interface HeroProps {
   heroImageIsPlaceholder?: boolean;
 }
 
-function splitGuestHouseTitle(raw: string, lang: 'en' | 'hi'): { primary: string; subBrand: string } {
+function extractBrandTitle(raw: string, lang: 'en' | 'hi'): string {
   const trimmed = raw.trim();
   if (lang === 'hi') {
-    const cleaned = trimmed.replace(/\s*गेस्ट\s*हाउस\s*$/i, '').trim();
-    return {
-      primary: cleaned || 'श्री दाऊ दादा',
-      subBrand: 'गेस्ट हाउस, गोवर्धन',
-    };
+    return trimmed.replace(/\s*गेस्ट\s*हाउस\s*$/i, '').trim() || 'श्री दाऊ दादा';
   }
-  const cleaned = trimmed.replace(/\s*Guest\s*House\s*$/i, '').trim();
-  return {
-    primary: cleaned || 'Shri Dau Dada',
-    subBrand: 'Guest House, Govardhan',
-  };
+  return trimmed.replace(/\s*Guest\s*House\s*$/i, '').trim() || 'Shri Dau Dada';
 }
 
 export const Hero: React.FC<HeroProps> = ({
@@ -42,7 +34,14 @@ export const Hero: React.FC<HeroProps> = ({
     lang,
     lang === 'hi' ? 'श्री दाऊ दादा गेस्ट हाउस' : 'Shri Dau Dada Guest House'
   );
-  const { primary, subBrand } = splitGuestHouseTitle(rawHeading, lang);
+  const title = extractBrandTitle(rawHeading, lang);
+  const subtitle = pickLang(
+    content?.heroSubtitle,
+    lang,
+    lang === 'hi'
+      ? 'गोवर्धन परिक्रमा मार्ग, आन्यौर में श्रद्धालुओं और परिवारों के लिए शांत एवं आत्मीय विश्राम स्थल।'
+      : 'Quiet, family-friendly hospitality along Govardhan Parikrama Marg in Anyor.'
+  );
 
   const highlights = [
     { icon: <Snowflake size={15} aria-hidden="true" />, label: t.hero.highlights.acRooms },
@@ -63,8 +62,12 @@ export const Hero: React.FC<HeroProps> = ({
             srcSet={heroResp.srcSet}
             sizes={heroResp.sizes}
             alt=""
+            width={1600}
+            height={900}
             className="hero__img"
             fetchPriority="high"
+            loading="eager"
+            decoding="sync"
             onError={() => setUploadedFailed(true)}
           />
         ) : (
@@ -87,8 +90,12 @@ export const Hero: React.FC<HeroProps> = ({
             <img
               src={temporaryHospitalityVisuals.heroDesktop.fallback}
               alt=""
+              width={1600}
+              height={900}
               className="hero__img"
               fetchPriority="high"
+              loading="eager"
+              decoding="sync"
             />
           </picture>
         )}
@@ -97,34 +104,23 @@ export const Hero: React.FC<HeroProps> = ({
 
       <div className="container hero__layout">
         <div className="hero__editorial">
-          <div className="hero__arch-frame">
-            <svg
-              className="hero__arch-outline"
-              viewBox="0 0 640 240"
-              preserveAspectRatio="none"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M14 238V118C14 66 138 28 320 6C502 28 626 66 626 118V238"
-                stroke="currentColor"
-                strokeWidth="1.25"
-              />
-            </svg>
+          <p className="hero__greeting" lang="hi">
+            {t.hero.greeting}
+          </p>
 
-            <p className="hero__greeting" lang="hi">
-              <span>{t.hero.greeting}</span>
-            </p>
-            <h1 className="hero__title">{primary}</h1>
-            <p className="hero__subbrand">{subBrand}</p>
-          </div>
+          <h1 className="hero__title">{title}</h1>
+
+          <p className="hero__subbrand">{t.hero.subBrand}</p>
+
+          <p className="hero__subtitle">{subtitle}</p>
 
           <div className="hero__actions">
             <a href="#book" className="btn btn--gold">
-              {t.hero.bookStay}
+              <span>{t.hero.bookStay}</span>
+              <ArrowRight size={16} aria-hidden="true" />
             </a>
-            <a href="#rooms" className="hero__explore-link">
-              {t.hero.exploreRooms}
+            <a href="#rooms" className="hero__secondary-cta">
+              <span>{t.hero.exploreRooms}</span>
             </a>
           </div>
         </div>

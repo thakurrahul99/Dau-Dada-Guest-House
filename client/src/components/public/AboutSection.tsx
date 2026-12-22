@@ -33,7 +33,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
     lang,
     lang === 'hi' ? 'भक्ति की भूमि, सुकून का ठिकाना।' : 'Stay in the Divine Land of Govardhan.'
   );
-  const introSubtitle = pickLang(content?.heroSubtitle, lang);
   const body = pickLang(content?.aboutBody, lang);
   const secondary = pickLang(content?.aboutSecondaryBody, lang);
 
@@ -79,7 +78,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
           {tagline && <p className="about-folio__tagline">{tagline}</p>}
 
           <div className="about-folio__copy">
-            {introSubtitle && <p className="about-folio__intro-subtitle">{introSubtitle}</p>}
             <p className="about-folio__lead">{body}</p>
             {secondary && <p className="about-folio__secondary">{secondary}</p>}
           </div>

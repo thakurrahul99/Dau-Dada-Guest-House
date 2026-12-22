@@ -4,8 +4,8 @@
   left: 0;
   right: 0;
   z-index: 60;
-  padding-block: 0.75rem;
-  background: linear-gradient(180deg, rgba(20, 34, 74, 0.78) 0%, rgba(20, 34, 74, 0.42) 68%, transparent 100%);
+  padding-block: 0.72rem;
+  background: linear-gradient(180deg, rgba(13, 23, 54, 0.74) 0%, rgba(13, 23, 54, 0.28) 68%, transparent 100%);
   transition:
     background-color var(--dur-base) var(--ease-elegant),
     padding var(--dur-base) var(--ease-elegant);
@@ -31,9 +31,9 @@
 }
 
 .site-nav__logo {
-  height: clamp(2.55rem, 4.6vw, 4.1rem);
+  height: clamp(2.15rem, 3.8vw, 3.1rem);
   width: auto;
-  max-width: clamp(168px, 48vw, 330px);
+  max-width: clamp(148px, 44vw, 260px);
   object-fit: contain;
 }
 
