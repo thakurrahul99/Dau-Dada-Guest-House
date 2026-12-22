@@ -35,19 +35,16 @@ export const Hero: React.FC<HeroProps> = ({
     lang === 'hi' ? 'श्री दाऊ दादा गेस्ट हाउस' : 'Shri Dau Dada Guest House'
   );
   const title = extractBrandTitle(rawHeading, lang);
-  const subtitle = pickLang(
-    content?.heroSubtitle,
-    lang,
-    lang === 'hi'
-      ? 'गोवर्धन परिक्रमा मार्ग, आन्यौर में श्रद्धालुओं और परिवारों के लिए शांत एवं आत्मीय विश्राम स्थल।'
-      : 'Quiet, family-friendly hospitality along Govardhan Parikrama Marg in Anyor.'
-  );
+
+  const hiTagline = content?.tagline?.hi?.trim() || 'भक्ति की भूमि, सुकून का ठिकाना।';
+  const enSupportLine =
+    content?.tagline?.en?.trim() || 'A peaceful stay in the sacred land of Govardhan.';
 
   const highlights = [
-    { icon: <Snowflake size={15} aria-hidden="true" />, label: t.hero.highlights.acRooms },
-    { icon: <Sun size={15} aria-hidden="true" />, label: t.hero.highlights.nonAcRooms },
-    { icon: <MapPin size={15} aria-hidden="true" />, label: t.hero.highlights.location },
-    { icon: <ShieldCheck size={15} aria-hidden="true" />, label: t.hero.highlights.hospitality },
+    { icon: <Snowflake size={14} aria-hidden="true" />, label: t.hero.highlights.acRooms },
+    { icon: <Sun size={14} aria-hidden="true" />, label: t.hero.highlights.nonAcRooms },
+    { icon: <MapPin size={14} aria-hidden="true" />, label: t.hero.highlights.location },
+    { icon: <ShieldCheck size={14} aria-hidden="true" />, label: t.hero.highlights.hospitality },
   ];
 
   const hasUploadedPhoto = Boolean(heroImageUrl && !heroImageIsPlaceholder && !uploadedFailed);
@@ -74,6 +71,11 @@ export const Hero: React.FC<HeroProps> = ({
           <picture className="hero__picture">
             <source
               media="(max-width: 767px)"
+              srcSet={temporaryHospitalityVisuals.heroMobile.avif}
+              type="image/avif"
+            />
+            <source
+              media="(max-width: 767px)"
               srcSet={temporaryHospitalityVisuals.heroMobile.webp}
               type="image/webp"
             />
@@ -81,6 +83,11 @@ export const Hero: React.FC<HeroProps> = ({
               media="(max-width: 767px)"
               srcSet={temporaryHospitalityVisuals.heroMobile.fallback}
               type="image/jpeg"
+            />
+            <source
+              media="(min-width: 768px)"
+              srcSet={temporaryHospitalityVisuals.heroDesktop.avif}
+              type="image/avif"
             />
             <source
               media="(min-width: 768px)"
@@ -110,16 +117,20 @@ export const Hero: React.FC<HeroProps> = ({
 
           <h1 className="hero__title">{title}</h1>
 
-          <p className="hero__subbrand">{t.hero.subBrand}</p>
+          <p className="hero__descriptor">{t.hero.subBrand}</p>
 
-          <p className="hero__subtitle">{subtitle}</p>
+          <p className="hero__tagline" lang="hi">
+            {hiTagline}
+          </p>
+
+          {lang === 'en' && <p className="hero__support">{enSupportLine}</p>}
 
           <div className="hero__actions">
-            <a href="#book" className="btn btn--gold">
+            <a href="#book" className="hero-cta hero-cta--primary">
               <span>{t.hero.bookStay}</span>
-              <ArrowRight size={16} aria-hidden="true" />
+              <ArrowRight size={14} className="hero-cta__arrow" aria-hidden="true" />
             </a>
-            <a href="#rooms" className="hero__secondary-cta">
+            <a href="#rooms" className="hero-cta hero-cta--secondary">
               <span>{t.hero.exploreRooms}</span>
             </a>
           </div>

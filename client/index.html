@@ -41,9 +41,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Amita:wght@400;700&family=Cormorant+Garamond:wght@500;600&family=Mukta:wght@400;500;600;700&family=Rozha+One&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Amita:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Mukta:wght@400;500;600;700&family=Rozha+One&display=swap"
       rel="stylesheet"
     />
+    <!-- Preload active responsive Hero image for fastest LCP -->
+    <link rel="preload" as="image" href="/temp-visuals/hero-desktop.avif" type="image/avif" media="(min-width: 768px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/temp-visuals/hero-mobile.avif" type="image/avif" media="(max-width: 767px)" fetchpriority="high" />
 
     <!-- Factual LodgingBusiness Structured Data (dynamically updated from Admin settings by SeoHead) -->
     <script id="seo-jsonld" type="application/ld+json">

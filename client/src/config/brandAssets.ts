@@ -35,10 +35,12 @@ export interface TemporaryVisualSlide {
 
 export const temporaryHospitalityVisuals = {
   heroDesktop: {
+    avif: '/temp-visuals/hero-desktop.avif',
     webp: '/temp-visuals/hero-desktop.webp',
     fallback: '/temp-visuals/hero-desktop.jpg',
   },
   heroMobile: {
+    avif: '/temp-visuals/hero-mobile.avif',
     webp: '/temp-visuals/hero-mobile.webp',
     fallback: '/temp-visuals/hero-mobile.jpg',
   },
