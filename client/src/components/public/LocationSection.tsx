@@ -21,10 +21,10 @@ export const LocationSection: React.FC<LocationSectionProps> = ({ settings, cont
   const whatsappDigits = whatsapp.replace(/[^\d]/g, '');
   const mapsDirections =
     settings?.mapsDirectionsUrl ||
-    'https://www.google.com/maps/search/?api=1&query=Anyor+Govardhan+Parikrama+Marg+Uttar+Pradesh+India';
+    'https://www.google.com/maps/dir/?api=1&destination=27.4731875,77.4504375';
   const mapsEmbed =
     settings?.mapsEmbedUrl ||
-    'https://maps.google.com/maps?q=Anyor%20Govardhan%20Parikrama%20Marg%20Uttar%20Pradesh&t=&z=14&ie=UTF8&iwloc=&output=embed';
+    'https://maps.google.com/maps?q=27.4731875,77.4504375&t=&z=16&ie=UTF8&iwloc=&output=embed';
 
   return (
     <section

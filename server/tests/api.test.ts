@@ -39,6 +39,15 @@ describe('Shri Dau Dada Guest House API', () => {
     assert.equal(data.facilities.length, 10);
     assert.equal(data.settings.totalRooms, 27);
     assert.equal(data.settings.whatsappNumber, '+91 9997544294');
+    assert.equal(data.settings.address.en, 'Dau Dada Guest House, Anyor (Govardhan), Mathura');
+    assert.equal(
+      data.settings.mapsDirectionsUrl,
+      'https://www.google.com/maps/dir/?api=1&destination=27.4731875,77.4504375'
+    );
+    assert.equal(
+      data.settings.mapsEmbedUrl,
+      'https://maps.google.com/maps?q=27.4731875,77.4504375&t=&z=16&ie=UTF8&iwloc=&output=embed'
+    );
   });
 
   it('rejects unauthenticated admin access', async () => {

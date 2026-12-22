@@ -1,5 +1,5 @@
 import React from 'react';
-import { Globe, MapPin, MessageCircle } from 'lucide-react';
+import { ExternalLink, Globe, MapPin, MessageCircle } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { defaultBrandAssets } from '../../config/brandAssets';
@@ -24,6 +24,9 @@ export const Footer: React.FC<FooterProps> = ({ settings, content }) => {
   const whatsapp = settings?.whatsappNumber || '+91 9997544294';
   const digits = whatsapp.replace(/[^\d]/g, '');
   const waHref = `https://wa.me/${digits.startsWith('91') ? digits : `91${digits}`}`;
+  const mapsDirections =
+    settings?.mapsDirectionsUrl ||
+    'https://www.google.com/maps/dir/?api=1&destination=27.4731875,77.4504375';
 
   const social = settings?.socialLinks;
   const hasSocial = Boolean(social?.instagram || social?.facebook || social?.youtube);
@@ -62,6 +65,12 @@ export const Footer: React.FC<FooterProps> = ({ settings, content }) => {
             <p className="site-footer__line">
               <MapPin size={16} aria-hidden="true" />
               <span>{address}</span>
+            </p>
+            <p className="site-footer__line">
+              <ExternalLink size={16} aria-hidden="true" />
+              <a href={mapsDirections} target="_blank" rel="noopener noreferrer">
+                {t.location.openMaps}
+              </a>
             </p>
             <p className="site-footer__line">
               <MessageCircle size={16} aria-hidden="true" />

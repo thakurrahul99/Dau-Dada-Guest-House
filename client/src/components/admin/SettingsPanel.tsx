@@ -124,32 +124,38 @@ export const SettingsPanel: React.FC = () => {
           />
         </div>
         <div className="form-field">
-          <label>Address (English)</label>
+          <label>Public Display Address (English)</label>
           <input
             value={settings.address.en}
             onChange={(e) =>
-              setSettings({ ...settings, address: { ...settings.address, en: e.target.value } })
+              setSettings({
+                ...settings,
+                address: { ...settings.address, en: e.target.value },
+              })
             }
           />
         </div>
         <div className="form-field">
-          <label>Address (Hindi)</label>
+          <label>Public Display Address (Hindi)</label>
           <input
             value={settings.address.hi}
             onChange={(e) =>
-              setSettings({ ...settings, address: { ...settings.address, hi: e.target.value } })
+              setSettings({
+                ...settings,
+                address: { ...settings.address, hi: e.target.value },
+              })
             }
           />
         </div>
         <div className="form-field">
-          <label>Google Maps Directions URL</label>
+          <label>Google Maps Get Directions URL (Pin Destination)</label>
           <input
             value={settings.mapsDirectionsUrl}
             onChange={(e) => setSettings({ ...settings, mapsDirectionsUrl: e.target.value })}
           />
         </div>
         <div className="form-field">
-          <label>Google Maps Embed URL</label>
+          <label>Google Maps Embed Iframe URL</label>
           <input
             value={settings.mapsEmbedUrl}
             onChange={(e) => setSettings({ ...settings, mapsEmbedUrl: e.target.value })}

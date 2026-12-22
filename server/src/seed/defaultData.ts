@@ -7,6 +7,12 @@ import { NearbyPlace } from '../models/NearbyPlace.js';
 import { GalleryItem } from '../models/GalleryItem.js';
 import { SiteConfig } from '../models/SiteConfig.js';
 
+const VERIFIED_DISPLAY_ADDRESS = 'Dau Dada Guest House, Anyor (Govardhan), Mathura';
+const VERIFIED_MAPS_DIRECTIONS_URL =
+  'https://www.google.com/maps/dir/?api=1&destination=27.4731875,77.4504375';
+const VERIFIED_MAPS_EMBED_URL =
+  'https://maps.google.com/maps?q=27.4731875,77.4504375&t=&z=16&ie=UTF8&iwloc=&output=embed';
+
 export async function ensureInitialData(): Promise<void> {
   // 1. Ensure Owner Admin account exists
   const adminCount = await AdminUser.countDocuments();
@@ -74,18 +80,16 @@ export async function ensureInitialData(): Promise<void> {
           hi: 'श्री दाऊ दादा गेस्ट हाउस',
         },
         address: {
-          en: 'Govardhan Parikrama Marg, Anyor, Braj Bhoomi, Uttar Pradesh, India',
-          hi: 'गोवर्धन परिक्रमा मार्ग, आन्यौर, ब्रज भूमि, उत्तर प्रदेश, भारत',
+          en: VERIFIED_DISPLAY_ADDRESS,
+          hi: VERIFIED_DISPLAY_ADDRESS,
         },
         whatsappNumber: '+91 9997544294',
         contactNumber: '+91 9997544294',
         email: '',
         totalRooms: 27,
         indicativePriceRange: '₹1,200–₹1,500',
-        mapsDirectionsUrl:
-          'https://www.google.com/maps/search/?api=1&query=Anyor+Govardhan+Parikrama+Marg+Uttar+Pradesh+India',
-        mapsEmbedUrl:
-          'https://maps.google.com/maps?q=Anyor%20Govardhan%20Parikrama%20Marg%20Uttar%20Pradesh&t=&z=14&ie=UTF8&iwloc=&output=embed',
+        mapsDirectionsUrl: VERIFIED_MAPS_DIRECTIONS_URL,
+        mapsEmbedUrl: VERIFIED_MAPS_EMBED_URL,
         socialLinks: {
           instagram: '',
           facebook: '',
@@ -98,6 +102,38 @@ export async function ensureInitialData(): Promise<void> {
         },
       },
     });
+  } else {
+    // Migrate uncustomized seed address/map values to the verified Plus Code destination
+    let dirty = false;
+    if (
+      configExists.settings.address?.en ===
+      'Govardhan Parikrama Marg, Anyor, Braj Bhoomi, Uttar Pradesh, India'
+    ) {
+      configExists.settings.address.en = VERIFIED_DISPLAY_ADDRESS;
+      dirty = true;
+    }
+    if (
+      configExists.settings.address?.hi ===
+      'गोवर्धन परिक्रमा मार्ग, आन्यौर, ब्रज भूमि, उत्तर प्रदेश, भारत'
+    ) {
+      configExists.settings.address.hi = VERIFIED_DISPLAY_ADDRESS;
+      dirty = true;
+    }
+    if (
+      configExists.settings.mapsDirectionsUrl?.includes('Anyor+Govardhan+Parikrama+Marg')
+    ) {
+      configExists.settings.mapsDirectionsUrl = VERIFIED_MAPS_DIRECTIONS_URL;
+      dirty = true;
+    }
+    if (
+      configExists.settings.mapsEmbedUrl?.includes('Anyor%20Govardhan%20Parikrama%20Marg')
+    ) {
+      configExists.settings.mapsEmbedUrl = VERIFIED_MAPS_EMBED_URL;
+      dirty = true;
+    }
+    if (dirty) {
+      await configExists.save();
+    }
   }
 
   // 3. Ensure AC and Non-AC Room Categories exist (without inventing fixed counts or prices)

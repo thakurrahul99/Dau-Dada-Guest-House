@@ -92,8 +92,8 @@ export const uiStrings = {
       title: 'Location & Directions',
       addressLabel: 'Guest House Address',
       whatsappLabel: 'WhatsApp Booking Desk',
-      openMaps: 'Open in Google Maps',
-      parikramaNote: 'Govardhan Parikrama Marg, Anyor, Braj Bhoomi, Uttar Pradesh, India.',
+      openMaps: 'Get Directions',
+      parikramaNote: 'Dau Dada Guest House, Anyor (Govardhan), Mathura',
     },
     booking: {
       eyebrow: 'Direct WhatsApp Enquiry',
@@ -146,7 +146,7 @@ export const uiStrings = {
       whatsappCta: 'Message on WhatsApp',
       languageLabel: 'Language',
       rights: 'All rights reserved.',
-      spiritualLine: 'Govardhan Parikrama Marg, Anyor, Braj Bhoomi, Uttar Pradesh',
+      spiritualLine: 'Dau Dada Guest House, Anyor (Govardhan), Mathura',
     },
   },
   hi: {
@@ -229,8 +229,8 @@ export const uiStrings = {
       title: 'स्थान एवं दिशा-निर्देश',
       addressLabel: 'गेस्ट हाउस का पता',
       whatsappLabel: 'व्हाट्सऐप बुकिंग डेस्क',
-      openMaps: 'Google Maps में खोलें',
-      parikramaNote: 'गोवर्धन परिक्रमा मार्ग, आन्यौर, ब्रज भूमि, उत्तर प्रदेश, भारत।',
+      openMaps: 'दिशा-निर्देश प्राप्त करें',
+      parikramaNote: 'Dau Dada Guest House, Anyor (Govardhan), Mathura',
     },
     booking: {
       eyebrow: 'सीधी व्हाट्सऐप पूछताछ',
@@ -283,7 +283,7 @@ export const uiStrings = {
       whatsappCta: 'व्हाट्सऐप पर संदेश भेजें',
       languageLabel: 'भाषा',
       rights: 'सर्वाधिकार सुरक्षित।',
-      spiritualLine: 'गोवर्धन परिक्रमा मार्ग, आन्यौर, ब्रज भूमि, उत्तर प्रदेश',
+      spiritualLine: 'Dau Dada Guest House, Anyor (Govardhan), Mathura',
     },
   },
 } as const;
