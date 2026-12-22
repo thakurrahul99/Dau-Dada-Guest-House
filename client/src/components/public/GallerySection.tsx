@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { temporaryHospitalityVisuals } from '../../config/brandAssets';
+import { getResponsiveImageProps } from '../../utils/imageUrl';
 import type { GalleryCategory, GalleryItem, SiteContent } from '../../types/site';
 import './GallerySection.css';
 
@@ -146,27 +147,35 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
         </div>
 
         <div className="gallery-grid">
-          {visiblePhotos.map((photo, idx) => (
-            <button
-              key={photo.id}
-              type="button"
-              className="gallery-tile"
-              onClick={() => setLightboxIdx(idx)}
-              aria-label={photo.title}
-            >
-              <img
-                src={photo.src}
-                alt={photo.title}
-                loading="lazy"
-                decoding="async"
-                className="gallery-tile__img"
-              />
+          {visiblePhotos.map((photo, idx) => {
+            const imgProps = getResponsiveImageProps(
+              photo.src,
+              '(max-width: 639px) 100vw, (max-width: 1024px) 50vw, 33vw'
+            );
+            return (
+              <button
+                key={photo.id}
+                type="button"
+                className="gallery-tile"
+                onClick={() => setLightboxIdx(idx)}
+                aria-label={photo.title}
+              >
+                <img
+                  src={imgProps.src}
+                  srcSet={imgProps.srcSet}
+                  sizes={imgProps.sizes}
+                  alt={photo.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="gallery-tile__img"
+                />
               {photo.isIllustrative && (
                 <span className="gallery-tile__badge">{t.gallery.illustrativeLabel}</span>
               )}
               <span className="gallery-tile__caption">{photo.title}</span>
             </button>
-          ))}
+            );
+          })}
         </div>
       </div>
 

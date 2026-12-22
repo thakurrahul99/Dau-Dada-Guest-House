@@ -59,6 +59,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
               isPlaceholder={!featureImageUrl || featureImageIsPlaceholder}
               fallbackVisualSrc={temporaryHospitalityVisuals.courtyardDawn.fallback}
               fallbackWebpSrc={temporaryHospitalityVisuals.courtyardDawn.webp}
+              illustrativeLabel={t.gallery.illustrativeLabel}
               className="about-folio__img"
             />
           </div>

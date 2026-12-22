@@ -1,0 +1,36 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Install client and server dependencies
+        run: npm run install:all
+
+      - name: Build client and server TypeScript + Vite bundles
+        run: npm run build
+
+      - name: Run server API & security test suite
+        run: npm --prefix server test
+        env:
+          NODE_ENV: test
+          USE_MEMORY_DB: 'true'

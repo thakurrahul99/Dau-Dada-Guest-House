@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { defaultBrandAssets } from '../../config/brandAssets';
+import { getResponsiveImageProps } from '../../utils/imageUrl';
 
 interface EditorialMediaProps {
   src?: string;
@@ -7,13 +8,15 @@ interface EditorialMediaProps {
   isPlaceholder?: boolean;
   fallbackVisualSrc?: string;
   fallbackWebpSrc?: string;
+  illustrativeLabel?: string;
   className?: string;
   loading?: 'lazy' | 'eager';
 }
 
 /**
- * Renders an uploaded property photograph with graceful fallback to an unlabelled
- * architectural visual or clean sandstone emblem matte if missing or broken.
+ * Renders an uploaded property photograph (with Cloudinary f_auto,q_auto srcset)
+ * or falls back cleanly to a clearly labelled illustrative architectural visual
+ * or illustrated emblem arch placeholder until official photos are uploaded.
  */
 export const EditorialMedia: React.FC<EditorialMediaProps> = ({
   src,
@@ -21,15 +24,19 @@ export const EditorialMedia: React.FC<EditorialMediaProps> = ({
   isPlaceholder = false,
   fallbackVisualSrc,
   fallbackWebpSrc,
+  illustrativeLabel,
   className = '',
   loading = 'lazy',
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
 
   if (src && !isPlaceholder && !imgFailed) {
+    const imgProps = getResponsiveImageProps(src);
     return (
       <img
-        src={src}
+        src={imgProps.src}
+        srcSet={imgProps.srcSet}
+        sizes={imgProps.sizes}
         alt={alt}
         loading={loading}
         decoding="async"
@@ -40,25 +47,32 @@ export const EditorialMedia: React.FC<EditorialMediaProps> = ({
   }
 
   if (fallbackVisualSrc) {
-    return fallbackWebpSrc ? (
-      <picture style={{ display: 'block', width: '100%', height: '100%' }}>
-        <source srcSet={fallbackWebpSrc} type="image/webp" />
-        <img
-          src={fallbackVisualSrc}
-          alt={alt}
-          loading={loading}
-          decoding="async"
-          className={className}
-        />
-      </picture>
-    ) : (
-      <img
-        src={fallbackVisualSrc}
-        alt={alt}
-        loading={loading}
-        decoding="async"
-        className={className}
-      />
+    return (
+      <div className="editorial-illustrative-wrap">
+        {fallbackWebpSrc ? (
+          <picture style={{ display: 'block', width: '100%', height: '100%' }}>
+            <source srcSet={fallbackWebpSrc} type="image/webp" />
+            <img
+              src={fallbackVisualSrc}
+              alt={alt}
+              loading={loading}
+              decoding="async"
+              className={className}
+            />
+          </picture>
+        ) : (
+          <img
+            src={fallbackVisualSrc}
+            alt={alt}
+            loading={loading}
+            decoding="async"
+            className={className}
+          />
+        )}
+        {illustrativeLabel && (
+          <span className="illustrative-badge">{illustrativeLabel}</span>
+        )}
+      </div>
     );
   }
 

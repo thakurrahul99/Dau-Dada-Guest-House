@@ -39,8 +39,9 @@
 
 .room-showcase__status {
   position: absolute;
-  top: 0.9rem;
-  left: 0.9rem;
+  bottom: 0.7rem;
+  left: 0.7rem;
+  z-index: 3;
   box-shadow: var(--shadow-sm);
 }
 

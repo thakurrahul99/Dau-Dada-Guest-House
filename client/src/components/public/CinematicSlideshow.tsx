@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { temporaryHospitalityVisuals } from '../../config/brandAssets';
+import { getResponsiveImageProps } from '../../utils/imageUrl';
 import type { GalleryItem } from '../../types/site';
 import './CinematicSlideshow.css';
 
@@ -34,14 +35,18 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
 
+  const uploadedSlides = useMemo(
+    () => items.filter((item) => !item.isPlaceholder && Boolean(item.imageUrl) && !failedIds.has(item._id)),
+    [items, failedIds]
+  );
+
+  const isIllustrativeMode = uploadedSlides.length === 0;
+
   const slides: SlideItem[] = useMemo(() => {
-    const uploaded = items.filter(
-      (item) => !item.isPlaceholder && Boolean(item.imageUrl) && !failedIds.has(item._id)
-    );
     const deduped =
-      excludeId && uploaded.length > 1
-        ? uploaded.filter((item) => item._id !== excludeId)
-        : uploaded;
+      excludeId && uploadedSlides.length > 1
+        ? uploadedSlides.filter((item) => item._id !== excludeId)
+        : uploadedSlides;
 
     if (deduped.length > 0) {
       return deduped.map((item) => ({
@@ -59,7 +64,7 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
         webpSrc: slide.webpSrc,
         alt: `${pickLang(slide.title, lang)} (${t.gallery.illustrativeLabel})`,
       }));
-  }, [items, excludeId, lang, failedIds, t.gallery.illustrativeLabel]);
+  }, [uploadedSlides, excludeId, lang, failedIds, t.gallery.illustrativeLabel]);
 
   useEffect(() => {
     if (activeIdx >= slides.length) {
@@ -172,19 +177,28 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
                       className="slideshow-slide__img"
                     />
                   </picture>
-                ) : (
-                  <img
-                    src={slide.src}
-                    alt={slide.alt}
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    onError={() => handleImgError(slide.id)}
-                    className="slideshow-slide__img"
-                  />
-                )}
+                ) : (() => {
+                  const resp = getResponsiveImageProps(slide.src);
+                  return (
+                    <img
+                      src={resp.src}
+                      srcSet={resp.srcSet}
+                      sizes={resp.sizes}
+                      alt={slide.alt}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      onError={() => handleImgError(slide.id)}
+                      className="slideshow-slide__img"
+                    />
+                  );
+                })()}
               </div>
             );
           })}
+
+          {isIllustrativeMode && (
+            <span className="illustrative-badge">{t.gallery.illustrativeLabel}</span>
+          )}
 
           {slides.length > 1 && (
             <>

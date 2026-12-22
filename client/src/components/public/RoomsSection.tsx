@@ -74,6 +74,7 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomT
                         ? temporaryHospitalityVisuals.suiteInterior.webp
                         : temporaryHospitalityVisuals.courtyardDawn.webp
                     }
+                    illustrativeLabel={t.gallery.illustrativeLabel}
                     className="room-showcase__img"
                   />
                   <span className={`badge ${status.cls} room-showcase__status`}>

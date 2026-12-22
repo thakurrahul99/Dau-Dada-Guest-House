@@ -5,7 +5,7 @@ import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
 import { ensureInitialData } from '../src/seed/defaultData.js';
 import { createApp } from '../src/app.js';
 import { env, assertProdEnv } from '../src/config/env.js';
-import { hasValidImageMagicBytes } from '../src/config/cloudinary.js';
+import { hasValidImageMagicBytes, compressUploadedImage } from '../src/config/cloudinary.js';
 import { setMailTransportForTesting } from '../src/services/mailer.js';
 
 let server: Server;
@@ -526,5 +526,16 @@ describe('Shri Dau Dada Guest House API', () => {
     });
     assert.equal(mailFailEnquiry.status, 201);
     setMailTransportForTesting(null);
+
+    // 11. Sharp image upload compression produces valid optimized WebP/PNG buffers
+    const sharpMod = (await import('sharp')).default;
+    const rawPng = await sharpMod({
+      create: { width: 2400, height: 1200, channels: 3, background: { r: 20, g: 34, b: 74 } },
+    })
+      .png()
+      .toBuffer();
+    const compressedPng = await compressUploadedImage(rawPng, 'image/png');
+    const meta = await sharpMod(compressedPng).metadata();
+    assert.equal(meta.width, 1920);
   });
 });

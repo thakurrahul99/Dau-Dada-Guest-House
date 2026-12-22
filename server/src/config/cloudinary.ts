@@ -1,4 +1,5 @@
 import { v2 as cloudinary } from 'cloudinary';
+import sharp from 'sharp';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -70,6 +71,25 @@ export function hasValidImageMagicBytes(buffer: Buffer, mimetype: string): boole
   }
 }
 
+export async function compressUploadedImage(buffer: Buffer, mimetype: string): Promise<Buffer> {
+  const pipeline = sharp(buffer).rotate().resize({
+    width: 1920,
+    withoutEnlargement: true,
+  });
+
+  switch (mimetype) {
+    case 'image/png':
+      return pipeline.png({ compressionLevel: 9, palette: true }).toBuffer();
+    case 'image/webp':
+      return pipeline.webp({ quality: 82 }).toBuffer();
+    case 'image/avif':
+      return pipeline.avif({ quality: 68 }).toBuffer();
+    case 'image/jpeg':
+    default:
+      return pipeline.jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+  }
+}
+
 export async function uploadImageBuffer(
   buffer: Buffer,
   mimetype: string,
@@ -83,6 +103,8 @@ export async function uploadImageBuffer(
     throw new Error('Uploaded file content does not match a valid JPEG, PNG, WebP, or AVIF image.');
   }
 
+  const processedBuffer = await compressUploadedImage(buffer, mimetype);
+
   if (isCloudinaryConfigured) {
     const result = await new Promise<{ secure_url: string; public_id: string }>((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
@@ -90,14 +112,14 @@ export async function uploadImageBuffer(
           folder: `${env.cloudinary.folder}/${subfolder}`,
           resource_type: 'image',
           allowed_formats: ['jpg', 'jpeg', 'png', 'webp', 'avif'],
-          transformation: [{ quality: 'auto', fetch_format: 'auto' }],
+          transformation: [{ width: 1920, crop: 'limit', quality: 'auto', fetch_format: 'auto' }],
         },
         (err, res) => {
           if (err || !res) return reject(err || new Error('Cloudinary upload failed.'));
           resolve(res);
         }
       );
-      stream.end(buffer);
+      stream.end(processedBuffer);
     });
 
     return {
@@ -111,7 +133,7 @@ export async function uploadImageBuffer(
   const targetDir = path.join(UPLOADS_DIR, subfolder);
   await fs.mkdir(targetDir, { recursive: true });
   const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
-  await fs.writeFile(path.join(targetDir, filename), buffer);
+  await fs.writeFile(path.join(targetDir, filename), processedBuffer);
 
   return {
     url: `/uploads/${subfolder}/${filename}`,

@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { FALLBACK_SITE_DATA } from '../config/fallbackSiteData';
 import type { PublicSiteData } from '../types/site';
 import { PublicPageSkeleton } from '../components/common/Skeleton';
+import { SeoHead } from '../components/common/SeoHead';
 import { SacredDivider } from '../components/common/SacredMotifs';
 import { ParikramaPath } from '../components/public/ParikramaPath';
 import { Navbar } from '../components/public/Navbar';
@@ -92,6 +93,10 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="public-shell">
+      <SeoHead
+        data={displayData ?? FALLBACK_SITE_DATA}
+        heroImageUrl={realExteriorPhoto?.imageUrl}
+      />
       <Navbar settings={displayData?.settings ?? FALLBACK_SITE_DATA.settings} />
       <main>
         <Hero

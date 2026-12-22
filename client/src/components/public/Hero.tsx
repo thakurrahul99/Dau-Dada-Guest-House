@@ -3,6 +3,7 @@ import { ArrowRight, MapPin, ShieldCheck, Snowflake, Sun } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { temporaryHospitalityVisuals } from '../../config/brandAssets';
+import { getResponsiveImageProps } from '../../utils/imageUrl';
 import type { SiteContent } from '../../types/site';
 import './Hero.css';
 
@@ -46,13 +47,16 @@ export const Hero: React.FC<HeroProps> = ({
   ];
 
   const hasUploadedPhoto = Boolean(heroImageUrl && !heroImageIsPlaceholder && !uploadedFailed);
+  const heroResp = hasUploadedPhoto ? getResponsiveImageProps(heroImageUrl, '100vw') : null;
 
   return (
     <section id="home" className="hero">
       <div className="hero__backdrop" aria-hidden="true">
-        {hasUploadedPhoto ? (
+        {hasUploadedPhoto && heroResp ? (
           <img
-            src={heroImageUrl}
+            src={heroResp.src}
+            srcSet={heroResp.srcSet}
+            sizes={heroResp.sizes}
             alt=""
             className="hero__img"
             fetchPriority="high"
@@ -105,6 +109,9 @@ export const Hero: React.FC<HeroProps> = ({
               {t.hero.bookStay}
             </a>
           </div>
+          {!hasUploadedPhoto && (
+            <p className="hero__illustrative-note">{t.gallery.illustrativeLabel}</p>
+          )}
         </div>
       </div>
 
