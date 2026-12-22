@@ -20,7 +20,6 @@ interface DisplayGalleryPhoto {
   category: GalleryCategory;
   title: string;
   description: string;
-  isIllustrative: boolean;
 }
 
 export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }) => {
@@ -38,7 +37,6 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
         category: item.category,
         title: pickLang(item.title, lang, 'Shri Dau Dada Guest House'),
         description: pickLang(item.description, lang),
-        isIllustrative: false,
       }));
     }
 
@@ -47,28 +45,25 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
         id: 'ill-ext',
         src: temporaryHospitalityVisuals.heroDesktop.fallback,
         category: 'exterior',
-        title: lang === 'hi' ? 'अतिथि गृह परिवेश (प्रतीकात्मक)' : 'Hospitality Exterior (Illustrative)',
-        description: t.gallery.illustrativeLabel,
-        isIllustrative: true,
+        title: lang === 'hi' ? 'अतिथि गृह परिवेश' : 'Guest House Architecture',
+        description: '',
       },
       {
         id: 'ill-room',
         src: temporaryHospitalityVisuals.suiteInterior.fallback,
         category: 'rooms',
-        title: lang === 'hi' ? 'कक्ष सज्जा (प्रतीकात्मक)' : 'Guest Room Concept (Illustrative)',
-        description: t.gallery.illustrativeLabel,
-        isIllustrative: true,
+        title: lang === 'hi' ? 'कक्ष सज्जा' : 'Guest Suite Interior',
+        description: '',
       },
       {
         id: 'ill-courtyard',
         src: temporaryHospitalityVisuals.courtyardDawn.fallback,
         category: 'surroundings',
-        title: lang === 'hi' ? 'प्रातःकालीन प्रांगण (प्रतीकात्मक)' : 'Dawn Courtyard (Illustrative)',
-        description: t.gallery.illustrativeLabel,
-        isIllustrative: true,
+        title: lang === 'hi' ? 'प्रातःकालीन प्रांगण' : 'Morning Verandah',
+        description: '',
       },
     ];
-  }, [items, lang, t.gallery.illustrativeLabel]);
+  }, [items, lang]);
 
   const categories = useMemo(() => {
     const present = new Set(photos.map((p) => p.category));
@@ -169,11 +164,8 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
                   decoding="async"
                   className="gallery-tile__img"
                 />
-              {photo.isIllustrative && (
-                <span className="gallery-tile__badge">{t.gallery.illustrativeLabel}</span>
-              )}
-              <span className="gallery-tile__caption">{photo.title}</span>
-            </button>
+                <span className="gallery-tile__caption">{photo.title}</span>
+              </button>
             );
           })}
         </div>
@@ -202,7 +194,6 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
           <div className="gallery-lightbox__topbar">
             <span className="gallery-lightbox__counter">
               {lightboxIdx + 1} / {visiblePhotos.length}
-              {activePhoto.isIllustrative ? ` • ${t.gallery.illustrativeLabel}` : ''}
             </span>
             <button
               type="button"

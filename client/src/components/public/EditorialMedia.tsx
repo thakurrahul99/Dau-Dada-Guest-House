@@ -8,15 +8,13 @@ interface EditorialMediaProps {
   isPlaceholder?: boolean;
   fallbackVisualSrc?: string;
   fallbackWebpSrc?: string;
-  illustrativeLabel?: string;
   className?: string;
   loading?: 'lazy' | 'eager';
 }
 
 /**
  * Renders an uploaded property photograph (with Cloudinary f_auto,q_auto srcset)
- * or falls back cleanly to a clearly labelled illustrative architectural visual
- * or illustrated emblem arch placeholder until official photos are uploaded.
+ * or falls back cleanly to a visual architectural image or emblem matte.
  */
 export const EditorialMedia: React.FC<EditorialMediaProps> = ({
   src,
@@ -24,7 +22,6 @@ export const EditorialMedia: React.FC<EditorialMediaProps> = ({
   isPlaceholder = false,
   fallbackVisualSrc,
   fallbackWebpSrc,
-  illustrativeLabel,
   className = '',
   loading = 'lazy',
 }) => {
@@ -47,32 +44,25 @@ export const EditorialMedia: React.FC<EditorialMediaProps> = ({
   }
 
   if (fallbackVisualSrc) {
-    return (
-      <div className="editorial-illustrative-wrap">
-        {fallbackWebpSrc ? (
-          <picture style={{ display: 'block', width: '100%', height: '100%' }}>
-            <source srcSet={fallbackWebpSrc} type="image/webp" />
-            <img
-              src={fallbackVisualSrc}
-              alt={alt}
-              loading={loading}
-              decoding="async"
-              className={className}
-            />
-          </picture>
-        ) : (
-          <img
-            src={fallbackVisualSrc}
-            alt={alt}
-            loading={loading}
-            decoding="async"
-            className={className}
-          />
-        )}
-        {illustrativeLabel && (
-          <span className="illustrative-badge">{illustrativeLabel}</span>
-        )}
-      </div>
+    return fallbackWebpSrc ? (
+      <picture style={{ display: 'block', width: '100%', height: '100%' }}>
+        <source srcSet={fallbackWebpSrc} type="image/webp" />
+        <img
+          src={fallbackVisualSrc}
+          alt={alt}
+          loading={loading}
+          decoding="async"
+          className={className}
+        />
+      </picture>
+    ) : (
+      <img
+        src={fallbackVisualSrc}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        className={className}
+      />
     );
   }
 

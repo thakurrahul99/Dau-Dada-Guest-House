@@ -48,18 +48,6 @@
   display: block;
 }
 
-.gallery-tile__badge {
-  position: absolute;
-  top: 0.65rem;
-  left: 0.65rem;
-  padding: 0.2rem 0.58rem;
-  border-radius: var(--radius-pill);
-  background: rgba(13, 23, 54, 0.84);
-  color: var(--color-on-dark);
-  font-size: 0.7rem;
-  font-weight: 600;
-}
-
 .gallery-tile__caption {
   position: absolute;
   left: 0;

@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
 import { publicApi } from '../api/client';
 import { useLanguage } from '../context/LanguageContext';
 import { FALLBACK_SITE_DATA } from '../config/fallbackSiteData';
@@ -105,40 +104,6 @@ export const HomePage: React.FC = () => {
           heroImageIsPlaceholder={!realExteriorPhoto}
         />
 
-        {(error || (slowResponse && !data)) && (
-          <div className="container" style={{ paddingTop: '1.25rem' }}>
-            <div
-              role="status"
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '0.75rem',
-                padding: '0.85rem 1.1rem',
-                borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--color-border-strong)',
-                background: 'var(--color-cream)',
-                fontSize: 'var(--text-sm)',
-              }}
-            >
-              <span>
-                <strong>{t.status.fallbackTitle}</strong>{' '}
-                {error ? t.status.fallbackOffline : t.status.fallbackSlow}
-              </span>
-              <button
-                type="button"
-                className="btn btn--outline-dark btn--sm"
-                onClick={() => loadSiteData()}
-                disabled={loading}
-              >
-                <RefreshCw size={14} aria-hidden="true" />
-                <span>{loading ? t.status.retrying : t.status.retryBtn}</span>
-              </button>
-            </div>
-          </div>
-        )}
-
         {loading && !displayData && <PublicPageSkeleton />}
 
         {displayData && (
@@ -154,6 +119,15 @@ export const HomePage: React.FC = () => {
             <RoomsSection
               rooms={displayData.rooms}
               onSelectRoomType={(roomType) => setSelectedRoomType(roomType)}
+              fallbackNotice={
+                error || (slowResponse && !data)
+                  ? {
+                      isOffline: Boolean(error),
+                      retrying: loading,
+                      onRetry: () => loadSiteData(),
+                    }
+                  : null
+              }
             />
             <FacilitiesSection facilities={displayData.facilities} />
             <GallerySection items={displayData.gallery} content={displayData.content} />

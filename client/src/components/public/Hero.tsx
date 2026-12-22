@@ -109,9 +109,6 @@ export const Hero: React.FC<HeroProps> = ({
               {t.hero.bookStay}
             </a>
           </div>
-          {!hasUploadedPhoto && (
-            <p className="hero__illustrative-note">{t.gallery.illustrativeLabel}</p>
-          )}
         </div>
       </div>
 

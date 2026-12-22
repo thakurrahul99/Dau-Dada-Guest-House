@@ -16,12 +16,6 @@
   background: var(--bg-matte-fallback);
 }
 
-.slideshow-viewport .illustrative-badge {
-  top: 0.75rem;
-  right: 0.75rem;
-  bottom: auto;
-}
-
 @media (min-width: 768px) {
   .slideshow-viewport {
     aspect-ratio: 16 / 9;

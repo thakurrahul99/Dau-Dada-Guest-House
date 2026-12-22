@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronRight, Snowflake, Sun } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronRight, RefreshCw, Snowflake, Sun } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { temporaryHospitalityVisuals } from '../../config/brandAssets';
@@ -10,9 +10,18 @@ import './RoomsSection.css';
 interface RoomsSectionProps {
   rooms: RoomCategory[];
   onSelectRoomType: (roomType: 'ac' | 'non-ac') => void;
+  fallbackNotice?: {
+    isOffline: boolean;
+    retrying: boolean;
+    onRetry: () => void;
+  } | null;
 }
 
-export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomType }) => {
+export const RoomsSection: React.FC<RoomsSectionProps> = ({
+  rooms,
+  onSelectRoomType,
+  fallbackNotice = null,
+}) => {
   const { lang, t } = useLanguage();
   const [photoIndexes, setPhotoIndexes] = useState<Record<string, number>>({});
 
@@ -37,7 +46,35 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomT
             <span className="section-eyebrow">{t.rooms.eyebrow}</span>
             <h2 className="section-title">{t.rooms.title}</h2>
           </div>
-          <p className="section-subtitle">{t.rooms.subtitle}</p>
+          <div style={{ display: 'grid', gap: '0.75rem' }}>
+            <p className="section-subtitle">{t.rooms.subtitle}</p>
+            {fallbackNotice && (
+              <div
+                role="status"
+                style={{
+                  display: 'inline-flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: '0.65rem',
+                  fontSize: 'var(--text-xs)',
+                  color: 'var(--color-ink-muted)',
+                }}
+              >
+                <span>
+                  {fallbackNotice.isOffline ? t.status.fallbackOffline : t.status.fallbackSlow}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--outline-dark btn--sm"
+                  onClick={fallbackNotice.onRetry}
+                  disabled={fallbackNotice.retrying}
+                >
+                  <RefreshCw size={13} aria-hidden="true" />
+                  <span>{fallbackNotice.retrying ? t.status.retrying : t.status.retryBtn}</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="rooms-showcases">
@@ -74,7 +111,6 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({ rooms, onSelectRoomT
                         ? temporaryHospitalityVisuals.suiteInterior.webp
                         : temporaryHospitalityVisuals.courtyardDawn.webp
                     }
-                    illustrativeLabel={t.gallery.illustrativeLabel}
                     className="room-showcase__img"
                   />
                   <span className={`badge ${status.cls} room-showcase__status`}>

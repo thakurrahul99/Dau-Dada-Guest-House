@@ -35,18 +35,14 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
 
-  const uploadedSlides = useMemo(
-    () => items.filter((item) => !item.isPlaceholder && Boolean(item.imageUrl) && !failedIds.has(item._id)),
-    [items, failedIds]
-  );
-
-  const isIllustrativeMode = uploadedSlides.length === 0;
-
   const slides: SlideItem[] = useMemo(() => {
+    const uploaded = items.filter(
+      (item) => !item.isPlaceholder && Boolean(item.imageUrl) && !failedIds.has(item._id)
+    );
     const deduped =
-      excludeId && uploadedSlides.length > 1
-        ? uploadedSlides.filter((item) => item._id !== excludeId)
-        : uploadedSlides;
+      excludeId && uploaded.length > 1
+        ? uploaded.filter((item) => item._id !== excludeId)
+        : uploaded;
 
     if (deduped.length > 0) {
       return deduped.map((item) => ({
@@ -62,9 +58,9 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
         id: slide.id,
         src: slide.fallbackSrc,
         webpSrc: slide.webpSrc,
-        alt: `${pickLang(slide.title, lang)} (${t.gallery.illustrativeLabel})`,
+        alt: pickLang(slide.title, lang),
       }));
-  }, [uploadedSlides, excludeId, lang, failedIds, t.gallery.illustrativeLabel]);
+  }, [items, excludeId, lang, failedIds]);
 
   useEffect(() => {
     if (activeIdx >= slides.length) {
@@ -195,10 +191,6 @@ export const CinematicSlideshow: React.FC<CinematicSlideshowProps> = ({
               </div>
             );
           })}
-
-          {isIllustrativeMode && (
-            <span className="illustrative-badge">{t.gallery.illustrativeLabel}</span>
-          )}
 
           {slides.length > 1 && (
             <>

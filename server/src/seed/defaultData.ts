@@ -18,16 +18,22 @@ export async function ensureInitialData(): Promise<void> {
   const adminCount = await AdminUser.countDocuments();
   if (adminCount === 0) {
     if (!env.adminEmail || !env.adminPassword) {
-      throw new Error('Cannot seed initial admin user without ADMIN_EMAIL and ADMIN_PASSWORD.');
+      if (env.nodeEnv === 'production') {
+        throw new Error('Cannot seed initial admin user without ADMIN_EMAIL and ADMIN_PASSWORD.');
+      }
+      console.warn(
+        '[seed] ADMIN_PASSWORD is not set in .env; skipping initial owner admin creation in development.'
+      );
+    } else {
+      const passwordHash = await bcrypt.hash(env.adminPassword, 12);
+      await AdminUser.create({
+        email: env.adminEmail,
+        name: env.adminName,
+        passwordHash,
+        role: 'owner',
+        isActive: true,
+      });
     }
-    const passwordHash = await bcrypt.hash(env.adminPassword, 12);
-    await AdminUser.create({
-      email: env.adminEmail,
-      name: env.adminName,
-      passwordHash,
-      role: 'owner',
-      isActive: true,
-    });
   }
 
   // 2. Ensure SiteConfig exists
