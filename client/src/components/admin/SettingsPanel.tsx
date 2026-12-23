@@ -125,6 +125,21 @@ export const SettingsPanel: React.FC = () => {
           />
         </div>
         <div className="form-field">
+          <label>ID Proof Auto-Delete (Days After Check-Out)</label>
+          <input
+            type="number"
+            min={1}
+            max={365}
+            value={settings.idRetentionDays ?? 30}
+            onChange={(e) =>
+              setSettings({
+                ...settings,
+                idRetentionDays: Math.min(365, Math.max(1, Number(e.target.value) || 30)),
+              })
+            }
+          />
+        </div>
+        <div className="form-field">
           <label>Public Display Address (English)</label>
           <input
             value={settings.address.en}

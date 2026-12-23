@@ -1,21 +1,28 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import mongoose from 'mongoose';
-import fs from 'node:fs/promises';
 import { z } from 'zod';
-import { requireAdminAuth, requireRole } from '../middleware/auth.js';
+import { requireAdminAuth, requireRole, type AuthenticatedRequest } from '../middleware/auth.js';
 import { imageUpload } from '../middleware/upload.js';
-import { uploadImageBuffer, deleteUploadedImage } from '../config/cloudinary.js';
+import {
+  uploadImageBuffer,
+  deleteUploadedImage,
+  fetchPrivateIdProofBuffer,
+  isPrivateIdStorageAvailable,
+} from '../config/cloudinary.js';
 import { RoomCategory, MAX_PROPERTY_ROOMS } from '../models/RoomCategory.js';
 import { Enquiry } from '../models/Enquiry.js';
 import { PrivateIdProof } from '../models/PrivateIdProof.js';
-import {
-  getPrivateIdProofDownloadUrl,
-  getPrivateIdProofPath,
-} from '../config/cloudinary.js';
+import { IdAccessLog } from '../models/IdAccessLog.js';
 import { GalleryItem } from '../models/GalleryItem.js';
 import { Facility } from '../models/Facility.js';
 import { NearbyPlace } from '../models/NearbyPlace.js';
 import { SiteConfig } from '../models/SiteConfig.js';
+import {
+  buildGuestIdWhatsAppUrl,
+  buildIdUploadUrl,
+  deleteEnquiryIdProofs,
+  generateIdUploadToken,
+} from '../services/idUploadTokens.js';
 
 const router = Router();
 
@@ -270,99 +277,341 @@ router.get('/enquiries', async (req, res) => {
       ? { checkIn: 1 }
       : { createdAt: -1 };
 
-  const enquiries = await Enquiry.find(filter).sort(sortOrder).limit(200).lean();
-  res.json({ enquiries });
-});
-
-router.get('/enquiries/:id/id-proofs', async (req, res) => {
-  res.setHeader('Cache-Control', 'private, no-store');
-  res.setHeader('Referrer-Policy', 'no-referrer');
-  const enquiryExists = await Enquiry.exists({ _id: req.params.id });
-  if (!enquiryExists) {
-    res.status(404).json({ error: 'Enquiry not found.' });
-    return;
-  }
-
-  const proofs = await PrivateIdProof.find({
-    enquiryId: req.params.id,
-    expiresAt: { $gt: new Date() },
-  })
-    .sort({ guestNumber: 1 })
-    .select('guestNumber idType expiresAt')
-    .lean();
-  res.json({
-    proofs: proofs.map((proof) => ({
-      proofId: String(proof._id),
-      guestNumber: proof.guestNumber,
-      idType: proof.idType,
-      expiresAt: proof.expiresAt,
-    })),
+  const now = new Date();
+  const rawEnquiries = await Enquiry.find(filter).sort(sortOrder).limit(200).lean();
+  const enquiries = rawEnquiries.map((e) => {
+    const isLinkExpired =
+      (e.idUploadStatus === 'Link created' || e.idUploadStatus === 'Re-upload requested') &&
+      Boolean(e.idUploadTokenExpiresAt && new Date(e.idUploadTokenExpiresAt) <= now);
+    return {
+      ...e,
+      idUploadStatus: isLinkExpired ? 'Expired' : e.idUploadStatus,
+    };
   });
+  res.json({ enquiries, privateStorageAvailable: isPrivateIdStorageAvailable() });
 });
 
-router.get('/enquiries/:id/id-proofs/:proofId', async (req, res) => {
-  res.setHeader('Cache-Control', 'private, no-store');
-  res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-
-  if (!mongoose.isValidObjectId(req.params.proofId)) {
-    res.status(400).json({ error: 'Invalid identity document ID.' });
-    return;
-  }
-
-  const proof = await PrivateIdProof.findOne({
-    _id: req.params.proofId,
-    enquiryId: req.params.id,
-    expiresAt: { $gt: new Date() },
-  }).select('+storageKey +storage +format +mimeType');
-  if (!proof) {
-    res.status(404).json({ error: 'Identity document not found or expired.' });
-    return;
-  }
-
-  if (proof.storage === 'cloudinary') {
-    res.redirect(302, getPrivateIdProofDownloadUrl(proof.storageKey, proof.format));
-    return;
-  }
-
-  res.setHeader(
-    'Content-Disposition',
-    `attachment; filename="guest-${proof.guestNumber}-id-proof.${proof.format}"`
-  );
-  let image: Buffer;
-  try {
-    image = await fs.readFile(getPrivateIdProofPath(proof.storageKey));
-  } catch (error) {
-    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
-      res.status(404).json({ error: 'Identity document is no longer available.' });
+router.get(
+  '/enquiries/:id/id-proofs',
+  requireRole('owner'),
+  async (req: AuthenticatedRequest, res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    const enquiryExists = await Enquiry.exists({ _id: req.params.id });
+    if (!enquiryExists) {
+      res.status(404).json({ error: 'Enquiry not found.' });
       return;
     }
-    throw error;
+
+    const proofs = await PrivateIdProof.find({
+      enquiryId: req.params.id,
+      expiresAt: { $gt: new Date() },
+    })
+      .sort({ guestNumber: 1, side: 1 })
+      .select('guestNumber guestName idType side expiresAt')
+      .lean();
+
+    if (proofs.length > 0 && req.admin) {
+      await IdAccessLog.create({
+        enquiryId: req.params.id,
+        proofId: null,
+        adminId: req.admin.userId,
+        adminEmail: req.admin.email,
+        action: 'view_list',
+      });
+    }
+
+    const auditLogs = await IdAccessLog.find({ enquiryId: req.params.id })
+      .sort({ createdAt: -1 })
+      .limit(25)
+      .select('adminEmail action proofId createdAt')
+      .lean();
+
+    res.json({
+      proofs: proofs.map((proof) => ({
+        proofId: String(proof._id),
+        guestNumber: proof.guestNumber,
+        guestName: proof.guestName || '',
+        idType: proof.idType,
+        side: proof.side || 'front',
+        expiresAt: proof.expiresAt,
+      })),
+      auditLogs,
+    });
   }
-  res.type(proof.mimeType).send(image);
-});
+);
+
+router.get(
+  '/enquiries/:id/id-proofs/:proofId',
+  requireRole('owner'),
+  async (req: AuthenticatedRequest, res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+
+    if (!mongoose.isValidObjectId(req.params.proofId)) {
+      res.status(400).json({ error: 'Invalid identity document ID.' });
+      return;
+    }
+
+    const proof = await PrivateIdProof.findOne({
+      _id: req.params.proofId,
+      enquiryId: req.params.id,
+      expiresAt: { $gt: new Date() },
+    }).select('+storageKey +storage +format +mimeType');
+    if (!proof) {
+      res.status(404).json({ error: 'Identity document not found or expired.' });
+      return;
+    }
+
+    let image: Buffer;
+    try {
+      image = await fetchPrivateIdProofBuffer(proof.storage, proof.storageKey, proof.format);
+    } catch (error) {
+      if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+        res.status(404).json({ error: 'Identity document is no longer available.' });
+        return;
+      }
+      throw error;
+    }
+
+    if (req.admin) {
+      await IdAccessLog.create({
+        enquiryId: req.params.id,
+        proofId: proof._id,
+        adminId: req.admin.userId,
+        adminEmail: req.admin.email,
+        action: 'view_file',
+      });
+    }
+
+    res.setHeader(
+      'Content-Disposition',
+      `inline; filename="guest-${proof.guestNumber}-${proof.side || 'front'}.${proof.format}"`
+    );
+    res.type(proof.mimeType).send(image);
+  }
+);
+
+router.post(
+  '/enquiries/:id/id-link',
+  requireRole('owner'),
+  async (req: AuthenticatedRequest, res) => {
+    const modeParsed = z
+      .object({ mode: z.enum(['new', 'reupload']).optional().default('new') })
+      .safeParse(req.body || {});
+    const mode = modeParsed.success ? modeParsed.data.mode : 'new';
+
+    const existing = await Enquiry.findById(req.params.id);
+    if (!existing) {
+      res.status(404).json({ error: 'Enquiry not found.' });
+      return;
+    }
+    if (existing.status !== 'Confirmed') {
+      res.status(400).json({ error: 'Confirm the booking before generating an ID upload link.' });
+      return;
+    }
+    if (!isPrivateIdStorageAvailable()) {
+      res.status(503).json({
+        error:
+          'Private ID document storage (Cloudinary) is not configured for production. Configure CLOUDINARY_* variables first.',
+      });
+      return;
+    }
+
+    const { rawToken, tokenHash, expiresAt } = generateIdUploadToken();
+    const nextIdStatus = mode === 'reupload' ? 'Re-upload requested' : 'Link created';
+
+    const updated = await Enquiry.findByIdAndUpdate(
+      existing._id,
+      {
+        $set: {
+          idUploadStatus: nextIdStatus,
+          idUploadTokenHash: tokenHash,
+          idUploadTokenExpiresAt: expiresAt,
+          idUploadTokenRevokedAt: null,
+        },
+      },
+      { new: true }
+    );
+
+    if (mode === 'reupload' && req.admin) {
+      await IdAccessLog.create({
+        enquiryId: existing._id,
+        proofId: null,
+        adminId: req.admin.userId,
+        adminEmail: req.admin.email,
+        action: 'request_reupload',
+      });
+    }
+
+    const idUploadLink = buildIdUploadUrl(rawToken);
+    const { whatsappMessage, whatsappUrl } = buildGuestIdWhatsAppUrl({
+      mobile: existing.mobile,
+      guestName: existing.fullName,
+      language: existing.language,
+      uploadUrl: idUploadLink,
+    });
+
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({
+      enquiry: updated,
+      idUploadLink,
+      whatsappIdUrl: whatsappUrl,
+      whatsappIdMessage: whatsappMessage,
+      expiresAt,
+    });
+  }
+);
+
+router.patch(
+  '/enquiries/:id/id-status',
+  requireRole('owner'),
+  async (req: AuthenticatedRequest, res) => {
+    const parsed = z.object({ idUploadStatus: z.literal('Verified') }).safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid ID status update.' });
+      return;
+    }
+
+    const enquiry = await Enquiry.findById(req.params.id);
+    if (!enquiry) {
+      res.status(404).json({ error: 'Enquiry not found.' });
+      return;
+    }
+    if (enquiry.idUploadStatus !== 'Submitted') {
+      res.status(400).json({ error: 'Only submitted IDs can be marked as Verified.' });
+      return;
+    }
+
+    enquiry.idUploadStatus = 'Verified';
+    await enquiry.save();
+
+    if (req.admin) {
+      await IdAccessLog.create({
+        enquiryId: enquiry._id,
+        proofId: null,
+        adminId: req.admin.userId,
+        adminEmail: req.admin.email,
+        action: 'verify',
+      });
+    }
+
+    res.json({ enquiry });
+  }
+);
+
+router.delete(
+  '/enquiries/:id/id-proofs',
+  requireRole('owner'),
+  async (req: AuthenticatedRequest, res) => {
+    const enquiry = await Enquiry.findById(req.params.id);
+    if (!enquiry) {
+      res.status(404).json({ error: 'Enquiry not found.' });
+      return;
+    }
+
+    const deletedCount = await deleteEnquiryIdProofs({
+      enquiryId: enquiry._id as mongoose.Types.ObjectId,
+      action: 'delete',
+      adminId: req.admin?.userId ?? null,
+      adminEmail: req.admin?.email || 'owner',
+    });
+
+    const refreshed = await Enquiry.findById(enquiry._id).lean();
+    res.json({ ok: true, deletedCount, enquiry: refreshed });
+  }
+);
 
 const enquiryUpdateSchema = z.object({
   status: z.enum(['New', 'Contacted', 'Confirmed', 'Cancelled', 'Completed']).optional(),
   ownerNotes: z.string().trim().max(500).optional(),
 });
 
-router.patch('/enquiries/:id', async (req, res) => {
+router.patch('/enquiries/:id', async (req: AuthenticatedRequest, res) => {
   const parsed = enquiryUpdateSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid enquiry update payload.' });
     return;
   }
-  const enquiry = await Enquiry.findByIdAndUpdate(
-    req.params.id,
-    { $set: parsed.data },
-    { new: true }
-  );
-  if (!enquiry) {
+
+  const existing = await Enquiry.findById(req.params.id);
+  if (!existing) {
     res.status(404).json({ error: 'Enquiry not found.' });
     return;
   }
-  res.json({ enquiry });
+
+  const updates: Record<string, unknown> = {};
+  if (parsed.data.ownerNotes !== undefined) {
+    updates.ownerNotes = parsed.data.ownerNotes;
+  }
+  if (parsed.data.status !== undefined) {
+    updates.status = parsed.data.status;
+  }
+
+  let idUploadLink: string | undefined;
+  let whatsappIdUrl: string | undefined;
+  let whatsappIdMessage: string | undefined;
+  let privateStorageDisabled = false;
+  let privateStorageMessage: string | undefined;
+
+  if (parsed.data.status === 'Confirmed') {
+    const shouldGenerateInitialLink =
+      existing.status !== 'Confirmed' && existing.idUploadStatus === 'Not sent';
+    if (shouldGenerateInitialLink) {
+      if (isPrivateIdStorageAvailable()) {
+        const { rawToken, tokenHash, expiresAt } = generateIdUploadToken();
+        updates.idUploadStatus = 'Link created';
+        updates.idUploadTokenHash = tokenHash;
+        updates.idUploadTokenExpiresAt = expiresAt;
+        updates.idUploadTokenRevokedAt = null;
+
+        idUploadLink = buildIdUploadUrl(rawToken);
+        const wa = buildGuestIdWhatsAppUrl({
+          mobile: existing.mobile,
+          guestName: existing.fullName,
+          language: existing.language,
+          uploadUrl: idUploadLink,
+        });
+        whatsappIdUrl = wa.whatsappUrl;
+        whatsappIdMessage = wa.whatsappMessage;
+      } else {
+        privateStorageDisabled = true;
+        privateStorageMessage =
+          'Booking confirmed, but ID upload link is disabled because private Cloudinary storage is not configured in production.';
+      }
+    }
+  }
+
+  if (parsed.data.status === 'Cancelled') {
+    updates.idUploadTokenHash = null;
+    updates.idUploadTokenRevokedAt = new Date();
+    if (existing.idUploadStatus === 'Link created' || existing.idUploadStatus === 'Re-upload requested') {
+      updates.idUploadStatus = 'Not sent';
+    }
+    await deleteEnquiryIdProofs({
+      enquiryId: existing._id as mongoose.Types.ObjectId,
+      action: 'cancel_delete',
+      adminId: req.admin?.userId ?? null,
+      adminEmail: req.admin?.email || 'admin',
+    });
+  }
+
+  const enquiry = await Enquiry.findByIdAndUpdate(
+    req.params.id,
+    { $set: updates },
+    { new: true }
+  );
+
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.json({
+    enquiry,
+    idUploadLink,
+    whatsappIdUrl,
+    whatsappIdMessage,
+    privateStorageDisabled,
+    privateStorageMessage,
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -603,6 +852,7 @@ const siteConfigUpdateSchema = z.object({
       email: z.string().trim().max(120),
       totalRooms: z.number().int().min(1).max(MAX_PROPERTY_ROOMS),
       indicativePriceRange: z.string().trim().max(80),
+      idRetentionDays: z.number().int().min(1).max(365),
       mapsDirectionsUrl: safeUrlSchema,
       mapsEmbedUrl: safeUrlSchema,
       socialLinks: z.object({

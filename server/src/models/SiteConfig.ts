@@ -23,6 +23,7 @@ export interface ISiteConfig extends Document {
     email: string;
     totalRooms: number;
     indicativePriceRange: string;
+    idRetentionDays: number;
     mapsDirectionsUrl: string;
     mapsEmbedUrl: string;
     socialLinks: {
@@ -132,6 +133,7 @@ const SiteConfigSchema = new Schema<ISiteConfig>(
       email: { type: String, default: '', trim: true },
       totalRooms: { type: Number, default: 27, min: 1, max: 27 },
       indicativePriceRange: { type: String, default: '₹1,200–₹1,500', trim: true },
+      idRetentionDays: { type: Number, default: 30, min: 1, max: 365 },
       mapsDirectionsUrl: { type: String, default: '', trim: true },
       mapsEmbedUrl: { type: String, default: '', trim: true },
       socialLinks: {

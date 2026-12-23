@@ -9,6 +9,9 @@ import { AppRouteSkeleton } from './components/common/Skeleton';
 const AdminDashboardPage = lazy(() =>
   import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
 );
+const UploadIdPage = lazy(() =>
+  import('./pages/UploadIdPage').then((m) => ({ default: m.UploadIdPage }))
+);
 
 export const App: React.FC = () => {
   return (
@@ -18,6 +21,7 @@ export const App: React.FC = () => {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/upload-id/:token" element={<UploadIdPage />} />
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

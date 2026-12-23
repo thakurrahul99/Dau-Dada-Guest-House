@@ -114,7 +114,7 @@ export function createApp() {
   app.get('/robots.txt', (req, res) => {
     const base = env.siteUrl || `${req.protocol}://${req.get('host')}`;
     res.type('text/plain').send(
-      `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`
+      `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /upload-id/\n\nSitemap: ${base}/sitemap.xml\n`
     );
   });
 

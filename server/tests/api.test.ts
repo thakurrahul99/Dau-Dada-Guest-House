@@ -9,7 +9,10 @@ import {
   deletePrivateIdProofAsset,
   compressUploadedImage,
   hasValidImageMagicBytes,
+  setPrivateIdStorageForTesting,
 } from '../src/config/cloudinary.js';
+import { AdminUser } from '../src/models/AdminUser.js';
+import { Enquiry } from '../src/models/Enquiry.js';
 import { PrivateIdProof } from '../src/models/PrivateIdProof.js';
 import { cleanupExpiredIdProofs } from '../src/services/idProofRetention.js';
 import { setMailTransportForTesting } from '../src/services/mailer.js';
@@ -18,27 +21,6 @@ let server: Server;
 let baseUrl = '';
 let adminCookie = '';
 let validIdImage: Buffer;
-
-async function uploadIdProof(guestNumber: number): Promise<string> {
-  const form = new FormData();
-  form.append(
-    'image',
-    new Blob([Uint8Array.from(validIdImage)], { type: 'image/png' }),
-    'identity.png'
-  );
-  form.append('guestNumber', String(guestNumber));
-  form.append('idType', 'masked_aadhaar');
-  const response = await fetch(`${baseUrl}/api/public/id-proofs`, {
-    method: 'POST',
-    body: form,
-  });
-  assert.equal(response.status, 201);
-  const body = await response.json();
-  assert.equal(typeof body.uploadToken, 'string');
-  assert.equal(body.url, undefined);
-  assert.equal(body.storageKey, undefined);
-  return body.uploadToken;
-}
 
 describe('Shri Dau Dada Guest House API', () => {
   before(async () => {
@@ -196,28 +178,7 @@ describe('Shri Dau Dada Guest House API', () => {
     });
     assert.equal(invalidDates.status, 400);
 
-    const proofTokens = await Promise.all(
-      Array.from({ length: 4 }, (_, index) => uploadIdProof(index + 1))
-    );
-
-    const missingConsent = await fetch(`${baseUrl}/api/public/enquiries`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        fullName: 'Raghav Sharma',
-        mobile: '9876543210',
-        checkIn,
-        checkOut,
-        roomType: 'ac',
-        numRooms: 2,
-        numGuests: 4,
-        idProofUploads: proofTokens,
-        idProofConsent: false,
-      }),
-    });
-    assert.equal(missingConsent.status, 400);
-
-    // Valid enquiry
+    // Valid enquiry (no ID asked at enquiry stage)
     const res = await fetch(`${baseUrl}/api/public/enquiries`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -229,8 +190,6 @@ describe('Shri Dau Dada Guest House API', () => {
         roomType: 'ac',
         numRooms: 2,
         numGuests: 4,
-        idProofUploads: proofTokens,
-        idProofConsent: true,
         specialRequests: 'Ground floor preferred',
       }),
     });
@@ -238,11 +197,7 @@ describe('Shri Dau Dada Guest House API', () => {
     const body = await res.json();
     assert.ok(body.whatsappUrl.startsWith('https://wa.me/919997544294?text='));
     assert.ok(body.whatsappUrl.includes('Raghav%20Sharma'));
-    assert.ok(body.whatsappUrl.includes('ID%20proofs'));
 
-    const replacementProofTokens = await Promise.all(
-      Array.from({ length: 4 }, (_, index) => uploadIdProof(index + 1))
-    );
     const duplicateSubmission = await fetch(`${baseUrl}/api/public/enquiries`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -254,51 +209,10 @@ describe('Shri Dau Dada Guest House API', () => {
         roomType: 'ac',
         numRooms: 2,
         numGuests: 4,
-        idProofUploads: replacementProofTokens,
-        idProofConsent: true,
       }),
     });
     assert.equal(duplicateSubmission.status, 200);
     assert.equal((await duplicateSubmission.json()).enquiryId, body.enquiryId);
-
-    const unauthenticatedProofs = await fetch(
-      `${baseUrl}/api/admin/enquiries/${body.enquiryId}/id-proofs`
-    );
-    assert.equal(unauthenticatedProofs.status, 401);
-    const proofListResponse = await fetch(
-      `${baseUrl}/api/admin/enquiries/${body.enquiryId}/id-proofs`,
-      { headers: { Cookie: adminCookie } }
-    );
-    assert.equal(proofListResponse.status, 200);
-    const { proofs } = await proofListResponse.json();
-    assert.equal(proofs.length, 4);
-    assert.equal(JSON.stringify(proofs).includes('storageKey'), false);
-    const privateProof = await PrivateIdProof.findById(proofs[0].proofId).select('+storageKey');
-    assert.ok(privateProof);
-    const publicFileAttempt = await fetch(`${baseUrl}/uploads/${privateProof.storageKey}`);
-    assert.equal(publicFileAttempt.status, 404);
-    const unauthenticatedImage = await fetch(
-      `${baseUrl}/api/admin/enquiries/${body.enquiryId}/id-proofs/${proofs[0].proofId}`
-    );
-    assert.equal(unauthenticatedImage.status, 401);
-    const imageResponse = await fetch(
-      `${baseUrl}/api/admin/enquiries/${body.enquiryId}/id-proofs/${proofs[0].proofId}`,
-      { headers: { Cookie: adminCookie } }
-    );
-    assert.equal(imageResponse.status, 200);
-    assert.equal(imageResponse.headers.get('cache-control'), 'private, no-store');
-    assert.deepEqual(Buffer.from(await imageResponse.arrayBuffer()), validIdImage);
-
-    await PrivateIdProof.updateOne(
-      { _id: proofs[0].proofId },
-      { $set: { expiresAt: new Date(Date.now() - 1000) } }
-    );
-    assert.equal(await cleanupExpiredIdProofs(), 1);
-    const expiredImage = await fetch(
-      `${baseUrl}/api/admin/enquiries/${body.enquiryId}/id-proofs/${proofs[0].proofId}`,
-      { headers: { Cookie: adminCookie } }
-    );
-    assert.equal(expiredImage.status, 404);
 
     // Verify AC room availability was NOT automatically deducted and public API omits room counts
     const pub = await (await fetch(`${baseUrl}/api/public/site-data`)).json();
@@ -462,8 +376,6 @@ describe('Shri Dau Dada Guest House API', () => {
       roomType: 'non-ac',
       numRooms: 1,
       numGuests: 2,
-      idProofUploads: await Promise.all([uploadIdProof(1), uploadIdProof(2)]),
-      idProofConsent: true,
     });
     const [b1, b2] = await Promise.all([
       fetch(`${baseUrl}/api/public/enquiries`, {
@@ -655,8 +567,6 @@ describe('Shri Dau Dada Guest House API', () => {
         roomType: 'ac',
         numRooms: 1,
         numGuests: 2,
-        idProofUploads: await Promise.all([uploadIdProof(1), uploadIdProof(2)]),
-        idProofConsent: true,
       }),
     });
     assert.equal(mailFailEnquiry.status, 201);
@@ -672,5 +582,255 @@ describe('Shri Dau Dada Guest House API', () => {
     const compressedPng = await compressUploadedImage(rawPng, 'image/png');
     const meta = await sharpMod(compressedPng).metadata();
     assert.equal(meta.width, 1920);
+  });
+
+  it('enforces secure post-confirmation guest ID upload links, owner-only access, and retention cleanup', async () => {
+    const mockCloudStore = new Map<string, { buffer: Buffer; mimeType: string }>();
+    setPrivateIdStorageForTesting({
+      upload: async (buffer, mimetype, storageKey, format) => {
+        const fullKey = `mock-cloud/guest-id-docs/${storageKey}`;
+        mockCloudStore.set(fullKey, { buffer, mimeType: mimetype });
+        return { storageKey: fullKey, storage: 'cloudinary', format, mimeType: mimetype };
+      },
+      fetch: async (storageKey) => {
+        const item = mockCloudStore.get(storageKey);
+        if (!item) throw Object.assign(new Error('Not found'), { code: 'ENOENT' });
+        return item.buffer;
+      },
+      delete: async (storageKey) => {
+        mockCloudStore.delete(storageKey);
+      },
+    });
+
+    try {
+      const ownerLogin = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: env.adminEmail, password: 'Updated#Govardhan2027!' }),
+      });
+      assert.equal(ownerLogin.status, 200);
+      const ownerCookie = (ownerLogin.headers.get('set-cookie') || '').split(';')[0];
+
+      // Create a staff account to verify staff is blocked from ID documents
+      const bcrypt = (await import('bcryptjs')).default;
+      await AdminUser.create({
+        email: 'staff@shridaudadagh.in',
+        name: 'Front Desk Staff',
+        passwordHash: await bcrypt.hash('StaffPass#Braj2026', 10),
+        role: 'staff',
+        isActive: true,
+      });
+      const staffLogin = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'staff@shridaudadagh.in', password: 'StaffPass#Braj2026' }),
+      });
+      assert.equal(staffLogin.status, 200);
+      const staffCookie = (staffLogin.headers.get('set-cookie') || '').split(';')[0];
+
+      const ci = new Date(Date.now() + 12 * 86400000).toISOString().slice(0, 10);
+      const co = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+      const createEnq = await fetch(`${baseUrl}/api/public/enquiries`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: 'Vikram Singh',
+          mobile: '9876543244',
+          checkIn: ci,
+          checkOut: co,
+          roomType: 'ac',
+          numRooms: 1,
+          numGuests: 2,
+          language: 'en',
+        }),
+      });
+      assert.equal(createEnq.status, 201);
+      const { enquiryId } = await createEnq.json();
+
+      // 1. Wrong token returns 404 with uniform message + phone
+      const wrongTokenRes = await fetch(`${baseUrl}/api/public/id-upload/invalid_token_12345`);
+      assert.equal(wrongTokenRes.status, 404);
+      const wrongBody = await wrongTokenRes.json();
+      assert.ok(wrongBody.contactNumber);
+
+      // 2. Owner confirms booking -> generates 48h upload link + WhatsApp URL
+      const confirmRes = await fetch(`${baseUrl}/api/admin/enquiries/${enquiryId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+        body: JSON.stringify({ status: 'Confirmed' }),
+      });
+      assert.equal(confirmRes.status, 200);
+      const confirmBody = await confirmRes.json();
+      assert.equal(confirmBody.enquiry.idUploadStatus, 'Link created');
+      assert.ok(confirmBody.idUploadLink.includes('/upload-id/'));
+      assert.ok(confirmBody.whatsappIdUrl.startsWith('https://wa.me/919876543244?text='));
+      const token1 = confirmBody.idUploadLink.split('/upload-id/')[1];
+
+      // Confirming again must NOT silently create a second link
+      const reconfirmRes = await fetch(`${baseUrl}/api/admin/enquiries/${enquiryId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+        body: JSON.stringify({ status: 'Confirmed' }),
+      });
+      assert.equal(reconfirmRes.status, 200);
+      assert.equal((await reconfirmRes.json()).idUploadLink, undefined);
+
+      // 3. Valid token returns booking summary
+      const infoRes = await fetch(`${baseUrl}/api/public/id-upload/${token1}`);
+      assert.equal(infoRes.status, 200);
+      const info = await infoRes.json();
+      assert.equal(info.firstName, 'Vikram');
+      assert.equal(info.bookingStatus, 'Confirmed');
+      assert.equal(info.numGuests, 2);
+
+      // 4. Rejects Aadhaar, spoofed magic bytes, and oversized (> 5 MB) file without burning link
+      const aadhaarForm = new FormData();
+      aadhaarForm.append('image', new Blob([Uint8Array.from(validIdImage)], { type: 'image/png' }), 'id.png');
+      aadhaarForm.append('guestNumber', '1');
+      aadhaarForm.append('idType', 'aadhaar');
+      const aadhaarRes = await fetch(`${baseUrl}/api/public/id-upload/${token1}/file`, {
+        method: 'POST',
+        body: aadhaarForm,
+      });
+      assert.equal(aadhaarRes.status, 400);
+
+      const fakeForm = new FormData();
+      fakeForm.append('image', new Blob([Buffer.from('not-an-image')], { type: 'image/png' }), 'fake.png');
+      fakeForm.append('guestNumber', '1');
+      fakeForm.append('idType', 'voter_id');
+      const fakeRes = await fetch(`${baseUrl}/api/public/id-upload/${token1}/file`, {
+        method: 'POST',
+        body: fakeForm,
+      });
+      assert.equal(fakeRes.status, 400);
+
+      const bigForm = new FormData();
+      bigForm.append('image', new Blob([Buffer.alloc(5 * 1024 * 1024 + 100)], { type: 'image/png' }), 'big.png');
+      bigForm.append('guestNumber', '1');
+      bigForm.append('idType', 'voter_id');
+      const bigRes = await fetch(`${baseUrl}/api/public/id-upload/${token1}/file`, {
+        method: 'POST',
+        body: bigForm,
+      });
+      assert.equal(bigRes.status, 400);
+
+      // 5. Upload valid front ID for Guest 1
+      const okForm = new FormData();
+      okForm.append('image', new Blob([Uint8Array.from(validIdImage)], { type: 'image/png' }), 'voter.png');
+      okForm.append('guestNumber', '1');
+      okForm.append('idType', 'voter_id');
+      okForm.append('side', 'front');
+      const up1 = await fetch(`${baseUrl}/api/public/id-upload/${token1}/file`, {
+        method: 'POST',
+        body: okForm,
+      });
+      assert.equal(up1.status, 201);
+      const { fileToken: f1 } = await up1.json();
+
+      // Too many guests rejected without burning link
+      const tooManyRes = await fetch(`${baseUrl}/api/public/id-upload/${token1}/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          consent: true,
+          consentVersion: 'v2-test',
+          guests: [
+            { guestNumber: 1, guestName: 'Vikram Singh', idType: 'voter_id', frontFileToken: f1 },
+            { guestNumber: 2, guestName: 'Guest Two', idType: 'passport', frontFileToken: f1 },
+            { guestNumber: 3, guestName: 'Guest Three', idType: 'passport', frontFileToken: f1 },
+          ],
+        }),
+      });
+      assert.equal(tooManyRes.status, 400);
+
+      // 6. Parallel submit: only ONE succeeds (200), second gets 404
+      const submitPayload = JSON.stringify({
+        consent: true,
+        consentVersion: 'v2-test',
+        guests: [{ guestNumber: 1, guestName: 'Vikram Singh', idType: 'voter_id', frontFileToken: f1 }],
+      });
+      const [s1, s2] = await Promise.all([
+        fetch(`${baseUrl}/api/public/id-upload/${token1}/submit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: submitPayload,
+        }),
+        fetch(`${baseUrl}/api/public/id-upload/${token1}/submit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: submitPayload,
+        }),
+      ]);
+      assert.deepEqual([s1.status, s2.status].sort(), [200, 404]);
+
+      // 7. Reuse after submit fails (404)
+      const reuseRes = await fetch(`${baseUrl}/api/public/id-upload/${token1}`);
+      assert.equal(reuseRes.status, 404);
+
+      // 8. Admin access without login -> 401; Staff role -> 403; Owner -> 200 with no-store & audit log
+      const noAuthRes = await fetch(`${baseUrl}/api/admin/enquiries/${enquiryId}/id-proofs`);
+      assert.equal(noAuthRes.status, 401);
+
+      const staffListRes = await fetch(`${baseUrl}/api/admin/enquiries/${enquiryId}/id-proofs`, {
+        headers: { Cookie: staffCookie },
+      });
+      assert.equal(staffListRes.status, 403);
+
+      const ownerListRes = await fetch(`${baseUrl}/api/admin/enquiries/${enquiryId}/id-proofs`, {
+        headers: { Cookie: ownerCookie },
+      });
+      assert.equal(ownerListRes.status, 200);
+      const { proofs, auditLogs } = await ownerListRes.json();
+      assert.equal(proofs.length, 1);
+      assert.equal(auditLogs[0].action, 'view_list');
+
+      const streamRes = await fetch(
+        `${baseUrl}/api/admin/enquiries/${enquiryId}/id-proofs/${proofs[0].proofId}`,
+        { headers: { Cookie: ownerCookie } }
+      );
+      assert.equal(streamRes.status, 200);
+      assert.equal(streamRes.headers.get('cache-control'), 'private, no-store');
+
+      // 9. Request re-upload revokes old link & creates new link; expiry & automatic deletion work
+      const reuploadRes = await fetch(`${baseUrl}/api/admin/enquiries/${enquiryId}/id-link`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+        body: JSON.stringify({ mode: 'reupload' }),
+      });
+      assert.equal(reuploadRes.status, 200);
+      const token2 = (await reuploadRes.json()).idUploadLink.split('/upload-id/')[1];
+      assert.notEqual(token2, token1);
+
+      await Enquiry.updateOne(
+        { _id: enquiryId },
+        { $set: { idUploadTokenExpiresAt: new Date(Date.now() - 1000) } }
+      );
+      const expiredTokenRes = await fetch(`${baseUrl}/api/public/id-upload/${token2}`);
+      assert.equal(expiredTokenRes.status, 404);
+
+      await PrivateIdProof.updateOne(
+        { _id: proofs[0].proofId },
+        { $set: { expiresAt: new Date(Date.now() - 1000) } }
+      );
+      assert.equal(await cleanupExpiredIdProofs(), 1);
+      assert.equal(mockCloudStore.size, 0);
+
+      // 10. Cancelling booking revokes active link
+      const newLinkRes = await fetch(`${baseUrl}/api/admin/enquiries/${enquiryId}/id-link`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+        body: JSON.stringify({ mode: 'new' }),
+      });
+      const token3 = (await newLinkRes.json()).idUploadLink.split('/upload-id/')[1];
+      const cancelRes = await fetch(`${baseUrl}/api/admin/enquiries/${enquiryId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+        body: JSON.stringify({ status: 'Cancelled' }),
+      });
+      assert.equal(cancelRes.status, 200);
+      assert.equal((await fetch(`${baseUrl}/api/public/id-upload/${token3}`)).status, 404);
+    } finally {
+      setPrivateIdStorageForTesting(null);
+    }
   });
 });

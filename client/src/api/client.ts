@@ -1,4 +1,5 @@
 import type {
+  AdminIdProof,
   AdminUser,
   EnquiryRecord,
   EnquiryStatus,
@@ -6,8 +7,9 @@ import type {
   FaqItem,
   GalleryItem,
   HowToReach,
+  IdAccessLogEntry,
   IdentityDocumentType,
-  AdminIdProof,
+  IdUploadSessionInfo,
   NearbyPlace,
   PropertySettings,
   PublicSiteData,
@@ -98,8 +100,6 @@ export const publicApi = {
     numGuests: number;
     specialRequests: string;
     language: 'en' | 'hi';
-    idProofUploads: string[];
-    idProofConsent: boolean;
   }) =>
     request<{
       enquiryId: string;
@@ -110,16 +110,77 @@ export const publicApi = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
-  uploadIdProof: (file: File, idType: IdentityDocumentType, guestNumber: number) => {
+  getIdUploadInfo: (token: string) =>
+    request<IdUploadSessionInfo>(`/public/id-upload/${encodeURIComponent(token)}`),
+  uploadIdProofFile: (
+    token: string,
+    payload: {
+      file: File;
+      guestNumber: number;
+      idType: IdentityDocumentType;
+      side: 'front' | 'back';
+      guestName?: string;
+    },
+    onProgress?: (percent: number) => void
+  ): Promise<{ fileToken: string; guestNumber: number; idType: IdentityDocumentType; side: 'front' | 'back' }> => {
     const form = new FormData();
-    form.append('image', file);
-    form.append('idType', idType);
-    form.append('guestNumber', String(guestNumber));
-    return request<{ uploadToken: string }>('/public/id-proofs', {
-      method: 'POST',
-      body: form,
+    form.append('image', payload.file);
+    form.append('guestNumber', String(payload.guestNumber));
+    form.append('idType', payload.idType);
+    form.append('side', payload.side);
+    if (payload.guestName) form.append('guestName', payload.guestName);
+
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${API_BASE}/public/id-upload/${encodeURIComponent(token)}/file`);
+      xhr.withCredentials = true;
+      xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+      if (xhr.upload && onProgress) {
+        xhr.upload.addEventListener('progress', (event) => {
+          if (event.lengthComputable && event.total > 0) {
+            onProgress(Math.round((event.loaded / event.total) * 100));
+          }
+        });
+      }
+
+      xhr.onload = () => {
+        try {
+          const data = JSON.parse(xhr.responseText || '{}');
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve(data);
+          } else {
+            reject(new Error(data?.error || `Upload failed (${xhr.status})`));
+          }
+        } catch {
+          reject(new Error(`Upload failed (${xhr.status})`));
+        }
+      };
+      xhr.onerror = () => reject(new Error('Network error while uploading identity document.'));
+      xhr.send(form);
     });
   },
+  submitIdUpload: (
+    token: string,
+    body: {
+      consent: boolean;
+      consentVersion: string;
+      guests: Array<{
+        guestNumber: number;
+        guestName: string;
+        idType: IdentityDocumentType;
+        frontFileToken: string;
+        backFileToken?: string;
+      }>;
+    }
+  ) =>
+    request<{ ok: boolean; submittedGuests: number; submittedFiles: number }>(
+      `/public/id-upload/${encodeURIComponent(token)}/submit`,
+      {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }
+    ),
 };
 
 export const authApi = {
@@ -187,15 +248,47 @@ export const adminApi = {
     if (params.search) qs.set('search', params.search);
     if (params.sort) qs.set('sort', params.sort);
     if (params.roomType) qs.set('roomType', params.roomType);
-    return request<{ enquiries: EnquiryRecord[] }>(`/admin/enquiries?${qs.toString()}`);
+    return request<{ enquiries: EnquiryRecord[]; privateStorageAvailable?: boolean }>(
+      `/admin/enquiries?${qs.toString()}`
+    );
   },
   updateEnquiry: (id: string, data: { status?: EnquiryStatus; ownerNotes?: string }) =>
-    request<{ enquiry: EnquiryRecord }>(`/admin/enquiries/${id}`, {
+    request<{
+      enquiry: EnquiryRecord;
+      idUploadLink?: string;
+      whatsappIdUrl?: string;
+      whatsappIdMessage?: string;
+      privateStorageDisabled?: boolean;
+      privateStorageMessage?: string;
+    }>(`/admin/enquiries/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(data),
     }),
+  generateIdUploadLink: (id: string, mode: 'new' | 'reupload' = 'new') =>
+    request<{
+      enquiry: EnquiryRecord;
+      idUploadLink: string;
+      whatsappIdUrl: string;
+      whatsappIdMessage: string;
+      expiresAt: string;
+    }>(`/admin/enquiries/${id}/id-link`, {
+      method: 'POST',
+      body: JSON.stringify({ mode }),
+    }),
+  verifyEnquiryIds: (id: string) =>
+    request<{ enquiry: EnquiryRecord }>(`/admin/enquiries/${id}/id-status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ idUploadStatus: 'Verified' }),
+    }),
+  deleteEnquiryIds: (id: string) =>
+    request<{ ok: boolean; deletedCount: number; enquiry: EnquiryRecord }>(
+      `/admin/enquiries/${id}/id-proofs`,
+      { method: 'DELETE' }
+    ),
   getEnquiryIdProofs: (id: string) =>
-    request<{ proofs: AdminIdProof[] }>(`/admin/enquiries/${id}/id-proofs`),
+    request<{ proofs: AdminIdProof[]; auditLogs: IdAccessLogEntry[] }>(
+      `/admin/enquiries/${id}/id-proofs`
+    ),
   enquiryIdProofUrl: (enquiryId: string, proofId: string) =>
     `${API_BASE}/admin/enquiries/${enquiryId}/id-proofs/${proofId}`,
 

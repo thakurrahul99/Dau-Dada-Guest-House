@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, ExternalLink, MessageCircle } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { publicApi } from '../../api/client';
-import type { IdentityDocumentType } from '../../types/site';
 import './BookingSection.css';
 
 interface BookingSectionProps {
@@ -21,23 +20,6 @@ interface FormState {
   numRooms: string;
   numGuests: string;
   specialRequests: string;
-}
-
-interface GuestIdProofState {
-  idType: IdentityDocumentType;
-  file: File | null;
-}
-
-const ID_PROOF_MAX_BYTES = 5 * 1024 * 1024;
-const ACCEPTED_ID_PROOF_TYPES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/avif',
-]);
-
-function createEmptyGuestProof(): GuestIdProofState {
-  return { idType: 'masked_aadhaar', file: null };
 }
 
 function getTodayYmd(): string {
@@ -63,16 +45,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     numGuests: '2',
     specialRequests: '',
   });
-  const [guestProofs, setGuestProofs] = useState<GuestIdProofState[]>([
-    createEmptyGuestProof(),
-    createEmptyGuestProof(),
-  ]);
-  const [guestProofErrors, setGuestProofErrors] = useState<Record<number, string>>({});
-  const [idProofConsent, setIdProofConsent] = useState(false);
-  const [idProofConsentError, setIdProofConsentError] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number } | null>(
-    null
-  );
 
   useEffect(() => {
     setForm((prev) => ({ ...prev, roomType: selectedRoomType }));
@@ -91,17 +63,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
   const updateField = (field: keyof FormState, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
-    if (field === 'numGuests') {
-      const count = Number(value);
-      if (Number.isInteger(count) && count >= 1 && count <= 100) {
-        setGuestProofs((prev) =>
-          count > prev.length
-            ? [...prev, ...Array.from({ length: count - prev.length }, createEmptyGuestProof)]
-            : prev.slice(0, count)
-        );
-        setGuestProofErrors({});
-      }
-    }
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
@@ -144,27 +105,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       next.numGuests = v.numGuestsInvalid;
     }
 
-    const nextProofErrors: Record<number, string> = {};
-    if (Number.isInteger(guestsCount) && guestsCount >= 1 && guestsCount <= 100) {
-      for (let index = 0; index < guestsCount; index += 1) {
-        const file = guestProofs[index]?.file;
-        if (!file) {
-          nextProofErrors[index] = v.idProofRequired;
-        } else if (!ACCEPTED_ID_PROOF_TYPES.has(file.type)) {
-          nextProofErrors[index] = v.idProofFileType;
-        } else if (file.size > ID_PROOF_MAX_BYTES) {
-          nextProofErrors[index] = v.idProofFileSize;
-        }
-      }
-    }
     setErrors(next);
-    setGuestProofErrors(nextProofErrors);
-    setIdProofConsentError(!idProofConsent);
-    return (
-      Object.keys(next).length === 0 &&
-      Object.keys(nextProofErrors).length === 0 &&
-      idProofConsent
-    );
+    return Object.keys(next).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -175,18 +117,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
     setSubmitting(true);
     try {
-      const guestCount = Number(form.numGuests);
-      const uploadedProofTokens: string[] = [];
-      for (let index = 0; index < guestCount; index += 1) {
-        const proof = guestProofs[index];
-        if (!proof?.file) {
-          throw new Error(t.booking.validation.idProofRequired);
-        }
-        setUploadProgress({ current: index + 1, total: guestCount });
-        const uploaded = await publicApi.uploadIdProof(proof.file, proof.idType, index + 1);
-        uploadedProofTokens.push(uploaded.uploadToken);
-      }
-
       const res = await publicApi.submitEnquiry({
         fullName: form.fullName.trim(),
         mobile: form.mobile.trim(),
@@ -197,8 +127,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         numGuests: Number(form.numGuests),
         specialRequests: form.specialRequests.trim(),
         language: lang,
-        idProofUploads: uploadedProofTokens,
-        idProofConsent,
       });
 
       // Open WhatsApp safely in a new tab; user sends the message manually
@@ -209,11 +137,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         duplicatePrevented: res.duplicatePrevented,
         popupBlocked: !opened,
       });
-      setGuestProofs((prev) => prev.map((proof) => ({ ...proof, file: null })));
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : t.booking.errorRetry);
     } finally {
-      setUploadProgress(null);
       setSubmitting(false);
     }
   };
@@ -274,15 +200,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     onClick={() => {
                       setSubmittedResult(null);
                       setSubmitError(null);
-                      setGuestProofs(
-                        Array.from(
-                          { length: Math.min(100, Math.max(1, Number(form.numGuests) || 1)) },
-                          createEmptyGuestProof
-                        )
-                      );
-                      setGuestProofErrors({});
-                      setIdProofConsent(false);
-                      setIdProofConsentError(false);
                     }}
                   >
                     {t.booking.newEnquiryBtn}
@@ -406,108 +323,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   </div>
                 </div>
 
-                <fieldset className="id-proof-section">
-                  <legend>{t.booking.fields.idProofHeading}</legend>
-                  <p className="id-proof-section__help">{t.booking.fields.idProofHelp}</p>
-                  <div className="id-proof-section__guests">
-                    {guestProofs.map((proof, index) => (
-                      <div className="id-proof-card" key={index}>
-                        <h3 className="id-proof-card__heading">
-                          {lang === 'hi' ? 'अतिथि' : 'Guest'} {index + 1}
-                        </h3>
-                        <div className="form-field">
-                          <label htmlFor={`bk-id-type-${index}`}>
-                            {t.booking.fields.idTypeLabel} *
-                          </label>
-                          <select
-                            id={`bk-id-type-${index}`}
-                            value={proof.idType}
-                            onChange={(event) => {
-                              const idType = event.target.value as IdentityDocumentType;
-                              setGuestProofs((prev) =>
-                                prev.map((item, itemIndex) =>
-                                  itemIndex === index ? { ...item, idType } : item
-                                )
-                              );
-                            }}
-                          >
-                            <option value="masked_aadhaar">
-                              {t.booking.fields.idTypeMaskedAadhaar}
-                            </option>
-                            <option value="passport">{t.booking.fields.idTypePassport}</option>
-                            <option value="national_id">
-                              {t.booking.fields.idTypeNationalId}
-                            </option>
-                            <option value="other">{t.booking.fields.idTypeOther}</option>
-                          </select>
-                        </div>
-                        <div className="form-field">
-                          <label htmlFor={`bk-id-image-${index}`}>
-                            {t.booking.fields.idImageLabel} *
-                          </label>
-                          <input
-                            id={`bk-id-image-${index}`}
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp,image/avif"
-                            aria-invalid={Boolean(guestProofErrors[index])}
-                            onChange={(event) => {
-                              const input = event.currentTarget;
-                              const file = input.files?.[0];
-                              if (!file) return;
-                              const v = t.booking.validation;
-                              const error = !ACCEPTED_ID_PROOF_TYPES.has(file.type)
-                                ? v.idProofFileType
-                                : file.size > ID_PROOF_MAX_BYTES
-                                ? v.idProofFileSize
-                                : null;
-                              if (error) {
-                                input.value = '';
-                                setGuestProofs((prev) =>
-                                  prev.map((item, itemIndex) =>
-                                    itemIndex === index ? { ...item, file: null } : item
-                                  )
-                                );
-                                setGuestProofErrors((prev) => ({ ...prev, [index]: error }));
-                                return;
-                              }
-                              setGuestProofs((prev) =>
-                                prev.map((item, itemIndex) =>
-                                  itemIndex === index ? { ...item, file } : item
-                                )
-                              );
-                              setGuestProofErrors((prev) => ({ ...prev, [index]: '' }));
-                            }}
-                          />
-                          <span className="id-proof-card__hint">
-                            {proof.file?.name || t.booking.fields.idImageHint}
-                          </span>
-                          {guestProofErrors[index] && (
-                            <span className="field-error" role="alert">
-                              {guestProofErrors[index]}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <label className="id-proof-consent">
-                    <input
-                      type="checkbox"
-                      checked={idProofConsent}
-                      onChange={(event) => {
-                        setIdProofConsent(event.target.checked);
-                        setIdProofConsentError(false);
-                      }}
-                    />
-                    <span>{t.booking.fields.idProofConsent}</span>
-                  </label>
-                  {idProofConsentError && (
-                    <span className="field-error" role="alert">
-                      {t.booking.validation.idProofConsentRequired}
-                    </span>
-                  )}
-                </fieldset>
-
                 <div className="form-field">
                   <label htmlFor="bk-requests">{t.booking.fields.specialRequests}</label>
                   <textarea
@@ -528,13 +343,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 >
                   <MessageCircle size={18} aria-hidden="true" />
                   <span>
-                    {uploadProgress
-                      ? t.booking.uploadingProof
-                          .replace('{current}', String(uploadProgress.current))
-                          .replace('{total}', String(uploadProgress.total))
-                      : submitting
-                      ? t.booking.submitting
-                      : t.booking.submit}
+                    {submitting ? t.booking.submitting : t.booking.submit}
                   </span>
                 </button>
 

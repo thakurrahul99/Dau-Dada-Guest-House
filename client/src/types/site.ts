@@ -83,6 +83,7 @@ export interface PropertySettings {
   email: string;
   totalRooms: number;
   indicativePriceRange: string;
+  idRetentionDays?: number;
   mapsDirectionsUrl: string;
   mapsEmbedUrl: string;
   socialLinks: {
@@ -154,7 +155,14 @@ export interface PublicSiteData {
 }
 
 export type EnquiryStatus = 'New' | 'Contacted' | 'Confirmed' | 'Cancelled' | 'Completed';
-export type IdentityDocumentType = 'masked_aadhaar' | 'passport' | 'national_id' | 'other';
+export type IdentityDocumentType = 'voter_id' | 'driving_licence' | 'passport';
+export type IdUploadStatus =
+  | 'Not sent'
+  | 'Link created'
+  | 'Submitted'
+  | 'Verified'
+  | 'Re-upload requested'
+  | 'Expired';
 
 export interface EnquiryRecord {
   _id: string;
@@ -165,7 +173,13 @@ export interface EnquiryRecord {
   roomType: 'ac' | 'non-ac';
   numRooms: number;
   numGuests: number;
+  idUploadStatus?: IdUploadStatus;
+  idUploadTokenExpiresAt?: string | null;
+  idUploadSubmittedAt?: string | null;
   idProofCount: number;
+  idProofConsentAt?: string | null;
+  idProofConsentVersion?: string;
+  idProofDeletedAt?: string | null;
   specialRequests: string;
   language: 'en' | 'hi';
   status: EnquiryStatus;
@@ -176,8 +190,37 @@ export interface EnquiryRecord {
 export interface AdminIdProof {
   proofId: string;
   guestNumber: number;
+  guestName?: string;
   idType: IdentityDocumentType;
+  side?: 'front' | 'back';
   expiresAt: string;
+}
+
+export interface IdAccessLogEntry {
+  _id: string;
+  enquiryId: string;
+  proofId: string | null;
+  adminEmail: string;
+  action:
+    | 'view_list'
+    | 'view_file'
+    | 'verify'
+    | 'request_reupload'
+    | 'delete'
+    | 'auto_delete'
+    | 'cancel_delete';
+  createdAt: string;
+}
+
+export interface IdUploadSessionInfo {
+  firstName: string;
+  roomType: 'ac' | 'non-ac';
+  checkIn: string;
+  checkOut: string;
+  numGuests: number;
+  bookingStatus: 'Confirmed';
+  retentionDays: number;
+  contactNumber: string;
 }
 
 export interface AdminUser {

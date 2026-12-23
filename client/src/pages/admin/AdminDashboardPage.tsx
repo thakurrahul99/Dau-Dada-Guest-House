@@ -163,7 +163,7 @@ export const AdminDashboardPage: React.FC = () => {
 
         {activeTab === 'overview' && <OverviewPanel />}
         {activeTab === 'rooms' && <RoomsPanel />}
-        {activeTab === 'enquiries' && <EnquiriesPanel />}
+        {activeTab === 'enquiries' && <EnquiriesPanel adminRole={admin.role} />}
         {activeTab === 'gallery' && <GalleryPanel />}
         {activeTab === 'facilities' && <FacilitiesPanel />}
         {activeTab === 'nearby' && <NearbyPanel />}

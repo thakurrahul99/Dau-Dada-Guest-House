@@ -2,6 +2,14 @@ import mongoose, { Schema, type Document } from 'mongoose';
 
 export type EnquiryStatus = 'New' | 'Contacted' | 'Confirmed' | 'Cancelled' | 'Completed';
 
+export type IdUploadStatus =
+  | 'Not sent'
+  | 'Link created'
+  | 'Submitted'
+  | 'Verified'
+  | 'Re-upload requested'
+  | 'Expired';
+
 export interface IEnquiry extends Document {
   fullName: string;
   mobile: string;
@@ -10,8 +18,15 @@ export interface IEnquiry extends Document {
   roomType: 'ac' | 'non-ac';
   numRooms: number;
   numGuests: number;
+  idUploadStatus: IdUploadStatus;
+  idUploadTokenHash: string | null;
+  idUploadTokenExpiresAt: Date | null;
+  idUploadTokenRevokedAt: Date | null;
+  idUploadSubmittedAt: Date | null;
   idProofCount: number;
   idProofConsentAt: Date | null;
+  idProofConsentVersion: string;
+  idProofDeletedAt: Date | null;
   specialRequests: string;
   language: 'en' | 'hi';
   status: EnquiryStatus;
@@ -31,8 +46,27 @@ const EnquirySchema = new Schema<IEnquiry>(
     roomType: { type: String, enum: ['ac', 'non-ac'], required: true },
     numRooms: { type: Number, required: true, min: 1, max: 27 },
     numGuests: { type: Number, required: true, min: 1, max: 100 },
+    idUploadStatus: {
+      type: String,
+      enum: [
+        'Not sent',
+        'Link created',
+        'Submitted',
+        'Verified',
+        'Re-upload requested',
+        'Expired',
+      ],
+      default: 'Not sent',
+      index: true,
+    },
+    idUploadTokenHash: { type: String, default: null, select: false, index: { sparse: true } },
+    idUploadTokenExpiresAt: { type: Date, default: null },
+    idUploadTokenRevokedAt: { type: Date, default: null },
+    idUploadSubmittedAt: { type: Date, default: null },
     idProofCount: { type: Number, default: 0, min: 0, max: 100 },
     idProofConsentAt: { type: Date, default: null },
+    idProofConsentVersion: { type: String, default: '', trim: true, maxlength: 64 },
+    idProofDeletedAt: { type: Date, default: null },
     specialRequests: { type: String, default: '', trim: true, maxlength: 500 },
     language: { type: String, enum: ['en', 'hi'], default: 'en' },
     status: {

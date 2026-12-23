@@ -150,16 +150,64 @@ export interface PrivateIdProofAsset {
   mimeType: string;
 }
 
+export interface PrivateIdStorageMock {
+  upload: (
+    buffer: Buffer,
+    mimetype: string,
+    storageKey: string,
+    format: string
+  ) => Promise<PrivateIdProofAsset>;
+  fetch: (storageKey: string, format: string) => Promise<Buffer>;
+  delete: (storageKey: string) => Promise<void>;
+}
+
+let privateIdStorageMock: PrivateIdStorageMock | null = null;
+
+export function setPrivateIdStorageForTesting(mock: PrivateIdStorageMock | null): void {
+  privateIdStorageMock = mock;
+}
+
+export function isPrivateIdStorageAvailable(): boolean {
+  if (privateIdStorageMock) return true;
+  if (env.nodeEnv === 'production') {
+    return isCloudinaryConfigured;
+  }
+  return true;
+}
+
+const PRIVATE_ID_MIME_TO_EXT: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+};
+
+async function reencodeAndStripExif(buffer: Buffer, mimetype: string): Promise<Buffer> {
+  const pipeline = sharp(buffer, { limitInputPixels: 64_000_000 }).rotate().resize({
+    width: 2200,
+    withoutEnlargement: true,
+  });
+
+  switch (mimetype) {
+    case 'image/png':
+      return pipeline.png({ compressionLevel: 9 }).toBuffer();
+    case 'image/webp':
+      return pipeline.webp({ quality: 88 }).toBuffer();
+    case 'image/jpeg':
+    default:
+      return pipeline.jpeg({ quality: 88, mozjpeg: true }).toBuffer();
+  }
+}
+
 export async function uploadPrivateIdProofBuffer(
   buffer: Buffer,
   mimetype: string
 ): Promise<PrivateIdProofAsset> {
-  const ext = MIME_TO_EXT[mimetype];
+  const ext = PRIVATE_ID_MIME_TO_EXT[mimetype];
   if (!ext) {
-    throw new Error('Unsupported image format. Allowed: JPEG, PNG, WebP, AVIF.');
+    throw new Error('Unsupported image format. Allowed: JPEG, PNG, WebP.');
   }
   if (!hasValidImageMagicBytes(buffer, mimetype)) {
-    throw new Error('Uploaded file content does not match a valid JPEG, PNG, WebP, or AVIF image.');
+    throw new Error('Uploaded file content does not match a valid JPEG, PNG, or WebP image.');
   }
   let metadata: sharp.Metadata;
   try {
@@ -173,7 +221,6 @@ export async function uploadPrivateIdProofBuffer(
     'image/jpeg': ['jpeg'],
     'image/png': ['png'],
     'image/webp': ['webp'],
-    'image/avif': ['avif', 'heif'],
   };
   if (
     !metadata.width ||
@@ -182,22 +229,27 @@ export async function uploadPrivateIdProofBuffer(
   ) {
     throw new Error('Unsupported image format. The identity image content does not match its type.');
   }
-  if (env.nodeEnv === 'production' && !isCloudinaryConfigured) {
+  if (!isPrivateIdStorageAvailable()) {
     throw new Error('Private identity document storage is not configured.');
   }
 
+  const sanitizedBuffer = await reencodeAndStripExif(buffer, mimetype);
   const storageKey = crypto.randomUUID();
   const format = ext.slice(1);
+
+  if (privateIdStorageMock) {
+    return privateIdStorageMock.upload(sanitizedBuffer, mimetype, storageKey, format);
+  }
 
   if (isCloudinaryConfigured && env.nodeEnv !== 'test') {
     const result = await new Promise<UploadApiResponse>((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
         {
-          folder: `${env.cloudinary.folder}/private-id-proofs`,
+          folder: `${env.cloudinary.folder}/guest-id-docs`,
           public_id: storageKey,
           resource_type: 'image',
           type: 'authenticated',
-          allowed_formats: ['jpg', 'jpeg', 'png', 'webp', 'avif'],
+          allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
           overwrite: false,
           unique_filename: false,
         },
@@ -206,7 +258,7 @@ export async function uploadPrivateIdProofBuffer(
           resolve(res);
         }
       );
-      stream.end(buffer);
+      stream.end(sanitizedBuffer);
     });
 
     return {
@@ -219,7 +271,7 @@ export async function uploadPrivateIdProofBuffer(
 
   await fs.mkdir(PRIVATE_ID_PROOFS_DIR, { recursive: true });
   const filename = `${storageKey}${ext}`;
-  await fs.writeFile(path.join(PRIVATE_ID_PROOFS_DIR, filename), buffer, { flag: 'wx' });
+  await fs.writeFile(path.join(PRIVATE_ID_PROOFS_DIR, filename), sanitizedBuffer, { flag: 'wx' });
 
   return {
     storageKey: filename,
@@ -236,13 +288,33 @@ export function getPrivateIdProofDownloadUrl(storageKey: string, format: string)
   return cloudinary.utils.private_download_url(storageKey, format, {
     resource_type: 'image',
     type: 'authenticated',
-    expires_at: Math.floor(Date.now() / 1000) + 5 * 60,
-    attachment: true,
+    expires_at: Math.floor(Date.now() / 1000) + 60,
+    attachment: false,
   });
 }
 
+export async function fetchPrivateIdProofBuffer(
+  storage: 'cloudinary' | 'local',
+  storageKey: string,
+  format: string
+): Promise<Buffer> {
+  if (privateIdStorageMock) {
+    return privateIdStorageMock.fetch(storageKey, format);
+  }
+  if (storage === 'cloudinary') {
+    const signedUrl = getPrivateIdProofDownloadUrl(storageKey, format);
+    const response = await fetch(signedUrl);
+    if (!response.ok) {
+      throw new Error(`Unable to fetch private identity document (${response.status}).`);
+    }
+    const arrayBuffer = await response.arrayBuffer();
+    return Buffer.from(arrayBuffer);
+  }
+  return fs.readFile(getPrivateIdProofPath(storageKey));
+}
+
 export function getPrivateIdProofPath(storageKey: string): string {
-  if (!/^[0-9a-f-]{36}\.(jpg|png|webp|avif)$/i.test(storageKey)) {
+  if (!/^[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(storageKey)) {
     throw new Error('Invalid private identity document storage key.');
   }
   return path.join(PRIVATE_ID_PROOFS_DIR, storageKey);
@@ -252,6 +324,10 @@ export async function deletePrivateIdProofAsset(
   storage: 'cloudinary' | 'local',
   storageKey: string
 ): Promise<void> {
+  if (privateIdStorageMock) {
+    await privateIdStorageMock.delete(storageKey);
+    return;
+  }
   if (storage === 'cloudinary') {
     if (!isCloudinaryConfigured) {
       throw new Error('Cloudinary is required to delete this private identity document.');
