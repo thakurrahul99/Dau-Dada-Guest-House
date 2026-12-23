@@ -456,7 +456,7 @@ router.post('/id-upload/:token/submit', idProofUploadRateLimiter, async (req, re
         idProofDeletedAt: null,
       },
     },
-    { new: false }
+    { returnDocument: 'before' }
   ).lean();
 
   if (!previous) {

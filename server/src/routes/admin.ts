@@ -313,7 +313,7 @@ router.get(
 
     if (proofs.length > 0 && req.admin) {
       await IdAccessLog.create({
-        enquiryId: req.params.id,
+        enquiryId: String(req.params.id),
         proofId: null,
         adminId: req.admin.userId,
         adminEmail: req.admin.email,
@@ -377,7 +377,7 @@ router.get(
 
     if (req.admin) {
       await IdAccessLog.create({
-        enquiryId: req.params.id,
+        enquiryId: String(req.params.id),
         proofId: proof._id,
         adminId: req.admin.userId,
         adminEmail: req.admin.email,
@@ -432,7 +432,7 @@ router.post(
           idUploadTokenRevokedAt: null,
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (mode === 'reupload' && req.admin) {
@@ -600,7 +600,7 @@ router.patch('/enquiries/:id', async (req: AuthenticatedRequest, res) => {
   const enquiry = await Enquiry.findByIdAndUpdate(
     req.params.id,
     { $set: updates },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   res.setHeader('Cache-Control', 'private, no-store');
@@ -668,7 +668,7 @@ router.put('/gallery/:id', async (req, res) => {
   const item = await GalleryItem.findByIdAndUpdate(
     req.params.id,
     { $set: parsed.data },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!item) {
     res.status(404).json({ error: 'Gallery item not found.' });
@@ -742,7 +742,7 @@ router.put('/facilities/:id', async (req, res) => {
   const facility = await Facility.findByIdAndUpdate(
     req.params.id,
     { $set: parsed.data },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!facility) {
     res.status(404).json({ error: 'Facility not found.' });
@@ -800,7 +800,7 @@ router.put('/nearby-places/:id', async (req, res) => {
   const place = await NearbyPlace.findByIdAndUpdate(
     req.params.id,
     { $set: parsed.data },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!place) {
     res.status(404).json({ error: 'Nearby place not found.' });

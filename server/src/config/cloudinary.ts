@@ -1,5 +1,5 @@
 import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
-import sharp from 'sharp';
+import sharp, { type Metadata } from 'sharp';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -209,7 +209,7 @@ export async function uploadPrivateIdProofBuffer(
   if (!hasValidImageMagicBytes(buffer, mimetype)) {
     throw new Error('Uploaded file content does not match a valid JPEG, PNG, or WebP image.');
   }
-  let metadata: sharp.Metadata;
+  let metadata: Metadata;
   try {
     metadata = await sharp(buffer, { limitInputPixels: 64_000_000 }).metadata();
   } catch (error) {
