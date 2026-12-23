@@ -113,10 +113,12 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({
                     }
                     className="room-showcase__img"
                   />
-                  <span className={`badge ${status.cls} room-showcase__status`}>
-                    <CheckCircle2 size={13} aria-hidden="true" />
-                    {status.label}
-                  </span>
+                  {room.hasConfiguredInventory && (
+                    <span className={`badge ${status.cls} room-showcase__status`}>
+                      <CheckCircle2 size={13} aria-hidden="true" />
+                      {status.label}
+                    </span>
+                  )}
 
                   {activePool.length > 1 && (
                     <div className="room-showcase__pager">

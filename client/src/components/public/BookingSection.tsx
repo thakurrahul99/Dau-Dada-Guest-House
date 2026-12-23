@@ -1,14 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, ExternalLink, MessageCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ExternalLink, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { pickLang, type BilingualText } from '../../i18n/translations';
 import { publicApi } from '../../api/client';
+import type { PropertySettings } from '../../types/site';
 import './BookingSection.css';
 
 interface BookingSectionProps {
   selectedRoomType: 'ac' | 'non-ac';
   onChangeRoomType: (roomType: 'ac' | 'non-ac') => void;
   whatsappNumber?: string;
+  settings?: PropertySettings | null;
+  cancellationPolicy?: BilingualText | null;
 }
 
 interface FormState {
@@ -32,6 +36,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   selectedRoomType,
   onChangeRoomType,
   whatsappNumber = '+91 9997544294',
+  settings,
+  cancellationPolicy,
 }) => {
   const { lang, t } = useLanguage();
 
@@ -164,6 +170,67 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             </div>
 
             <p className="booking-disclaimer">{t.booking.disclaimer}</p>
+
+            {settings?.noAdvancePaymentOnSite && (
+              <p
+                style={{
+                  fontSize: 'var(--text-xs)',
+                  fontWeight: 700,
+                  color: 'var(--color-tulsi)',
+                  margin: 0,
+                }}
+              >
+                {lang === 'hi'
+                  ? 'इस वेबसाइट पर कोई अग्रिम भुगतान नहीं लिया जाता।'
+                  : 'No advance payment on this website.'}
+              </p>
+            )}
+
+            <div
+              style={{
+                display: 'grid',
+                gap: '0.55rem',
+                paddingTop: '0.75rem',
+                borderTop: '1px solid var(--color-border)',
+                fontSize: 'var(--text-xs)',
+                color: 'var(--color-ink)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <Phone size={14} aria-hidden="true" />
+                <span>
+                  {lang === 'hi' ? 'फ़ोन:' : 'Phone:'}{' '}
+                  <a
+                    href={`tel:${(settings?.contactNumber || whatsappNumber).replace(/[^\d+]/g, '')}`}
+                    style={{ fontWeight: 600, color: 'var(--color-yamuna)' }}
+                  >
+                    {settings?.contactNumber || whatsappNumber}
+                  </a>
+                </span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <MessageCircle size={14} aria-hidden="true" />
+                <span>
+                  WhatsApp: <strong>{whatsappNumber}</strong>
+                </span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.45rem' }}>
+                <MapPin size={14} aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <span>
+                  {pickLang(
+                    settings?.address,
+                    lang,
+                    'Dau Dada Guest House, Anyor (Govardhan), Mathura'
+                  )}
+                </span>
+              </div>
+              {pickLang(cancellationPolicy, lang) && (
+                <p style={{ margin: '0.2rem 0 0', color: 'var(--color-ink-muted)' }}>
+                  <strong>{lang === 'hi' ? 'रद्दीकरण नियम:' : 'Cancellation:'}</strong>{' '}
+                  {pickLang(cancellationPolicy, lang)}
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="booking-card">

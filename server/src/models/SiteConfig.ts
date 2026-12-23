@@ -24,6 +24,8 @@ export interface ISiteConfig extends Document {
     totalRooms: number;
     indicativePriceRange: string;
     idRetentionDays: number;
+    noAdvancePaymentOnSite: boolean;
+    googleReviewsUrl: string;
     mapsDirectionsUrl: string;
     mapsEmbedUrl: string;
     socialLinks: {
@@ -66,6 +68,12 @@ export interface ISiteConfig extends Document {
   faqs: Array<{
     question: BilingualField;
     answer: BilingualField;
+  }>;
+  guestReviews: Array<{
+    guestName: string;
+    stayDate: string;
+    quote: BilingualField;
+    isPublished: boolean;
   }>;
   updatedAt: Date;
 }
@@ -134,6 +142,8 @@ const SiteConfigSchema = new Schema<ISiteConfig>(
       totalRooms: { type: Number, default: 27, min: 1, max: 27 },
       indicativePriceRange: { type: String, default: '₹1,200–₹1,500', trim: true },
       idRetentionDays: { type: Number, default: 30, min: 1, max: 365 },
+      noAdvancePaymentOnSite: { type: Boolean, default: false },
+      googleReviewsUrl: { type: String, default: '', trim: true },
       mapsDirectionsUrl: { type: String, default: '', trim: true },
       mapsEmbedUrl: { type: String, default: '', trim: true },
       socialLinks: {
@@ -168,6 +178,20 @@ const SiteConfigSchema = new Schema<ISiteConfig>(
       fromAgra: { type: RouteEntrySchema, default: () => ({}) },
     },
     faqs: { type: [FaqEntrySchema], default: [] },
+    guestReviews: {
+      type: [
+        new Schema(
+          {
+            guestName: { type: String, default: '', trim: true, maxlength: 80 },
+            stayDate: { type: String, default: '', trim: true, maxlength: 40 },
+            quote: { type: BilingualSchema, default: () => ({}) },
+            isPublished: { type: Boolean, default: false },
+          },
+          { _id: false }
+        ),
+      ],
+      default: [],
+    },
   },
   { timestamps: true }
 );

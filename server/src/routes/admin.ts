@@ -853,6 +853,8 @@ const siteConfigUpdateSchema = z.object({
       totalRooms: z.number().int().min(1).max(MAX_PROPERTY_ROOMS),
       indicativePriceRange: z.string().trim().max(80),
       idRetentionDays: z.number().int().min(1).max(365),
+      noAdvancePaymentOnSite: z.boolean(),
+      googleReviewsUrl: safeUrlSchema,
       mapsDirectionsUrl: safeUrlSchema,
       mapsEmbedUrl: safeUrlSchema,
       socialLinks: z.object({
@@ -920,6 +922,17 @@ const siteConfigUpdateSchema = z.object({
     )
     .max(25)
     .optional(),
+  guestReviews: z
+    .array(
+      z.object({
+        guestName: z.string().trim().min(2).max(80),
+        stayDate: z.string().trim().max(40).default(''),
+        quote: bilingualSchema,
+        isPublished: z.boolean().default(true),
+      })
+    )
+    .max(20)
+    .optional(),
 });
 
 router.put('/site-config', requireRole('owner'), async (req, res) => {
@@ -953,6 +966,11 @@ router.put('/site-config', requireRole('owner'), async (req, res) => {
   if (parsed.data.faqs) {
     config.faqs = parsed.data.faqs.filter(
       (f) => (f.question.en || f.question.hi) && (f.answer.en || f.answer.hi)
+    );
+  }
+  if (parsed.data.guestReviews) {
+    config.guestReviews = parsed.data.guestReviews.filter(
+      (r) => r.guestName && (r.quote.en || r.quote.hi)
     );
   }
 

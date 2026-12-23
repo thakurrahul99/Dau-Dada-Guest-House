@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { adminApi } from '../../api/client';
-import type { FaqItem, HowToReach, StayInfo, YatraGuide } from '../../types/site';
+import type { FaqItem, GuestReviewItem, HowToReach, StayInfo, YatraGuide } from '../../types/site';
 import { AdminPanelSkeleton } from '../common/Skeleton';
 
 const EMPTY_STAY: StayInfo = {
@@ -48,6 +48,7 @@ export const StayGuideAdminPanel: React.FC = () => {
   const [yatraGuide, setYatraGuide] = useState<YatraGuide>(EMPTY_YATRA);
   const [howToReach, setHowToReach] = useState<HowToReach>(EMPTY_REACH);
   const [faqs, setFaqs] = useState<FaqItem[]>([]);
+  const [guestReviews, setGuestReviews] = useState<GuestReviewItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
@@ -60,6 +61,7 @@ export const StayGuideAdminPanel: React.FC = () => {
         if (res.config.yatraGuide) setYatraGuide({ ...EMPTY_YATRA, ...res.config.yatraGuide });
         if (res.config.howToReach) setHowToReach({ ...EMPTY_REACH, ...res.config.howToReach });
         if (Array.isArray(res.config.faqs)) setFaqs(res.config.faqs);
+        if (Array.isArray(res.config.guestReviews)) setGuestReviews(res.config.guestReviews);
       })
       .catch((err) => setFeedback({ type: 'err', msg: err.message }))
       .finally(() => setLoading(false));
@@ -72,11 +74,12 @@ export const StayGuideAdminPanel: React.FC = () => {
     setSaving(true);
     setFeedback(null);
     try {
-      const res = await adminApi.updateSiteConfig({ stayInfo, yatraGuide, howToReach, faqs });
+      const res = await adminApi.updateSiteConfig({ stayInfo, yatraGuide, howToReach, faqs, guestReviews });
       if (res.config.stayInfo) setStayInfo({ ...EMPTY_STAY, ...res.config.stayInfo });
       if (res.config.yatraGuide) setYatraGuide({ ...EMPTY_YATRA, ...res.config.yatraGuide });
       if (res.config.howToReach) setHowToReach({ ...EMPTY_REACH, ...res.config.howToReach });
       if (Array.isArray(res.config.faqs)) setFaqs(res.config.faqs);
+      if (Array.isArray(res.config.guestReviews)) setGuestReviews(res.config.guestReviews);
       setFeedback({ type: 'ok', msg: 'Stay details, Yatra Guide, Routes, and FAQs saved.' });
     } catch (err) {
       setFeedback({ type: 'err', msg: err instanceof Error ? err.message : 'Save failed.' });
@@ -478,6 +481,101 @@ export const StayGuideAdminPanel: React.FC = () => {
                   className="btn btn--outline-dark btn--sm"
                   aria-label="Delete FAQ"
                   onClick={() => setFaqs(faqs.filter((_, i) => i !== idx))}
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="admin-card">
+        <div className="admin-card__header">
+          <h2>Guest Words (Published Reviews)</h2>
+          <button
+            type="button"
+            className="btn btn--outline-dark btn--sm"
+            onClick={() =>
+              setGuestReviews([
+                ...guestReviews,
+                { guestName: '', stayDate: '', quote: { en: '', hi: '' }, isPublished: true },
+              ])
+            }
+          >
+            <Plus size={14} aria-hidden="true" /> Add Guest Review
+          </button>
+        </div>
+        {guestReviews.length === 0 && (
+          <p style={{ color: 'var(--color-ink-muted)', fontSize: 'var(--text-sm)' }}>
+            No guest reviews added yet. The Guest Words section stays hidden on the website until you publish a real review.
+          </p>
+        )}
+        {guestReviews.map((rev, idx) => (
+          <div key={idx} className="admin-form-grid" style={{ paddingBottom: '0.85rem', borderBottom: '1px solid var(--color-border)' }}>
+            <div className="form-field">
+              <label>Guest Name</label>
+              <input
+                value={rev.guestName}
+                onChange={(e) => {
+                  const next = [...guestReviews];
+                  next[idx] = { ...rev, guestName: e.target.value };
+                  setGuestReviews(next);
+                }}
+              />
+              <label>Stay Month / Year (Optional)</label>
+              <input
+                placeholder="e.g. Nov 2026"
+                value={rev.stayDate}
+                onChange={(e) => {
+                  const next = [...guestReviews];
+                  next[idx] = { ...rev, stayDate: e.target.value };
+                  setGuestReviews(next);
+                }}
+              />
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.35rem' }}>
+                <input
+                  type="checkbox"
+                  checked={rev.isPublished}
+                  onChange={(e) => {
+                    const next = [...guestReviews];
+                    next[idx] = { ...rev, isPublished: e.target.checked };
+                    setGuestReviews(next);
+                  }}
+                  style={{ width: 'auto' }}
+                />
+                <span>Published on website</span>
+              </label>
+            </div>
+            <div className="form-field">
+              <label>Guest Quote (English)</label>
+              <textarea
+                rows={2}
+                value={rev.quote.en}
+                onChange={(e) => {
+                  const next = [...guestReviews];
+                  next[idx] = { ...rev, quote: { ...rev.quote, en: e.target.value } };
+                  setGuestReviews(next);
+                }}
+              />
+              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end' }}>
+                <div style={{ flex: 1 }}>
+                  <label>Guest Quote (Hindi)</label>
+                  <textarea
+                    rows={2}
+                    value={rev.quote.hi}
+                    onChange={(e) => {
+                      const next = [...guestReviews];
+                      next[idx] = { ...rev, quote: { ...rev.quote, hi: e.target.value } };
+                      setGuestReviews(next);
+                    }}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="btn btn--outline-dark btn--sm"
+                  aria-label="Delete review"
+                  onClick={() => setGuestReviews(guestReviews.filter((_, i) => i !== idx))}
                 >
                   <Trash2 size={14} aria-hidden="true" />
                 </button>

@@ -107,6 +107,11 @@ export const Hero: React.FC<HeroProps> = ({
           </picture>
         )}
         <div className="hero__scrim" />
+        {!hasUploadedPhoto && (
+          <span className="illustrative-badge illustrative-badge--hero">
+            {t.gallery.illustrativeLabel}
+          </span>
+        )}
       </div>
 
       <div className="container hero__layout">

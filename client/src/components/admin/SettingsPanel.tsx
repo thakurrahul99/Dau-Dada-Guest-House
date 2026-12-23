@@ -140,6 +140,28 @@ export const SettingsPanel: React.FC = () => {
           />
         </div>
         <div className="form-field">
+          <label>Google Reviews Link (Optional)</label>
+          <input
+            type="url"
+            placeholder="https://g.page/r/..."
+            value={settings.googleReviewsUrl || ''}
+            onChange={(e) => setSettings({ ...settings, googleReviewsUrl: e.target.value })}
+          />
+        </div>
+        <div className="form-field" style={{ justifyContent: 'center' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={Boolean(settings.noAdvancePaymentOnSite)}
+              onChange={(e) =>
+                setSettings({ ...settings, noAdvancePaymentOnSite: e.target.checked })
+              }
+              style={{ width: 'auto' }}
+            />
+            <span>Confirm: Show &quot;No advance payment on this website&quot; in Booking area</span>
+          </label>
+        </div>
+        <div className="form-field">
           <label>Public Display Address (English)</label>
           <input
             value={settings.address.en}

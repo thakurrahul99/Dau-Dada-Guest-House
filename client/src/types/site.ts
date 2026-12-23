@@ -18,6 +18,7 @@ export interface RoomCategory {
   bookedCount: number;
   maintenanceCount: number;
   availabilityStatus: 'available' | 'limited' | 'booked' | 'maintenance';
+  hasConfiguredInventory?: boolean;
   amenities?: BilingualText[];
   images: RoomImage[];
   displayOrder: number;
@@ -84,6 +85,8 @@ export interface PropertySettings {
   totalRooms: number;
   indicativePriceRange: string;
   idRetentionDays?: number;
+  noAdvancePaymentOnSite?: boolean;
+  googleReviewsUrl?: string;
   mapsDirectionsUrl: string;
   mapsEmbedUrl: string;
   socialLinks: {
@@ -141,6 +144,13 @@ export interface FaqItem {
   answer: BilingualText;
 }
 
+export interface GuestReviewItem {
+  guestName: string;
+  stayDate: string;
+  quote: BilingualText;
+  isPublished: boolean;
+}
+
 export interface PublicSiteData {
   content: SiteContent | null;
   settings: PropertySettings | null;
@@ -148,6 +158,7 @@ export interface PublicSiteData {
   yatraGuide?: YatraGuide | null;
   howToReach?: HowToReach | null;
   faqs?: FaqItem[];
+  guestReviews?: GuestReviewItem[];
   rooms: RoomCategory[];
   facilities: Facility[];
   nearbyPlaces: NearbyPlace[];

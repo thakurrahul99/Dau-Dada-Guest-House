@@ -63,6 +63,8 @@ export const FALLBACK_SITE_DATA: PublicSiteData = {
     email: '',
     totalRooms: 0,
     indicativePriceRange: '₹1,200–₹1,500',
+    noAdvancePaymentOnSite: false,
+    googleReviewsUrl: '',
     mapsDirectionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=27.4731875,77.4504375',
     mapsEmbedUrl:
       'https://maps.google.com/maps?q=27.4731875,77.4504375&t=&z=16&ie=UTF8&iwloc=&output=embed',
@@ -92,6 +94,7 @@ export const FALLBACK_SITE_DATA: PublicSiteData = {
       bookedCount: 0,
       maintenanceCount: 0,
       availabilityStatus: 'available',
+      hasConfiguredInventory: false,
       images: [],
       displayOrder: 1,
       isActive: true,
@@ -110,6 +113,7 @@ export const FALLBACK_SITE_DATA: PublicSiteData = {
       bookedCount: 0,
       maintenanceCount: 0,
       availabilityStatus: 'available',
+      hasConfiguredInventory: false,
       images: [],
       displayOrder: 2,
       isActive: true,
@@ -219,4 +223,5 @@ export const FALLBACK_SITE_DATA: PublicSiteData = {
   yatraGuide: null,
   howToReach: null,
   faqs: [],
+  guestReviews: [],
 };

@@ -19,6 +19,7 @@ import { NearbySection } from '../components/public/NearbySection';
 import { YatraGuideSection } from '../components/public/YatraGuideSection';
 import { HowToReachSection } from '../components/public/HowToReachSection';
 import { FaqSection } from '../components/public/FaqSection';
+import { GuestWordsSection } from '../components/public/GuestWordsSection';
 import { LocationSection } from '../components/public/LocationSection';
 import { BookingSection } from '../components/public/BookingSection';
 import { Footer } from '../components/public/Footer';
@@ -137,11 +138,17 @@ export const HomePage: React.FC = () => {
             <HowToReachSection howToReach={displayData.howToReach} />
             <SacredDivider variant="lotus" />
             <LocationSection settings={displayData.settings} content={displayData.content} />
+            <GuestWordsSection
+              reviews={displayData.guestReviews}
+              googleReviewsUrl={displayData.settings?.googleReviewsUrl}
+            />
             <FaqSection faqs={displayData.faqs} />
             <BookingSection
               selectedRoomType={selectedRoomType}
               onChangeRoomType={setSelectedRoomType}
               whatsappNumber={displayData.settings?.whatsappNumber}
+              settings={displayData.settings}
+              cancellationPolicy={displayData.stayInfo?.cancellationPolicy}
             />
           </ParikramaPath>
         )}

@@ -6,6 +6,7 @@ import type {
   Facility,
   FaqItem,
   GalleryItem,
+  GuestReviewItem,
   HowToReach,
   IdAccessLogEntry,
   IdentityDocumentType,
@@ -353,6 +354,7 @@ export const adminApi = {
         yatraGuide: YatraGuide;
         howToReach: HowToReach;
         faqs: FaqItem[];
+        guestReviews?: GuestReviewItem[];
       };
     }>('/admin/site-config'),
   updateSiteConfig: (data: {
@@ -362,6 +364,7 @@ export const adminApi = {
     yatraGuide?: Partial<YatraGuide>;
     howToReach?: Partial<HowToReach>;
     faqs?: FaqItem[];
+    guestReviews?: GuestReviewItem[];
   }) =>
     request<{
       config: {
@@ -371,6 +374,7 @@ export const adminApi = {
         yatraGuide: YatraGuide;
         howToReach: HowToReach;
         faqs: FaqItem[];
+        guestReviews?: GuestReviewItem[];
       };
     }>('/admin/site-config', {
       method: 'PUT',
