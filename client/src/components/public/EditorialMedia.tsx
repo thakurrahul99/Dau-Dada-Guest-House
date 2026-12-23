@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useLanguage } from '../../context/LanguageContext';
 import { defaultBrandAssets } from '../../config/brandAssets';
 import { getResponsiveImageProps } from '../../utils/imageUrl';
 
@@ -26,7 +25,6 @@ export const EditorialMedia: React.FC<EditorialMediaProps> = ({
   className = '',
   loading = 'lazy',
 }) => {
-  const { t } = useLanguage();
   const [imgFailed, setImgFailed] = useState(false);
 
   if (src && !isPlaceholder && !imgFailed) {
@@ -46,30 +44,25 @@ export const EditorialMedia: React.FC<EditorialMediaProps> = ({
   }
 
   if (fallbackVisualSrc) {
-    return (
-      <div className="illustrative-media-wrap">
-        {fallbackWebpSrc ? (
-          <picture style={{ display: 'block', width: '100%', height: '100%' }}>
-            <source srcSet={fallbackWebpSrc} type="image/webp" />
-            <img
-              src={fallbackVisualSrc}
-              alt={alt}
-              loading={loading}
-              decoding="async"
-              className={className}
-            />
-          </picture>
-        ) : (
-          <img
-            src={fallbackVisualSrc}
-            alt={alt}
-            loading={loading}
-            decoding="async"
-            className={className}
-          />
-        )}
-        <span className="illustrative-badge">{t.gallery.illustrativeLabel}</span>
-      </div>
+    return fallbackWebpSrc ? (
+      <picture style={{ display: 'block', width: '100%', height: '100%' }}>
+        <source srcSet={fallbackWebpSrc} type="image/webp" />
+        <img
+          src={fallbackVisualSrc}
+          alt={alt}
+          loading={loading}
+          decoding="async"
+          className={className}
+        />
+      </picture>
+    ) : (
+      <img
+        src={fallbackVisualSrc}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        className={className}
+      />
     );
   }
 

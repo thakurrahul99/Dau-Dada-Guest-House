@@ -53,7 +53,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
         avifSrc: temporaryHospitalityVisuals.heroDesktop.avif,
         webpSrc: temporaryHospitalityVisuals.heroDesktop.webp,
         category: 'exterior',
-        title: lang === 'hi' ? 'आतिथ्य परिवेश झलक' : 'Architectural Visual',
+        title: lang === 'hi' ? 'अतिथि गृह परिवेश' : 'Guest House Architecture',
         description: '',
         isPlaceholder: true,
       },
@@ -62,7 +62,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
         src: temporaryHospitalityVisuals.suiteInterior.fallback,
         webpSrc: temporaryHospitalityVisuals.suiteInterior.webp,
         category: 'rooms',
-        title: lang === 'hi' ? 'कक्ष सज्जा झलक' : 'Suite Visual',
+        title: lang === 'hi' ? 'कक्ष सज्जा' : 'Guest Suite Interior',
         description: '',
         isPlaceholder: true,
       },
@@ -71,7 +71,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
         src: temporaryHospitalityVisuals.courtyardDawn.fallback,
         webpSrc: temporaryHospitalityVisuals.courtyardDawn.webp,
         category: 'surroundings',
-        title: lang === 'hi' ? 'प्रातःकालीन बरामदा झलक' : 'Verandah Visual',
+        title: lang === 'hi' ? 'प्रातःकालीन प्रांगण' : 'Morning Verandah',
         description: '',
         isPlaceholder: true,
       },
@@ -89,29 +89,16 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
     [photos, filter]
   );
 
-  const hasUploadedPhotos = useMemo(
-    () => items.some((g) => g.isPublished && !g.isPlaceholder && Boolean(g.imageUrl)),
-    [items]
+  const heading = pickLang(
+    content?.galleryHeading,
+    lang,
+    lang === 'hi' ? 'हमारे गेस्ट हाउस की झलक' : 'Explore Our Guest House'
   );
-
-  const heading = hasUploadedPhotos
-    ? pickLang(
-        content?.galleryHeading,
-        lang,
-        lang === 'hi' ? 'हमारे गेस्ट हाउस की झलक' : 'Explore Our Guest House'
-      )
-    : lang === 'hi'
-    ? 'स्थापत्य एवं परिवेश की प्रतीकात्मक झलक'
-    : 'Illustrative Visuals';
-  const subtitle = hasUploadedPhotos
-    ? pickLang(
-        content?.gallerySubtitle,
-        lang,
-        lang === 'hi' ? 'ब्रज में आपके शांत प्रवास की एक झलक।' : 'Take a closer look at your stay in Braj.'
-      )
-    : lang === 'hi'
-    ? 'वास्तविक फ़ोटो शीघ्र जोड़े जाएँगे।'
-    : 'Property photographs will replace these illustrative visuals once uploaded.';
+  const subtitle = pickLang(
+    content?.gallerySubtitle,
+    lang,
+    lang === 'hi' ? 'ब्रज में आपके शांत प्रवास की एक झलक।' : 'Take a closer look at your stay in Braj.'
+  );
 
   return (
     <section id="gallery" className="section section--ivory gallery-section">
@@ -189,12 +176,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
                     className="gallery-tile__img"
                   />
                 )}
-                <span className="gallery-tile__caption">
-                  {photo.title}
-                  {photo.isPlaceholder && (
-                    <span className="gallery-tile__ill-tag">{t.gallery.illustrativeLabel}</span>
-                  )}
-                </span>
+                <span className="gallery-tile__caption">{photo.title}</span>
               </button>
             );
           })}

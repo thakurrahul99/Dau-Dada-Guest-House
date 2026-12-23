@@ -419,40 +419,6 @@ button {
   }
 }
 
-.illustrative-media-wrap {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.illustrative-badge {
-  position: absolute;
-  right: 0.65rem;
-  bottom: 0.65rem;
-  z-index: 4;
-  padding: 0.22rem 0.58rem;
-  border-radius: 4px;
-  background: rgba(13, 23, 54, 0.82);
-  color: rgba(247, 238, 220, 0.94);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  pointer-events: none;
-}
-
-.illustrative-badge--hero {
-  right: 1rem;
-  bottom: 4.5rem;
-}
-
-@media (max-width: 767px) {
-  .illustrative-badge--hero {
-    top: 4.9rem;
-    right: 0.75rem;
-    bottom: auto;
-  }
-}
-
 @keyframes lotusCenterBloom {
   from {
     opacity: 0.25;
