@@ -22,9 +22,9 @@ export const defaultBrandAssets: BrandAssetConfig = {
   logoDarkSvg: '/brand/logo-dark.svg',
   logoLightPng: '/brand/logo-light.png',
   logoDarkPng: '/brand/logo-dark.png',
-  logoNavPng: '/brand/golden-peacock-wordmark.png',
+  logoNavPng: '/brand/golden-peacock-wordmark.webp',
   emblemSvg: '/brand/emblem.svg',
-  emblemPng: '/brand/golden-peacock-emblem.png',
+  emblemPng: '/brand/golden-peacock-emblem.webp',
   faviconSvg: '/brand/favicon.svg',
 };
 

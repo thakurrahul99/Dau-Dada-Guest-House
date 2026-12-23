@@ -1,11 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
 import { temporaryHospitalityVisuals } from '../../config/brandAssets';
 import { getResponsiveImageProps } from '../../utils/imageUrl';
 import type { GalleryCategory, GalleryItem, SiteContent } from '../../types/site';
 import './GallerySection.css';
+
+const GalleryLightbox = lazy(() =>
+  import('./GalleryLightbox').then((m) => ({ default: m.GalleryLightbox }))
+);
 
 interface GallerySectionProps {
   items: GalleryItem[];
@@ -29,10 +32,6 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
   const { lang, t } = useLanguage();
   const [filter, setFilter] = useState<FilterKey>('all');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-  const touchStartX = useRef<number | null>(null);
-  const galleryTrackRef = useRef<HTMLDivElement>(null);
-  const [canScrollGalleryPrevious, setCanScrollGalleryPrevious] = useState(false);
-  const [canScrollGalleryNext, setCanScrollGalleryNext] = useState(false);
 
   const photos: DisplayGalleryPhoto[] = useMemo(() => {
     const uploaded = items.filter((g) => g.isPublished && !g.isPlaceholder && Boolean(g.imageUrl));
@@ -90,49 +89,6 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
     [photos, filter]
   );
 
-  useEffect(() => {
-    const track = galleryTrackRef.current;
-    if (!track) return;
-
-    track.scrollLeft = 0;
-    const updateControls = () => {
-      const maxScroll = track.scrollWidth - track.clientWidth;
-      setCanScrollGalleryPrevious(track.scrollLeft > 1);
-      setCanScrollGalleryNext(maxScroll - track.scrollLeft > 1);
-    };
-    const observer = new ResizeObserver(updateControls);
-    observer.observe(track);
-    const frame = window.requestAnimationFrame(updateControls);
-
-    updateControls();
-    track.addEventListener('scroll', updateControls, { passive: true });
-    window.addEventListener('resize', updateControls);
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-      observer.disconnect();
-      track.removeEventListener('scroll', updateControls);
-      window.removeEventListener('resize', updateControls);
-    };
-  }, [visiblePhotos]);
-
-  useEffect(() => {
-    if (lightboxIdx === null) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setLightboxIdx(null);
-      } else if (e.key === 'ArrowRight') {
-        setLightboxIdx((prev) => (prev === null ? null : (prev + 1) % visiblePhotos.length));
-      } else if (e.key === 'ArrowLeft') {
-        setLightboxIdx((prev) =>
-          prev === null ? null : (prev - 1 + visiblePhotos.length) % visiblePhotos.length
-        );
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxIdx, visiblePhotos.length]);
-
   const hasUploadedPhotos = useMemo(
     () => items.some((g) => g.isPublished && !g.isPlaceholder && Boolean(g.imageUrl)),
     [items]
@@ -156,20 +112,6 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
     : lang === 'hi'
     ? 'वास्तविक फ़ोटो शीघ्र जोड़े जाएँगे।'
     : 'Property photographs will replace these illustrative visuals once uploaded.';
-
-  const activePhoto = lightboxIdx !== null ? visiblePhotos[lightboxIdx] : null;
-
-  const scrollGallery = (direction: -1 | 1) => {
-    const track = galleryTrackRef.current;
-    const firstTile = track?.querySelector<HTMLElement>('.gallery-tile');
-    if (!track || !firstTile) return;
-
-    const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
-    track.scrollBy({
-      left: direction * (firstTile.offsetWidth + gap),
-      behavior: 'smooth',
-    });
-  };
 
   return (
     <section id="gallery" className="section section--ivory gallery-section">
@@ -206,19 +148,11 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
           ))}
         </div>
 
-        <div
-          ref={galleryTrackRef}
-          id="gallery-carousel-track"
-          className="gallery-grid"
-          role="region"
-          aria-roledescription="carousel"
-          aria-label={t.gallery.eyebrow}
-          tabIndex={0}
-        >
+        <div className="gallery-grid">
           {visiblePhotos.map((photo, idx) => {
             const imgProps = getResponsiveImageProps(
               photo.src,
-              '(max-width: 639px) 86vw, (max-width: 1024px) 48vw, 33vw'
+              '(max-width: 639px) 100vw, (max-width: 1024px) 50vw, 33vw'
             );
             return (
               <button
@@ -235,6 +169,8 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
                     <img
                       src={photo.src}
                       alt={photo.title}
+                      width={800}
+                      height={600}
                       loading="lazy"
                       decoding="async"
                       className="gallery-tile__img"
@@ -246,6 +182,8 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
                     srcSet={imgProps.srcSet}
                     sizes={imgProps.sizes}
                     alt={photo.title}
+                    width={800}
+                    height={600}
                     loading="lazy"
                     decoding="async"
                     className="gallery-tile__img"
@@ -261,118 +199,17 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
             );
           })}
         </div>
-        {(canScrollGalleryPrevious || canScrollGalleryNext) && (
-          <div className="gallery-carousel__controls">
-            <button
-              type="button"
-              className="gallery-carousel__arrow"
-              onClick={() => scrollGallery(-1)}
-              aria-label={t.gallery.prevImage}
-              aria-controls="gallery-carousel-track"
-              disabled={!canScrollGalleryPrevious}
-            >
-              <ChevronLeft size={20} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="gallery-carousel__arrow"
-              onClick={() => scrollGallery(1)}
-              aria-label={t.gallery.nextImage}
-              aria-controls="gallery-carousel-track"
-              disabled={!canScrollGalleryNext}
-            >
-              <ChevronRight size={20} aria-hidden="true" />
-            </button>
-          </div>
-        )}
       </div>
 
-      {activePhoto && lightboxIdx !== null && (
-        <div
-          className="gallery-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activePhoto.title}
-          onTouchStart={(e) => {
-            touchStartX.current = e.touches[0]?.clientX ?? null;
-          }}
-          onTouchEnd={(e) => {
-            if (touchStartX.current === null) return;
-            const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
-            if (dx > 45) {
-              setLightboxIdx((lightboxIdx - 1 + visiblePhotos.length) % visiblePhotos.length);
-            } else if (dx < -45) {
-              setLightboxIdx((lightboxIdx + 1) % visiblePhotos.length);
-            }
-            touchStartX.current = null;
-          }}
-        >
-          <div className="gallery-lightbox__topbar">
-            <span className="gallery-lightbox__counter">
-              {lightboxIdx + 1} / {visiblePhotos.length}
-            </span>
-            <button
-              type="button"
-              className="gallery-lightbox__close"
-              onClick={() => setLightboxIdx(null)}
-              aria-label={t.gallery.closeLightbox}
-              autoFocus
-            >
-              <X size={20} aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className="gallery-lightbox__stage">
-            {visiblePhotos.length > 1 && (
-              <button
-                type="button"
-                className="gallery-lightbox__nav"
-                onClick={() =>
-                  setLightboxIdx((lightboxIdx - 1 + visiblePhotos.length) % visiblePhotos.length)
-                }
-                aria-label={t.gallery.prevImage}
-              >
-                <ChevronLeft size={22} aria-hidden="true" />
-              </button>
-            )}
-
-            <figure className="gallery-lightbox__figure">
-              {activePhoto.avifSrc || activePhoto.webpSrc ? (
-                <picture>
-                  {activePhoto.avifSrc && <source srcSet={activePhoto.avifSrc} type="image/avif" />}
-                  {activePhoto.webpSrc && <source srcSet={activePhoto.webpSrc} type="image/webp" />}
-                  <img
-                    src={activePhoto.src}
-                    alt={activePhoto.title}
-                    className="gallery-lightbox__img"
-                  />
-                </picture>
-              ) : (
-                <img
-                  src={activePhoto.src}
-                  alt={activePhoto.title}
-                  className="gallery-lightbox__img"
-                />
-              )}
-              <figcaption className="gallery-lightbox__cap">
-                {activePhoto.title}
-                {activePhoto.description && <small>{activePhoto.description}</small>}
-              </figcaption>
-            </figure>
-
-            {visiblePhotos.length > 1 && (
-              <button
-                type="button"
-                className="gallery-lightbox__nav"
-                onClick={() => setLightboxIdx((lightboxIdx + 1) % visiblePhotos.length)}
-                aria-label={t.gallery.nextImage}
-              >
-                <ChevronRight size={22} aria-hidden="true" />
-              </button>
-            )}
-          </div>
-          <div />
-        </div>
+      {lightboxIdx !== null && (
+        <Suspense fallback={null}>
+          <GalleryLightbox
+            photos={visiblePhotos}
+            activeIdx={lightboxIdx}
+            onChangeIdx={setLightboxIdx}
+            onClose={() => setLightboxIdx(null)}
+          />
+        </Suspense>
       )}
     </section>
   );

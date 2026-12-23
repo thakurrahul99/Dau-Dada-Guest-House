@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ExternalLink, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
@@ -12,6 +12,27 @@ interface LocationSectionProps {
 
 export const LocationSection: React.FC<LocationSectionProps> = ({ settings, content }) => {
   const { lang, t } = useLanguage();
+  const mapWrapRef = useRef<HTMLDivElement | null>(null);
+  const [showMap, setShowMap] = useState(false);
+
+  useEffect(() => {
+    const el = mapWrapRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShowMap(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShowMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const address = pickLang(settings?.address, lang, t.location.parikramaNote);
   const contactDesc = pickLang(content?.contactDescription, lang);
@@ -90,14 +111,16 @@ export const LocationSection: React.FC<LocationSectionProps> = ({ settings, cont
           </div>
         </div>
 
-        <div className="location-folio__map">
-          <iframe
-            title="Shri Dau Dada Guest House Location Map"
-            src={mapsEmbed}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            allowFullScreen
-          />
+        <div className="location-folio__map" ref={mapWrapRef}>
+          {showMap && (
+            <iframe
+              title="Shri Dau Dada Guest House Location Map"
+              src={mapsEmbed}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          )}
         </div>
       </div>
     </section>

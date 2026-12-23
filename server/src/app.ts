@@ -128,6 +128,10 @@ export function createApp() {
   // Serve built client in unified production deployments (404 status for unknown URLs)
   if (fs.existsSync(CLIENT_DIST)) {
     const KNOWN_SPA_PATHS = new Set(['/', '/privacy-policy', '/admin']);
+    app.use(
+      '/assets',
+      express.static(path.join(CLIENT_DIST, 'assets'), { maxAge: '365d', immutable: true })
+    );
     app.use(express.static(CLIENT_DIST, { maxAge: '1d' }));
     app.get(/^(?!\/api\/|\/uploads\/).*/, (req, res) => {
       const isKnownRoute =
