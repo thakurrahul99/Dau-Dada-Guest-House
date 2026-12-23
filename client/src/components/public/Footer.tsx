@@ -50,57 +50,6 @@ export const Footer: React.FC<FooterProps> = ({ settings, content }) => {
             loading="lazy"
           />
           <p className="site-footer__note">{note}</p>
-        </div>
-
-        <div className="site-footer__col">
-          <h3 className="site-footer__heading">{t.footer.quickLinks}</h3>
-          <ul className="site-footer__links">
-            <li><a href="#home">{t.nav.home}</a></li>
-            <li><a href="#about">{t.nav.about}</a></li>
-            <li><a href="#rooms">{t.nav.rooms}</a></li>
-            <li><a href="#facilities">{t.nav.facilities}</a></li>
-            <li><a href="#gallery">{t.nav.gallery}</a></li>
-            <li><a href="#nearby">{t.nav.nearby}</a></li>
-            <li><a href="#contact">{t.nav.contact}</a></li>
-            <li><a href="#book">{t.nav.bookNow}</a></li>
-            <li><Link to="/privacy-policy">{t.privacy.linkLabel}</Link></li>
-          </ul>
-        </div>
-
-        <div className="site-footer__col">
-          <h3 className="site-footer__heading">{t.footer.contactHeading}</h3>
-          <div className="site-footer__contact">
-            <p className="site-footer__line">
-              <MapPin size={16} aria-hidden="true" />
-              <span>{address}</span>
-            </p>
-            <p className="site-footer__line">
-              <ExternalLink size={16} aria-hidden="true" />
-              <a href={mapsDirections} target="_blank" rel="noopener noreferrer">
-                {t.location.openMaps}
-              </a>
-            </p>
-            <p className="site-footer__line">
-              <Phone size={16} aria-hidden="true" />
-              <a href={telHref}>{contactPhone}</a>
-            </p>
-            <p className="site-footer__line">
-              <MessageCircle size={16} aria-hidden="true" />
-              <a href={waHref} target="_blank" rel="noopener noreferrer">
-                {whatsapp}
-              </a>
-            </p>
-          </div>
-
-          <div className="site-footer__lang">
-            <button type="button" className="lang-toggle" onClick={toggleLang}>
-              <Globe size={15} aria-hidden="true" />
-              <span>
-                {t.footer.languageLabel}: {lang === 'en' ? 'English → हिन्दी' : 'हिन्दी → English'}
-              </span>
-            </button>
-          </div>
-
           {hasSocial && (
             <div className="site-footer__social">
               <span className="site-footer__social-label">{t.footer.followUs}</span>
@@ -161,6 +110,56 @@ export const Footer: React.FC<FooterProps> = ({ settings, content }) => {
               </div>
             </div>
           )}
+        </div>
+
+        <div className="site-footer__col">
+          <h3 className="site-footer__heading">{t.footer.quickLinks}</h3>
+          <ul className="site-footer__links">
+            <li><a href="#home">{t.nav.home}</a></li>
+            <li><a href="#about">{t.nav.about}</a></li>
+            <li><a href="#rooms">{t.nav.rooms}</a></li>
+            <li><a href="#facilities">{t.nav.facilities}</a></li>
+            <li><a href="#gallery">{t.nav.gallery}</a></li>
+            <li><a href="#nearby">{t.nav.nearby}</a></li>
+            <li><a href="#contact">{t.nav.contact}</a></li>
+            <li><a href="#book">{t.nav.bookNow}</a></li>
+            <li><Link to="/privacy-policy">{t.privacy.linkLabel}</Link></li>
+          </ul>
+        </div>
+
+        <div className="site-footer__col">
+          <h3 className="site-footer__heading">{t.footer.contactHeading}</h3>
+          <div className="site-footer__contact">
+            <p className="site-footer__line">
+              <MapPin size={16} aria-hidden="true" />
+              <span>{address}</span>
+            </p>
+            <p className="site-footer__line">
+              <ExternalLink size={16} aria-hidden="true" />
+              <a href={mapsDirections} target="_blank" rel="noopener noreferrer">
+                {t.location.openMaps}
+              </a>
+            </p>
+            <p className="site-footer__line">
+              <Phone size={16} aria-hidden="true" />
+              <a href={telHref}>{contactPhone}</a>
+            </p>
+            <p className="site-footer__line">
+              <MessageCircle size={16} aria-hidden="true" />
+              <a href={waHref} target="_blank" rel="noopener noreferrer">
+                {whatsapp}
+              </a>
+            </p>
+          </div>
+
+          <div className="site-footer__lang">
+            <button type="button" className="lang-toggle" onClick={toggleLang}>
+              <Globe size={15} aria-hidden="true" />
+              <span>
+                {t.footer.languageLabel}: {lang === 'en' ? 'English → हिन्दी' : 'हिन्दी → English'}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 
