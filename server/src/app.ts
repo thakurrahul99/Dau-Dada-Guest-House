@@ -26,6 +26,9 @@ export function createApp() {
     .split(',')
     .map((o) => o.trim().replace(/\/$/, ''))
     .filter(Boolean);
+  const isAllowedDevelopmentOrigin = (origin: string): boolean =>
+    env.nodeEnv !== 'production' &&
+    /^https?:\/\/(?:localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 
   app.use(
     helmet({
@@ -38,7 +41,10 @@ export function createApp() {
           fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
           imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com'],
           frameSrc: ["'self'", 'https://maps.google.com', 'https://www.google.com'],
-          connectSrc: ["'self'", ...allowedOrigins],
+          connectSrc:
+            env.nodeEnv === 'production'
+              ? ["'self'", ...allowedOrigins]
+              : ["'self'", 'http://localhost:*', 'http://127.0.0.1:*', ...allowedOrigins],
         },
       },
     })
@@ -48,7 +54,7 @@ export function createApp() {
     cors((req, callback) => {
       const origin = req.headers.origin;
       const sameOrigin = origin && origin === `${req.protocol}://${req.get('host')}`;
-      if (!origin || sameOrigin || allowedOrigins.includes(origin)) {
+      if (!origin || sameOrigin || allowedOrigins.includes(origin) || isAllowedDevelopmentOrigin(origin)) {
         return callback(null, { origin: true, credentials: true });
       }
       return callback(new Error('Origin not allowed by CORS policy.'));
@@ -69,7 +75,7 @@ export function createApp() {
     const origin = req.headers.origin;
     const sameOrigin = origin && origin === `${req.protocol}://${req.get('host')}`;
     if (origin) {
-      if (!sameOrigin && !allowedOrigins.includes(origin)) {
+      if (!sameOrigin && !allowedOrigins.includes(origin) && !isAllowedDevelopmentOrigin(origin)) {
         res.status(403).json({ error: 'Cross-site request blocked.' });
         return;
       }

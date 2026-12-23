@@ -96,36 +96,6 @@
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 0.75rem 1.25rem 0.25rem 0.85rem;
-}
-
-.hero__arch-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: visible;
-}
-
-@keyframes heroArchDraw {
-  from {
-    stroke-dashoffset: 1;
-    opacity: 0.2;
-  }
-  to {
-    stroke-dashoffset: 0;
-    opacity: 0.55;
-  }
-}
-
-.hero__arch-path {
-  stroke: var(--color-genda-bright);
-  stroke-width: 1;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0.55;
-  animation: heroArchDraw 1.3s var(--ease-elegant) 120ms both;
 }
 
 .hero__greeting {
