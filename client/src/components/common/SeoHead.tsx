@@ -83,6 +83,12 @@ export const SeoHead: React.FC<SeoHeadProps> = ({ data, heroImageUrl }) => {
       /\s+/g,
       '-'
     );
+    const sameAs = [
+      data.settings?.socialLinks?.instagram?.trim(),
+      data.settings?.socialLinks?.facebook?.trim(),
+      data.settings?.socialLinks?.telegram?.trim(),
+    ].filter((url): url is string => Boolean(url));
+
     const lodgingEntity: Record<string, unknown> = {
       '@type': 'LodgingBusiness',
       '@id': `${canonicalUrl}#lodging`,
@@ -107,6 +113,7 @@ export const SeoHead: React.FC<SeoHeadProps> = ({ data, heroImageUrl }) => {
         'https://www.google.com/maps/dir/?api=1&destination=27.4731875,77.4504375',
       telephone,
       priceRange: data.settings?.indicativePriceRange || '₹1,200 - ₹1,500',
+      ...(sameAs.length > 0 ? { sameAs } : {}),
       amenityFeature: data.facilities.map((fac) => ({
         '@type': 'LocationFeatureSpecification',
         name: pickLang(fac.title, lang),

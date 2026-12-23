@@ -490,6 +490,7 @@ const siteConfigUpdateSchema = z.object({
       socialLinks: z.object({
         instagram: safeUrlSchema.default(''),
         facebook: safeUrlSchema.default(''),
+        telegram: safeUrlSchema.default(''),
         youtube: safeUrlSchema.default(''),
       }),
       logoOverrides: z.object({
@@ -582,7 +583,13 @@ router.put('/site-config', requireRole('owner'), async (req, res) => {
     config.content = { ...config.content, ...parsed.data.content };
   }
   if (parsed.data.settings) {
-    config.settings = { ...config.settings, ...parsed.data.settings };
+    config.settings = {
+      ...config.settings,
+      ...parsed.data.settings,
+      socialLinks: parsed.data.settings.socialLinks
+        ? { ...config.settings.socialLinks, ...parsed.data.settings.socialLinks }
+        : config.settings.socialLinks,
+    };
   }
   if (parsed.data.stayInfo) {
     config.stayInfo = { ...config.stayInfo, ...parsed.data.stayInfo };

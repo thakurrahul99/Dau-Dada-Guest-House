@@ -199,6 +199,57 @@ export const SettingsPanel: React.FC = () => {
             onChange={(e) => setSettings({ ...settings, mapsEmbedUrl: e.target.value })}
           />
         </div>
+        <div className="form-field">
+          <label>Instagram URL</label>
+          <input
+            type="url"
+            placeholder="https://www.instagram.com/shridaudada"
+            value={settings.socialLinks?.instagram || ''}
+            onChange={(e) =>
+              setSettings({
+                ...settings,
+                socialLinks: {
+                  ...settings.socialLinks,
+                  instagram: e.target.value,
+                },
+              })
+            }
+          />
+        </div>
+        <div className="form-field">
+          <label>Facebook URL</label>
+          <input
+            type="url"
+            placeholder="https://www.facebook.com/share/1CeRxRrhim/"
+            value={settings.socialLinks?.facebook || ''}
+            onChange={(e) =>
+              setSettings({
+                ...settings,
+                socialLinks: {
+                  ...settings.socialLinks,
+                  facebook: e.target.value,
+                },
+              })
+            }
+          />
+        </div>
+        <div className="form-field">
+          <label>Telegram URL</label>
+          <input
+            type="url"
+            placeholder="https://t.me/shridaudada"
+            value={settings.socialLinks?.telegram || ''}
+            onChange={(e) =>
+              setSettings({
+                ...settings,
+                socialLinks: {
+                  ...settings.socialLinks,
+                  telegram: e.target.value,
+                },
+              })
+            }
+          />
+        </div>
       </div>
 
       <h3 style={{ fontSize: 'var(--text-lg)', marginTop: '0.5rem' }}>

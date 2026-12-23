@@ -69,8 +69,9 @@ export const FALLBACK_SITE_DATA: PublicSiteData = {
     mapsEmbedUrl:
       'https://maps.google.com/maps?q=27.4731875,77.4504375&t=&z=16&ie=UTF8&iwloc=&output=embed',
     socialLinks: {
-      instagram: '',
-      facebook: '',
+      instagram: 'https://www.instagram.com/shridaudada',
+      facebook: 'https://www.facebook.com/share/1CeRxRrhim/',
+      telegram: 'https://t.me/shridaudada',
       youtube: '',
     },
     logoOverrides: {

@@ -32,7 +32,10 @@ export const Footer: React.FC<FooterProps> = ({ settings, content }) => {
     'https://www.google.com/maps/dir/?api=1&destination=27.4731875,77.4504375';
 
   const social = settings?.socialLinks;
-  const hasSocial = Boolean(social?.instagram || social?.facebook || social?.youtube);
+  const instagramUrl = social?.instagram?.trim() || '';
+  const facebookUrl = social?.facebook?.trim() || '';
+  const telegramUrl = social?.telegram?.trim() || '';
+  const hasSocial = Boolean(instagramUrl || facebookUrl || telegramUrl);
 
   return (
     <footer className="site-footer">
@@ -100,21 +103,62 @@ export const Footer: React.FC<FooterProps> = ({ settings, content }) => {
 
           {hasSocial && (
             <div className="site-footer__social">
-              {social?.instagram && (
-                <a href={social.instagram} target="_blank" rel="noopener noreferrer">
-                  Instagram
-                </a>
-              )}
-              {social?.facebook && (
-                <a href={social.facebook} target="_blank" rel="noopener noreferrer">
-                  Facebook
-                </a>
-              )}
-              {social?.youtube && (
-                <a href={social.youtube} target="_blank" rel="noopener noreferrer">
-                  YouTube
-                </a>
-              )}
+              <span className="site-footer__social-label">{t.footer.followUs}</span>
+              <div className="site-footer__social-list">
+                {instagramUrl && (
+                  <a
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="site-footer__social-link"
+                    aria-label={
+                      lang === 'hi'
+                        ? 'इंस्टाग्राम पर श्री दाऊ दादा गेस्ट हाउस'
+                        : 'Shri Dau Dada Guest House on Instagram'
+                    }
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                    </svg>
+                  </a>
+                )}
+                {facebookUrl && (
+                  <a
+                    href={facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="site-footer__social-link"
+                    aria-label={
+                      lang === 'hi'
+                        ? 'फ़ेसबुक पर श्री दाऊ दादा गेस्ट हाउस'
+                        : 'Shri Dau Dada Guest House on Facebook'
+                    }
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                      <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+                    </svg>
+                  </a>
+                )}
+                {telegramUrl && (
+                  <a
+                    href={telegramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="site-footer__social-link"
+                    aria-label={
+                      lang === 'hi'
+                        ? 'टेलीग्राम पर श्री दाऊ दादा गेस्ट हाउस'
+                        : 'Shri Dau Dada Guest House on Telegram'
+                    }
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                      <path d="M21.94 4.66a1.5 1.5 0 0 0-2-.41L2.9 11.02a1.25 1.25 0 0 0 .1 2.34l4.38 1.37 1.72 5.48a1 1 0 0 0 1.67.4l2.44-2.48 4.44 3.26a1.5 1.5 0 0 0 2.35-.93l2.22-14.43a1.5 1.5 0 0 0-.28-1.37ZM9.74 14.37l-.72 3.16-1.07-3.41 9.61-6.21-7.82 6.46Z" />
+                    </svg>
+                  </a>
+                )}
+              </div>
             </div>
           )}
         </div>

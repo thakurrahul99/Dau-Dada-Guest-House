@@ -31,6 +31,7 @@ export interface ISiteConfig extends Document {
     socialLinks: {
       instagram: string;
       facebook: string;
+      telegram: string;
       youtube: string;
     };
     logoOverrides: {
@@ -149,6 +150,7 @@ const SiteConfigSchema = new Schema<ISiteConfig>(
       socialLinks: {
         instagram: { type: String, default: '', trim: true },
         facebook: { type: String, default: '', trim: true },
+        telegram: { type: String, default: '', trim: true },
         youtube: { type: String, default: '', trim: true },
       },
       logoOverrides: {

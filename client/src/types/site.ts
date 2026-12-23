@@ -92,7 +92,8 @@ export interface PropertySettings {
   socialLinks: {
     instagram: string;
     facebook: string;
-    youtube: string;
+    telegram: string;
+    youtube?: string;
   };
   logoOverrides: {
     lightUrl: string;

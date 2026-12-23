@@ -77,6 +77,9 @@ describe('Shri Dau Dada Guest House API', () => {
       data.settings.mapsEmbedUrl,
       'https://maps.google.com/maps?q=27.4731875,77.4504375&t=&z=16&ie=UTF8&iwloc=&output=embed'
     );
+    assert.equal(data.settings.socialLinks.instagram, 'https://www.instagram.com/shridaudada');
+    assert.equal(data.settings.socialLinks.facebook, 'https://www.facebook.com/share/1CeRxRrhim/');
+    assert.equal(data.settings.socialLinks.telegram, 'https://t.me/shridaudada');
   });
 
   it('rejects unauthenticated admin access', async () => {

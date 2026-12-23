@@ -100,8 +100,9 @@ export async function ensureInitialData(): Promise<void> {
         mapsDirectionsUrl: VERIFIED_MAPS_DIRECTIONS_URL,
         mapsEmbedUrl: VERIFIED_MAPS_EMBED_URL,
         socialLinks: {
-          instagram: '',
-          facebook: '',
+          instagram: 'https://www.instagram.com/shridaudada',
+          facebook: 'https://www.facebook.com/share/1CeRxRrhim/',
+          telegram: 'https://t.me/shridaudada',
           youtube: '',
         },
         logoOverrides: {
@@ -152,6 +153,21 @@ export async function ensureInitialData(): Promise<void> {
         'हमारा 27 कक्षों का परिसर',
         'हमारा गेस्ट हाउस परिसर'
       );
+      dirty = true;
+    }
+    const rawConfig = await SiteConfig.collection.findOne<{
+      settings?: { socialLinks?: { instagram?: string; facebook?: string; telegram?: string } };
+    }>({ singletonKey: 'primary' });
+    if (rawConfig?.settings?.socialLinks?.telegram === undefined) {
+      configExists.settings.socialLinks = {
+        instagram:
+          configExists.settings.socialLinks?.instagram || 'https://www.instagram.com/shridaudada',
+        facebook:
+          configExists.settings.socialLinks?.facebook ||
+          'https://www.facebook.com/share/1CeRxRrhim/',
+        telegram: 'https://t.me/shridaudada',
+        youtube: configExists.settings.socialLinks?.youtube || '',
+      };
       dirty = true;
     }
     if (dirty) {
