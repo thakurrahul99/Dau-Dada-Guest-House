@@ -105,7 +105,7 @@ export const AdminDashboardPage: React.FC = () => {
       <aside className="admin-sidebar">
         <div className="admin-sidebar__brand">
           <img
-            src={defaultBrandAssets.logoDarkSvg}
+            src={defaultBrandAssets.logoNavPng}
             alt="Shri Dau Dada Guest House"
             className="admin-sidebar__logo"
           />

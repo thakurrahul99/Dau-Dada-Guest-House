@@ -33,7 +33,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess }) => {
     <div className="admin-login-page">
       <div className="admin-login-card">
         <img
-          src={defaultBrandAssets.logoLightSvg}
+          src={defaultBrandAssets.logoNavPng}
           alt="Shri Dau Dada Guest House"
           className="admin-login-card__logo"
         />

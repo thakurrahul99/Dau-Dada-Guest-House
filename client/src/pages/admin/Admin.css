@@ -19,9 +19,12 @@
 }
 
 .admin-login-card__logo {
-  height: 48px;
+  height: 54px;
   width: auto;
   margin-inline: auto;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-neelambar);
 }
 
 .admin-login-card__header {

@@ -9,7 +9,6 @@ import { SacredDivider } from '../components/common/SacredMotifs';
 import { ParikramaPath } from '../components/public/ParikramaPath';
 import { Navbar } from '../components/public/Navbar';
 import { Hero } from '../components/public/Hero';
-import { CinematicSlideshow } from '../components/public/CinematicSlideshow';
 import { AboutSection } from '../components/public/AboutSection';
 import { RoomsSection } from '../components/public/RoomsSection';
 import { FacilitiesSection } from '../components/public/FacilitiesSection';
@@ -109,7 +108,6 @@ export const HomePage: React.FC = () => {
 
         {displayData && (
           <ParikramaPath>
-            <CinematicSlideshow items={displayData.gallery} excludeId={realExteriorPhoto?._id} />
             <AboutSection
               content={displayData.content}
               settings={displayData.settings}

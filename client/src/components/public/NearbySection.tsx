@@ -38,19 +38,23 @@ export const NearbySection: React.FC<NearbySectionProps> = ({ places }) => {
               place.isDistanceVerified && Boolean(place.distanceText?.trim());
             const isLead = idx === 0;
 
+            const hasPhoto = Boolean(place.imageUrl && !place.isPlaceholder);
+
             return (
               <article
                 key={place._id}
-                className={`nearby-card ${isLead ? 'nearby-card--lead' : ''}`}
+                className={`nearby-card ${isLead && hasPhoto ? 'nearby-card--lead' : ''} ${!hasPhoto ? 'nearby-card--compact' : ''}`}
               >
-                <div className="nearby-card__media">
-                  <EditorialMedia
-                    src={place.imageUrl}
-                    alt={name}
-                    isPlaceholder={place.isPlaceholder}
-                    className="nearby-media-img"
-                  />
-                </div>
+                {hasPhoto && (
+                  <div className="nearby-card__media">
+                    <EditorialMedia
+                      src={place.imageUrl}
+                      alt={name}
+                      isPlaceholder={place.isPlaceholder}
+                      className="nearby-media-img"
+                    />
+                  </div>
+                )}
 
                 <div className="nearby-card__content">
                   <div className="nearby-meta">
