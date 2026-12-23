@@ -177,7 +177,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 style={{
                   fontSize: 'var(--text-xs)',
                   fontWeight: 700,
-                  color: 'var(--color-tulsi)',
+                  color: 'var(--color-genda-bright)',
                   margin: 0,
                 }}
               >
@@ -192,31 +192,31 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 display: 'grid',
                 gap: '0.55rem',
                 paddingTop: '0.75rem',
-                borderTop: '1px solid var(--color-border)',
+                borderTop: '1px solid var(--color-on-dark-rule)',
                 fontSize: 'var(--text-xs)',
-                color: 'var(--color-ink)',
+                color: 'var(--color-on-dark)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                <Phone size={14} aria-hidden="true" />
+                <Phone size={14} aria-hidden="true" style={{ color: 'var(--color-genda-bright)', flexShrink: 0 }} />
                 <span>
                   {lang === 'hi' ? 'फ़ोन:' : 'Phone:'}{' '}
                   <a
                     href={`tel:${(settings?.contactNumber || whatsappNumber).replace(/[^\d+]/g, '')}`}
-                    style={{ fontWeight: 600, color: 'var(--color-yamuna)' }}
+                    style={{ fontWeight: 600, color: 'var(--color-genda-bright)' }}
                   >
                     {settings?.contactNumber || whatsappNumber}
                   </a>
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                <MessageCircle size={14} aria-hidden="true" />
+                <MessageCircle size={14} aria-hidden="true" style={{ color: 'var(--color-genda-bright)', flexShrink: 0 }} />
                 <span>
                   WhatsApp: <strong>{whatsappNumber}</strong>
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.45rem' }}>
-                <MapPin size={14} aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <MapPin size={14} aria-hidden="true" style={{ color: 'var(--color-genda-bright)', flexShrink: 0, marginTop: '2px' }} />
                 <span>
                   {pickLang(
                     settings?.address,
@@ -226,7 +226,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 </span>
               </div>
               {pickLang(cancellationPolicy, lang) && (
-                <p style={{ margin: '0.2rem 0 0', color: 'var(--color-ink-muted)' }}>
+                <p style={{ margin: '0.2rem 0 0', color: 'var(--color-on-dark-muted)' }}>
                   <strong>{lang === 'hi' ? 'रद्दीकरण नियम:' : 'Cancellation:'}</strong>{' '}
                   {pickLang(cancellationPolicy, lang)}
                 </p>
