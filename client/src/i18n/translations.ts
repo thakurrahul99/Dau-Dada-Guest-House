@@ -81,8 +81,7 @@ export const uiStrings = {
     rooms: {
       eyebrow: 'Accommodation',
       title: 'Rooms for Peaceful Rest',
-      subtitle:
-        'Choose between AC and Non-AC rooms designed for families, pilgrims, and visitors in Braj Bhoomi.',
+      subtitle: '',
       perNight: 'per night',
       pricePending: '₹1,200 – ₹1,500 / night (confirmed on enquiry)',
       available: 'Available',
@@ -312,8 +311,7 @@ export const uiStrings = {
     rooms: {
       eyebrow: 'आवास व्यवस्था',
       title: 'शांतिपूर्ण विश्राम के लिए कक्ष',
-      subtitle:
-        'ब्रज भूमि में परिवारों, श्रद्धालुओं और यात्रियों के शांत विश्राम के लिए AC और Non-AC कक्ष श्रेणियाँ।',
+      subtitle: '',
       perNight: 'प्रति रात्रि',
       pricePending: '₹1,200 – ₹1,500 / रात्रि (पूछताछ पर पुष्ट)',
       available: 'उपलब्ध',

@@ -35,12 +35,12 @@ export const RoomsSection: React.FC<RoomsSectionProps> = ({
   return (
     <section id="rooms" className="section section--ivory rooms-section">
       <div className="container">
-        <div className="section-header section-header--split">
+        <div className={`section-header ${t.rooms.subtitle ? 'section-header--split' : ''}`}>
           <div>
             <span className="section-eyebrow">{t.rooms.eyebrow}</span>
             <h2 className="section-title">{t.rooms.title}</h2>
           </div>
-          <p className="section-subtitle">{t.rooms.subtitle}</p>
+          {t.rooms.subtitle && <p className="section-subtitle">{t.rooms.subtitle}</p>}
         </div>
 
         <div className="rooms-showcases">
