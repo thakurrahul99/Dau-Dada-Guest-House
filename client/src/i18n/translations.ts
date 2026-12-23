@@ -105,8 +105,7 @@ export const uiStrings = {
     nearby: {
       eyebrow: 'Sacred Surroundings',
       title: 'Nearby Temples & Spiritual Places',
-      subtitle:
-        'Revered landmarks of Govardhan and Braj Bhoomi accessible from our guest house on Parikrama Marg.',
+      subtitle: '',
       regionFallback: 'Govardhan • Braj Bhoomi',
       getDirections: 'Directions on Google Maps',
       verifiedDistanceLabel: 'Distance:',
@@ -337,8 +336,7 @@ export const uiStrings = {
     nearby: {
       eyebrow: 'पावन तीर्थ स्थल',
       title: 'निकटवर्ती मंदिर एवं दर्शनीय स्थल',
-      subtitle:
-        'परिक्रमा मार्ग स्थित हमारे गेस्ट हाउस से गोवर्धन और ब्रज भूमि के प्रमुख पावन स्थलों की जानकारी।',
+      subtitle: '',
       regionFallback: 'गोवर्धन • ब्रज भूमि',
       getDirections: 'Google Maps पर दिशा देखें',
       verifiedDistanceLabel: 'दूरी:',

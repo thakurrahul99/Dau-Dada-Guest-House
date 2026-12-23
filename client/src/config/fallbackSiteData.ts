@@ -25,8 +25,8 @@ export const FALLBACK_SITE_DATA: PublicSiteData = {
       hi: 'हमारे गेस्ट हाउस की झलक',
     },
     gallerySubtitle: {
-      en: 'Take a closer look at your stay in Braj.',
-      hi: 'ब्रज में आपके शांत प्रवास की एक झलक।',
+      en: '',
+      hi: '',
     },
     aboutHeading: {
       en: 'Peaceful Hospitality in the Sacred Land of Braj',

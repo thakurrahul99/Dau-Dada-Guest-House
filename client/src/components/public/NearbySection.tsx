@@ -32,12 +32,12 @@ export const NearbySection: React.FC<NearbySectionProps> = ({ places }) => {
   return (
     <section id="nearby" className="section section--ivory nearby-section">
       <div className="container">
-        <div className="section-header section-header--split">
+        <div className={`section-header ${t.nearby.subtitle ? 'section-header--split' : ''}`}>
           <div>
             <span className="section-eyebrow">{t.nearby.eyebrow}</span>
             <h2 className="section-title">{t.nearby.title}</h2>
           </div>
-          <p className="section-subtitle">{t.nearby.subtitle}</p>
+          {t.nearby.subtitle && <p className="section-subtitle">{t.nearby.subtitle}</p>}
         </div>
 
         <div

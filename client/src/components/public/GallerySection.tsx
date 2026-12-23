@@ -94,21 +94,17 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items, content }
     lang,
     lang === 'hi' ? 'हमारे गेस्ट हाउस की झलक' : 'Explore Our Guest House'
   );
-  const subtitle = pickLang(
-    content?.gallerySubtitle,
-    lang,
-    lang === 'hi' ? 'ब्रज में आपके शांत प्रवास की एक झलक।' : 'Take a closer look at your stay in Braj.'
-  );
+  const subtitle = pickLang(content?.gallerySubtitle, lang, '').trim();
 
   return (
     <section id="gallery" className="section section--ivory gallery-section">
       <div className="container">
-        <div className="section-header section-header--split">
+        <div className={`section-header ${subtitle ? 'section-header--split' : ''}`}>
           <div>
             <span className="section-eyebrow">{t.gallery.eyebrow}</span>
             <h2 className="section-title">{heading}</h2>
           </div>
-          <p className="section-subtitle">{subtitle}</p>
+          {subtitle && <p className="section-subtitle">{subtitle}</p>}
         </div>
 
         <div className="gallery-filters" role="tablist" aria-label={t.gallery.eyebrow}>

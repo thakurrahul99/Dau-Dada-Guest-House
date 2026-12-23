@@ -118,15 +118,6 @@ export const HomePage: React.FC = () => {
             <RoomsSection
               rooms={displayData.rooms}
               onSelectRoomType={(roomType) => setSelectedRoomType(roomType)}
-              fallbackNotice={
-                error || (slowResponse && !data)
-                  ? {
-                      isOffline: Boolean(error),
-                      retrying: loading,
-                      onRetry: () => loadSiteData(),
-                    }
-                  : null
-              }
             />
             <FacilitiesSection facilities={displayData.facilities} />
             <GallerySection items={displayData.gallery} content={displayData.content} />
