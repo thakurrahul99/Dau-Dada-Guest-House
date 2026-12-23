@@ -183,32 +183,4 @@
   .nearby-desc {
     font-size: var(--text-sm);
   }
-
-  .nearby-card--lead {
-    grid-column: 1 / -1;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: clamp(2rem, 4vw, 3.25rem);
-    align-items: center;
-    padding-bottom: clamp(2rem, 4vw, 3rem);
-    margin-bottom: 0.5rem;
-    border-bottom: 1px solid var(--color-border-strong);
-  }
-
-  .nearby-card--lead .nearby-card--compact {
-  justify-content: center;
-  background: var(--color-surface);
-}
-
-.nearby-card--compact .nearby-card__content {
-  padding: 1.15rem 1.2rem;
-}
-
-.nearby-card__media {
-    aspect-ratio: 16 / 10;
-    border-color: var(--color-border-gold);
-  }
-
-  .nearby-card--lead .nearby-card__title {
-    font-size: var(--text-2xl);
-  }
 }
