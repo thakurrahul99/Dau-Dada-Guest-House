@@ -13,6 +13,18 @@ export const ParikramaPath: React.FC<{ children: React.ReactNode }> = ({ childre
   const [diyaY, setDiyaY] = useState(0);
 
   useEffect(() => {
+    const diya = railRef.current?.querySelector('.parikrama-rail__diya');
+    if (!diya || !('IntersectionObserver' in window)) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      diya.classList.toggle('is-visible', entry.isIntersecting);
+    });
+    observer.observe(diya);
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (mq?.matches) {
       setProgress(1);

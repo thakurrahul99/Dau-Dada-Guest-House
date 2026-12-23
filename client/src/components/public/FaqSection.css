@@ -38,4 +38,39 @@
   color: var(--color-ink-muted);
   font-size: var(--text-base);
   line-height: 1.72;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 220ms var(--ease-elegant),
+    transform 220ms var(--ease-elegant),
+    display 220ms allow-discrete;
+}
+
+.faq-item__panel:not(.faq-item__panel--open) {
+  display: none;
+  opacity: 0;
+  transform: translateY(-0.3rem) scale(0.99);
+}
+
+@starting-style {
+  .faq-item__panel.faq-item__panel--open {
+    opacity: 0;
+    transform: translateY(-0.3rem) scale(0.99);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-item__icon,
+  .faq-item__panel {
+    transition: none;
+  }
+
+  .faq-item__panel {
+    transform: none;
+    opacity: 1;
+  }
+
+  .faq-item__trigger[aria-expanded='true'] .faq-item__icon {
+    transform: none;
+  }
 }

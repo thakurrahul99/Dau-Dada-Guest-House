@@ -111,7 +111,7 @@ export const Hero: React.FC<HeroProps> = ({
 
       <div className="container hero__layout">
         <div className="hero__editorial">
-          <div className="hero__arch-frame">
+          <div className="hero__title-group">
             <p className="hero__greeting" lang="hi">
               {t.hero.greeting}
             </p>

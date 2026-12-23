@@ -27,12 +27,14 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({ facilities
             alt=""
             aria-hidden="true"
             className="facilities-intro__seal"
+            loading="lazy"
+            decoding="async"
           />
         </div>
 
         <ul className="facilities-compendium" aria-label={t.facilities.title}>
           {facilities.map((fac) => (
-            <li key={fac._id} className="facility-row">
+            <li key={fac._id} className="facility-row" tabIndex={0}>
               <div className="facility-row__icon">
                 <FacilityIcon icon={fac.icon} size={19} />
               </div>

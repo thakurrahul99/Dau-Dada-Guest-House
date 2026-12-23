@@ -43,6 +43,37 @@
   will-change: transform;
 }
 
+.parikrama-rail__diya::before {
+  content: '';
+  position: absolute;
+  width: 4px;
+  height: 6px;
+  left: 2px;
+  top: -6px;
+  border-radius: 60% 40% 55% 45%;
+  background: var(--color-genda-bright);
+  box-shadow: 0 0 5px rgba(242, 183, 56, 0.6);
+  transform-origin: center bottom;
+  opacity: 0.9;
+  animation: diyaFlicker 780ms ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.parikrama-rail__diya.is-visible::before {
+  animation-play-state: running;
+}
+
+@keyframes diyaFlicker {
+  from {
+    opacity: 0.62;
+    transform: scale(0.86, 0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08, 1.04);
+  }
+}
+
 @media (min-width: 1360px) {
   .parikrama-rail {
     left: max(12px, calc(50% - 664px));
@@ -56,6 +87,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .parikrama-rail__diya::before {
+    animation: none;
+  }
+
   .parikrama-rail__progress {
     transition: none;
     stroke-dashoffset: 0 !important;

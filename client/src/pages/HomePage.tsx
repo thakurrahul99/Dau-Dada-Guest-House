@@ -83,6 +83,32 @@ export const HomePage: React.FC = () => {
   const showFallback = !data && (Boolean(error) || slowResponse);
   const displayData: PublicSiteData | null = data ?? (showFallback ? FALLBACK_SITE_DATA : null);
 
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+
+    const targets = document.querySelectorAll<HTMLElement>(
+      '.ornament-divider'
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('motion-in-view');
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.15 }
+    );
+
+    targets.forEach((target) => {
+      if (target.classList.contains('motion-in-view')) return;
+      target.classList.add('motion-ready');
+      observer.observe(target);
+    });
+
+    return () => observer.disconnect();
+  }, [displayData]);
+
   const realExteriorPhoto = displayData?.gallery?.find(
     (g) => g.category === 'exterior' && !g.isPlaceholder
   );

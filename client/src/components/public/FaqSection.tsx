@@ -44,11 +44,13 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ faqs = [] }) => {
                   <span>{pickLang(item.question, lang)}</span>
                   <ChevronDown size={19} className="faq-item__icon" aria-hidden="true" />
                 </button>
-                {isOpen && (
-                  <div id={panelId} className="faq-item__panel">
-                    <p>{pickLang(item.answer, lang)}</p>
-                  </div>
-                )}
+                <div
+                  id={panelId}
+                  className={`faq-item__panel ${isOpen ? 'faq-item__panel--open' : ''}`}
+                  aria-hidden={!isOpen}
+                >
+                  <p>{pickLang(item.answer, lang)}</p>
+                </div>
               </div>
             );
           })}

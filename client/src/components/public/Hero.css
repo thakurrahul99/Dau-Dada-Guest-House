@@ -91,7 +91,7 @@
   align-items: flex-start;
 }
 
-.hero__arch-frame {
+.hero__title-group {
   position: relative;
   display: inline-flex;
   flex-direction: column;
@@ -390,7 +390,6 @@ html[lang='hi'] .hero-cta {
 @media (prefers-reduced-motion: reduce) {
   .hero__img,
   .hero__editorial,
-  .hero__arch-path,
   .hero__greeting,
   .hero__title,
   .hero__descriptor,

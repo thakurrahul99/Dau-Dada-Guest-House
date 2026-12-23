@@ -210,6 +210,34 @@ button {
 }
 
 .ornament-divider__line {
+  transform: scaleX(1);
+  transform-origin: center;
+  transition: transform 800ms var(--ease-elegant);
+}
+
+.ornament-divider__line:last-child {
+  transform-origin: center;
+}
+
+.ornament-divider.motion-ready:not(.motion-in-view) .ornament-divider__line {
+  transform: scaleX(0);
+}
+
+.ornament-divider__motif svg path {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 900ms var(--ease-elegant);
+}
+
+.ornament-divider.motion-ready:not(.motion-in-view) .ornament-divider__motif svg path {
+  stroke-dashoffset: 80;
+}
+
+.ornament-divider.motion-ready.motion-in-view .ornament-divider__motif svg path {
+  stroke-dashoffset: 0;
+}
+
+.ornament-divider__line {
   height: 1px;
   width: min(5rem, 18vw);
   background: linear-gradient(90deg, transparent, var(--color-genda), transparent);
@@ -258,6 +286,37 @@ button {
   box-shadow: var(--shadow-md);
 }
 
+.btn--gold,
+.hero-cta--primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.btn--gold::after,
+.hero-cta--primary::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -50% auto -50% -45%;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  opacity: 0;
+  transform: translateX(-140%) skewX(-18deg);
+  transition:
+    transform 650ms var(--ease-elegant),
+    opacity 180ms ease;
+  pointer-events: none;
+}
+
+.btn--gold:hover:not(:disabled)::after,
+.btn--gold:focus-visible::after,
+.hero-cta--primary:hover::after,
+.hero-cta--primary:focus-visible::after {
+  opacity: 1;
+  transform: translateX(500%) skewX(-18deg);
+}
+
 .btn--neelambar {
   background-color: var(--color-neelambar);
   color: var(--color-on-dark);
@@ -272,6 +331,32 @@ button {
   background-color: rgba(13, 23, 54, 0.45);
   color: var(--color-on-dark);
   border-color: var(--color-genda-rule);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ornament-divider__line,
+  .ornament-divider__motif svg path,
+  .btn--gold::after,
+  .hero-cta--primary::after {
+    transition: none;
+    animation: none;
+    transform: none;
+    stroke-dashoffset: 0;
+  }
+
+  .ornament-divider.motion-ready:not(.motion-in-view) .ornament-divider__line,
+  .ornament-divider.motion-ready:not(.motion-in-view) .ornament-divider__motif svg path {
+    transform: none;
+    stroke-dashoffset: 0;
+  }
+
+  .btn--gold:hover:not(:disabled)::after,
+  .btn--gold:focus-visible::after,
+  .hero-cta--primary:hover::after,
+  .hero-cta--primary:focus-visible::after {
+    opacity: 0;
+    transform: translateX(-140%) skewX(-18deg);
+  }
 }
 
 .btn--outline-light:hover:not(:disabled) {
