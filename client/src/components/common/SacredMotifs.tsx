@@ -95,3 +95,40 @@ export const SacredDivider: React.FC<{ variant: SacredMotifVariant }> = ({ varia
     <span className="ornament-divider__line" />
   </div>
 );
+
+export const LotusBloomSuccess: React.FC = () => (
+  <svg
+    width="56"
+    height="44"
+    viewBox="0 0 56 44"
+    fill="none"
+    aria-hidden="true"
+    className="lotus-bloom-svg"
+  >
+    <path
+      d="M28 6C24 14 23 22 28 32C33 22 32 14 28 6Z"
+      fill="rgba(232, 163, 23, 0.2)"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+      className="lotus-bloom__center"
+    />
+    <path
+      d="M28 32C19 29 12 22 10 13C18 15 24 21 28 32Z"
+      fill="rgba(232, 163, 23, 0.14)"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      className="lotus-bloom__left"
+    />
+    <path
+      d="M28 32C37 29 44 22 46 13C38 15 32 21 28 32Z"
+      fill="rgba(232, 163, 23, 0.14)"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      className="lotus-bloom__right"
+    />
+    <path d="M10 37H46" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+);

@@ -24,6 +24,11 @@
   overflow: hidden;
   border: 1px solid var(--color-border);
   background: var(--color-cream);
+  transition: border-color var(--dur-base) var(--ease-elegant);
+}
+
+.room-showcase:hover .room-showcase__media {
+  border-color: var(--color-border-gold);
 }
 
 .room-showcase__img {

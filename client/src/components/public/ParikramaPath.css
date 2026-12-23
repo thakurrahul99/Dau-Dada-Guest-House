@@ -30,16 +30,17 @@
   transition: stroke-dashoffset 120ms linear;
 }
 
-.parikrama-rail__endcap {
-  position: sticky;
-  top: calc(100vh - 5.5rem);
-  width: 10px;
-  height: 10px;
+.parikrama-rail__diya {
+  position: absolute;
+  top: 0;
+  left: 3px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: var(--color-genda);
+  background: radial-gradient(circle, #fff4cc 0%, var(--color-genda-bright) 55%, var(--color-genda) 100%);
   border: 2px solid var(--color-chandan);
-  box-shadow: 0 0 0 2px rgba(232, 163, 23, 0.35);
-  margin-left: 4px;
+  box-shadow: 0 0 10px rgba(242, 183, 56, 0.75);
+  will-change: transform;
 }
 
 @media (min-width: 1360px) {

@@ -2,18 +2,22 @@ import React, { useEffect, useRef, useState } from 'react';
 import './ParikramaPath.css';
 
 /**
- * Signature Neelambar detail: a thin golden Parikrama Path that draws smoothly
- * along the journey from Guest House overview down to the Booking Form (#book).
+ * Signature Neelambar detail: a thin golden Parikrama Path with a glowing diya dot
+ * that travels smoothly down to the Booking Form (#book) as the visitor scrolls.
  * Renders statically when prefers-reduced-motion is enabled.
  */
 export const ParikramaPath: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const railRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState(0);
+  const [diyaY, setDiyaY] = useState(0);
 
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (mq?.matches) {
       setProgress(1);
+      const railH = railRef.current?.clientHeight ?? 0;
+      setDiyaY(Math.max(0, railH - 12));
       return;
     }
 
@@ -29,6 +33,9 @@ export const ParikramaPath: React.FC<{ children: React.ReactNode }> = ({ childre
       const traveled = viewportH * 0.55 - rect.top;
       const next = Math.min(1, Math.max(0, traveled / scrollable));
       setProgress(next);
+
+      const railH = railRef.current?.clientHeight ?? 0;
+      setDiyaY(next * Math.max(0, railH - 12));
     };
 
     const onScroll = () => {
@@ -49,19 +56,13 @@ export const ParikramaPath: React.FC<{ children: React.ReactNode }> = ({ childre
 
   return (
     <div ref={stageRef} className="parikrama-stage">
-      <div className="parikrama-rail" aria-hidden="true">
+      <div ref={railRef} className="parikrama-rail" aria-hidden="true">
         <svg
           className="parikrama-rail__svg"
           viewBox="0 0 18 1000"
           preserveAspectRatio="none"
         >
-          <line
-            x1="9"
-            y1="0"
-            x2="9"
-            y2="1000"
-            className="parikrama-rail__track"
-          />
+          <line x1="9" y1="0" x2="9" y2="1000" className="parikrama-rail__track" />
           <line
             x1="9"
             y1="0"
@@ -73,7 +74,10 @@ export const ParikramaPath: React.FC<{ children: React.ReactNode }> = ({ childre
             strokeDashoffset={1 - progress}
           />
         </svg>
-        <div className="parikrama-rail__endcap" />
+        <div
+          className="parikrama-rail__diya"
+          style={{ transform: `translate3d(0, ${diyaY}px, 0)` }}
+        />
       </div>
       {children}
     </div>

@@ -444,3 +444,59 @@ button {
   right: 1rem;
   bottom: 4.5rem;
 }
+
+@keyframes lotusCenterBloom {
+  from {
+    opacity: 0.25;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes lotusLeftBloom {
+  from {
+    opacity: 0.2;
+    transform: rotate(14deg) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes lotusRightBloom {
+  from {
+    opacity: 0.2;
+    transform: rotate(-14deg) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.lotus-bloom__center {
+  transform-origin: 28px 32px;
+  animation: lotusCenterBloom 700ms var(--ease-elegant) both;
+}
+
+.lotus-bloom__left {
+  transform-origin: 28px 32px;
+  animation: lotusLeftBloom 750ms var(--ease-elegant) 80ms both;
+}
+
+.lotus-bloom__right {
+  transform-origin: 28px 32px;
+  animation: lotusRightBloom 750ms var(--ease-elegant) 80ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lotus-bloom__center,
+  .lotus-bloom__left,
+  .lotus-bloom__right {
+    animation: none;
+  }
+}

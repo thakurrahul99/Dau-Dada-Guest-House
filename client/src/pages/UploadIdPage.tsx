@@ -2,12 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   AlertCircle,
-  CheckCircle2,
   Globe,
   Phone,
   Plus,
   ShieldCheck,
 } from 'lucide-react';
+import { LotusBloomSuccess } from '../components/common/SacredMotifs';
 import { useLanguage } from '../context/LanguageContext';
 import { publicApi } from '../api/client';
 import { defaultBrandAssets } from '../config/brandAssets';
@@ -358,7 +358,9 @@ export const UploadIdPage: React.FC = () => {
 
         {submittedSuccess && (
           <div className="upload-id-card upload-id-card--centered">
-            <CheckCircle2 size={42} className="upload-id-icon--ok" aria-hidden="true" />
+            <span style={{ color: 'var(--color-tulsi)' }}>
+              <LotusBloomSuccess />
+            </span>
             <h1 className="upload-id-title">
               {lang === 'hi'
                 ? 'पहचान पत्र सुरक्षित रूप से प्राप्त हुए'

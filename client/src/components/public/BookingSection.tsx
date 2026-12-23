@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, ExternalLink, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { AlertCircle, ExternalLink, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { LotusBloomSuccess } from '../common/SacredMotifs';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang, type BilingualText } from '../../i18n/translations';
 import { publicApi } from '../../api/client';
@@ -236,8 +237,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           <div className="booking-card">
             {submittedResult ? (
               <div className="booking-success" role="status">
-                <div className="booking-success__icon">
-                  <CheckCircle2 size={30} aria-hidden="true" />
+                <div className="booking-success__icon" style={{ color: 'var(--color-tulsi)' }}>
+                  <LotusBloomSuccess />
                 </div>
                 <h3 className="booking-success__title">{t.booking.successTitle}</h3>
                 <p className="booking-success__body">

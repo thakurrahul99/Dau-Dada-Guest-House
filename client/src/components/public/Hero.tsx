@@ -116,11 +116,26 @@ export const Hero: React.FC<HeroProps> = ({
 
       <div className="container hero__layout">
         <div className="hero__editorial">
-          <p className="hero__greeting" lang="hi">
-            {t.hero.greeting}
-          </p>
+          <div className="hero__arch-frame">
+            <svg
+              className="hero__arch-svg"
+              viewBox="0 0 420 150"
+              fill="none"
+              aria-hidden="true"
+              preserveAspectRatio="none"
+            >
+              <path
+                d="M12 146 V56 C12 24 126 10 210 4 C294 10 408 24 408 56 V146"
+                className="hero__arch-path"
+                pathLength={1}
+              />
+            </svg>
+            <p className="hero__greeting" lang="hi">
+              {t.hero.greeting}
+            </p>
 
-          <h1 className="hero__title">{title}</h1>
+            <h1 className="hero__title">{title}</h1>
+          </div>
 
           <p className="hero__descriptor">{t.hero.subBrand}</p>
 
