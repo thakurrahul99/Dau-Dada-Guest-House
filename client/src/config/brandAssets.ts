@@ -28,13 +28,6 @@ export const defaultBrandAssets: BrandAssetConfig = {
   faviconSvg: '/brand/favicon.svg',
 };
 
-export interface TemporaryVisualSlide {
-  id: string;
-  webpSrc: string;
-  fallbackSrc: string;
-  title: { en: string; hi: string };
-}
-
 export const temporaryHospitalityVisuals = {
   heroDesktop: {
     avif: '/temp-visuals/hero-desktop.avif',
@@ -54,24 +47,4 @@ export const temporaryHospitalityVisuals = {
     webp: '/temp-visuals/courtyard-dawn.webp',
     fallback: '/temp-visuals/courtyard-dawn.jpg',
   },
-  slideshowSlides: [
-    {
-      id: 'temp-suite',
-      webpSrc: '/temp-visuals/suite-interior.webp',
-      fallbackSrc: '/temp-visuals/suite-interior.jpg',
-      title: {
-        en: 'Guest Suite Interior',
-        hi: 'अतिथि कक्ष आंतरिक दृश्य',
-      },
-    },
-    {
-      id: 'temp-verandah',
-      webpSrc: '/temp-visuals/courtyard-dawn.webp',
-      fallbackSrc: '/temp-visuals/courtyard-dawn.jpg',
-      title: {
-        en: 'Morning Verandah',
-        hi: 'प्रातःकालीन बरामदा',
-      },
-    },
-  ] satisfies TemporaryVisualSlide[],
 };

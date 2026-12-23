@@ -125,11 +125,14 @@ export function createApp() {
     );
   });
 
-  // Serve built client in unified production deployments
+  // Serve built client in unified production deployments (404 status for unknown URLs)
   if (fs.existsSync(CLIENT_DIST)) {
+    const KNOWN_SPA_PATHS = new Set(['/', '/privacy-policy', '/admin']);
     app.use(express.static(CLIENT_DIST, { maxAge: '1d' }));
-    app.get(/^(?!\/api\/|\/uploads\/).*/, (_req, res) => {
-      res.sendFile(path.join(CLIENT_DIST, 'index.html'));
+    app.get(/^(?!\/api\/|\/uploads\/).*/, (req, res) => {
+      const isKnownRoute =
+        KNOWN_SPA_PATHS.has(req.path) || /^\/upload-id\/[^/]+$/.test(req.path);
+      res.status(isKnownRoute ? 200 : 404).sendFile(path.join(CLIENT_DIST, 'index.html'));
     });
   }
 

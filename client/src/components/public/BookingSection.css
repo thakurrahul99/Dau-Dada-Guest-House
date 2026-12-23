@@ -112,10 +112,6 @@
   .booking-form__row--3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
-  .id-proof-section__guests {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  }
 }
 
 .form-field {
@@ -163,79 +159,6 @@
   font-size: 0.75rem;
   color: var(--color-danger);
   font-weight: 500;
-}
-
-.id-proof-section {
-  display: grid;
-  gap: 0.85rem;
-  min-width: 0;
-  margin: 0;
-  padding: 1rem;
-  border: 1px solid var(--color-border-gold);
-  border-radius: var(--radius-sm);
-}
-
-.id-proof-section legend {
-  padding-inline: 0.35rem;
-  color: var(--color-burgundy);
-  font-size: var(--text-sm);
-  font-weight: 700;
-}
-
-.id-proof-section__help {
-  color: var(--color-ink-muted);
-  font-size: var(--text-xs);
-  line-height: 1.6;
-}
-
-.id-proof-section__guests {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-}
-
-.id-proof-card {
-  display: grid;
-  gap: 0.75rem;
-  min-width: 0;
-  padding: 0.85rem;
-  border: 1px solid var(--color-sandstone-muted);
-  border-radius: var(--radius-sm);
-  background: var(--color-ivory);
-}
-
-.id-proof-card__heading {
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-}
-
-.id-proof-card input[type='file'] {
-  padding: 0.5rem;
-  font-size: var(--text-xs);
-}
-
-.id-proof-card__hint {
-  color: var(--color-ink-muted);
-  font-size: 0.72rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.id-proof-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  color: var(--color-ink-muted);
-  font-size: var(--text-xs);
-  line-height: 1.55;
-}
-
-.id-proof-consent input {
-  flex: 0 0 auto;
-  width: 1rem;
-  height: 1rem;
-  margin-top: 0.12rem;
-  accent-color: var(--color-burgundy);
 }
 
 .booking-alert {

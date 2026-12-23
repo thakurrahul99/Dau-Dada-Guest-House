@@ -550,6 +550,9 @@ describe('Shri Dau Dada Guest House API', () => {
     const privacyRouteRes = await fetch(`${baseUrl}/privacy-policy`);
     assert.equal(privacyRouteRes.status, 200);
 
+    const unknownUrlRes = await fetch(`${baseUrl}/definitely-unknown-route-xyz`);
+    assert.equal(unknownUrlRes.status, 404);
+
     // 10. Non-blocking owner email notification: enquiry STILL saves (201) if mailer throws
     setMailTransportForTesting(async () => {
       throw new Error('Simulated SMTP outage');

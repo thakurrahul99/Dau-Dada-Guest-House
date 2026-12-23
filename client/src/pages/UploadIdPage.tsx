@@ -2,41 +2,26 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   AlertCircle,
-  Camera,
   CheckCircle2,
   Globe,
   Phone,
   Plus,
   ShieldCheck,
-  Trash2,
-  Upload,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { publicApi } from '../api/client';
 import { defaultBrandAssets } from '../config/brandAssets';
-import type { IdentityDocumentType, IdUploadSessionInfo } from '../types/site';
+import type { IdUploadSessionInfo } from '../types/site';
+import {
+  GuestIdCard,
+  type GuestFormEntry,
+  type UploadedFileSlot,
+} from '../components/public/GuestIdCard';
 import './UploadIdPage.css';
 
 const CONSENT_VERSION = 'v2-post-confirm-2026-12';
 const MAX_ID_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-
-interface UploadedFileSlot {
-  file: File | null;
-  previewUrl: string;
-  fileToken: string;
-  uploading: boolean;
-  progress: number;
-  error: string;
-}
-
-interface GuestFormEntry {
-  guestNumber: number;
-  guestName: string;
-  idType: IdentityDocumentType;
-  front: UploadedFileSlot;
-  back: UploadedFileSlot;
-}
 
 function emptySlot(): UploadedFileSlot {
   return {
@@ -83,7 +68,6 @@ export const UploadIdPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
 
-  // Enforce noindex + no-referrer on the private guest ID upload route
   useEffect(() => {
     document.title =
       lang === 'hi'
@@ -131,7 +115,6 @@ export const UploadIdPage: React.FC = () => {
     };
   }, [token]);
 
-  // Revoke object URLs on unmount
   useEffect(() => {
     return () => {
       guests.forEach((g) => {
@@ -441,172 +424,16 @@ export const UploadIdPage: React.FC = () => {
             </div>
 
             {guests.map((guest, idx) => (
-              <section key={guest.guestNumber} className="upload-id-card">
-                <div className="upload-id-guest-head">
-                  <h2>
-                    {guest.guestNumber === 1
-                      ? lang === 'hi'
-                        ? 'मुख्य अतिथि (Guest 1)'
-                        : 'Primary Guest (Guest 1)'
-                      : lang === 'hi'
-                      ? `अतिरिक्त वयस्क अतिथि ${guest.guestNumber}`
-                      : `Additional Adult Guest ${guest.guestNumber}`}
-                  </h2>
-                  {idx > 0 && (
-                    <button
-                      type="button"
-                      className="upload-id-remove-btn"
-                      onClick={() => handleRemoveGuest(idx)}
-                    >
-                      <Trash2 size={14} aria-hidden="true" />
-                      <span>{lang === 'hi' ? 'हटाएँ' : 'Remove'}</span>
-                    </button>
-                  )}
-                </div>
-
-                <div className="upload-id-grid">
-                  <div className="form-field">
-                    <label htmlFor={`guest-name-${idx}`}>
-                      {lang === 'hi' ? 'पूरा नाम (ID के अनुसार)' : 'Full Name (as on ID)'} *
-                    </label>
-                    <input
-                      id={`guest-name-${idx}`}
-                      type="text"
-                      required
-                      maxLength={120}
-                      value={guest.guestName}
-                      onChange={(e) => updateGuest(idx, { guestName: e.target.value })}
-                      placeholder={lang === 'hi' ? 'अतिथि का पूरा नाम' : 'Guest full name'}
-                    />
-                  </div>
-
-                  <div className="form-field">
-                    <label htmlFor={`guest-idtype-${idx}`}>
-                      {lang === 'hi' ? 'दस्तावेज़ प्रकार' : 'Document Type'} *
-                    </label>
-                    <select
-                      id={`guest-idtype-${idx}`}
-                      value={guest.idType}
-                      onChange={(e) => {
-                        const nextType = e.target.value as IdentityDocumentType;
-                        updateGuest(idx, { idType: nextType });
-                      }}
-                    >
-                      <option value="voter_id">
-                        {lang === 'hi' ? 'मतदाता पहचान पत्र (Voter ID)' : 'Voter ID'}
-                      </option>
-                      <option value="driving_licence">
-                        {lang === 'hi' ? 'ड्राइविंग लाइसेंस (Driving Licence)' : 'Driving Licence'}
-                      </option>
-                      <option value="passport">
-                        {lang === 'hi' ? 'पासपोर्ट (Passport)' : 'Passport'}
-                      </option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="upload-id-slots">
-                  {(['front', 'back'] as const).map((side) => {
-                    const slot = guest[side];
-                    const isRequired = side === 'front';
-                    const sideLabel =
-                      side === 'front'
-                        ? lang === 'hi'
-                          ? 'आगे का भाग (Front) *'
-                          : 'Front Image *'
-                        : lang === 'hi'
-                        ? 'पीछे का भाग (वैकल्पिक)'
-                        : 'Back Image (Optional)';
-
-                    return (
-                      <div key={side} className="upload-slot">
-                        <span className="upload-slot__label">{sideLabel}</span>
-
-                        {slot.previewUrl ? (
-                          <div className="upload-slot__preview-wrap">
-                            <img
-                              src={slot.previewUrl}
-                              alt={`${guest.guestName || `Guest ${guest.guestNumber}`} ${side}`}
-                              className="upload-slot__preview"
-                            />
-                            {slot.uploading && (
-                              <div className="upload-slot__progress">
-                                <div
-                                  className="upload-slot__progress-bar"
-                                  style={{ width: `${slot.progress}%` }}
-                                />
-                              </div>
-                            )}
-                            <div className="upload-slot__actions">
-                              <label className="upload-slot__action-btn">
-                                <Upload size={13} aria-hidden="true" />
-                                <span>{lang === 'hi' ? 'बदलें' : 'Replace'}</span>
-                                <input
-                                  type="file"
-                                  accept="image/jpeg,image/png,image/webp"
-                                  hidden
-                                  onChange={(e) => {
-                                    void handleFileSelect(idx, side, e.currentTarget.files?.[0]);
-                                    e.currentTarget.value = '';
-                                  }}
-                                />
-                              </label>
-                              <button
-                                type="button"
-                                className="upload-slot__action-btn upload-slot__action-btn--del"
-                                onClick={() => handleClearSlot(idx, side)}
-                              >
-                                <Trash2 size={13} aria-hidden="true" />
-                                <span>{lang === 'hi' ? 'हटाएँ' : 'Remove'}</span>
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <label className="upload-slot__drop">
-                            <Camera size={22} aria-hidden="true" />
-                            <span>
-                              {lang === 'hi'
-                                ? 'कैमरा या गैलरी से चुनें'
-                                : 'Choose from camera or gallery'}
-                            </span>
-                            <small>
-                              {isRequired
-                                ? lang === 'hi'
-                                  ? 'JPEG, PNG या WebP • अधिकतम 5 MB'
-                                  : 'JPEG, PNG, WebP • max 5 MB'
-                                : lang === 'hi'
-                                ? 'वैकल्पिक • अधिकतम 5 MB'
-                                : 'Optional • max 5 MB'}
-                            </small>
-                            <input
-                              type="file"
-                              accept="image/jpeg,image/png,image/webp"
-                              hidden
-                              onChange={(e) => {
-                                void handleFileSelect(idx, side, e.currentTarget.files?.[0]);
-                                e.currentTarget.value = '';
-                              }}
-                            />
-                          </label>
-                        )}
-
-                        {slot.fileToken && !slot.uploading && (
-                          <span className="upload-slot__ok">
-                            <CheckCircle2 size={13} aria-hidden="true" />
-                            <span>{lang === 'hi' ? 'सुरक्षित अपलोड तैयार' : 'Uploaded securely'}</span>
-                          </span>
-                        )}
-
-                        {slot.error && (
-                          <span className="field-error" role="alert">
-                            {slot.error}
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
+              <GuestIdCard
+                key={guest.guestNumber}
+                guest={guest}
+                index={idx}
+                lang={lang}
+                onUpdateGuest={updateGuest}
+                onSelectFile={(i, side, file) => void handleFileSelect(i, side, file)}
+                onClearSlot={handleClearSlot}
+                onRemoveGuest={handleRemoveGuest}
+              />
             ))}
 
             {guests.length < session.numGuests && (
