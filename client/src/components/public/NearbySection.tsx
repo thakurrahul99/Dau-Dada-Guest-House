@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLang } from '../../i18n/translations';
@@ -12,6 +12,20 @@ interface NearbySectionProps {
 
 export const NearbySection: React.FC<NearbySectionProps> = ({ places }) => {
   const { lang, t } = useLanguage();
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(min-width: 900px)').matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 900px)');
+    const onChange = () => setIsDesktop(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   if (places.length === 0) return null;
 
@@ -38,7 +52,7 @@ export const NearbySection: React.FC<NearbySectionProps> = ({ places }) => {
               place.isDistanceVerified && Boolean(place.distanceText?.trim());
             const isLead = idx === 0;
 
-            const hasPhoto = Boolean(place.imageUrl && !place.isPlaceholder);
+            const hasPhoto = isDesktop && Boolean(place.imageUrl && !place.isPlaceholder);
 
             return (
               <article

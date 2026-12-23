@@ -45,11 +45,18 @@
 }
 
 .nearby-card__media {
+  display: none;
   aspect-ratio: 16 / 10;
   width: 100%;
   background: var(--color-cream);
   overflow: hidden;
   border-bottom: 1px solid var(--color-border);
+}
+
+@media (min-width: 900px) {
+  .nearby-card__media {
+    display: block;
+  }
 }
 
 .nearby-media-img {
