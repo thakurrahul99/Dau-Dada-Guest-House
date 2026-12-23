@@ -20,9 +20,14 @@ import type {
   YatraGuide,
 } from '../types/site';
 
-const API_BASE = import.meta.env.VITE_API_URL
-  ? `${import.meta.env.VITE_API_URL.replace(/\/$/, '')}/api`
-  : '/api';
+function resolveApiBase(): string {
+  const raw = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
+  if (!raw) return '/api';
+  const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  return `${normalized}/api`;
+}
+
+const API_BASE = resolveApiBase();
 
 async function request<T>(
   path: string,
@@ -75,7 +80,12 @@ async function request<T>(
     return payload as T;
   } catch (err) {
     if (timedOut) {
-      throw new Error('Request timed out while loading live availability.');
+      throw new Error('Request timed out while contacting the server. Please try again in a few seconds.');
+    }
+    if (err instanceof TypeError) {
+      throw new Error(
+        'Unable to connect to the booking server right now. Please try again in a few seconds or message us directly on WhatsApp.'
+      );
     }
     throw err;
   } finally {
@@ -109,6 +119,7 @@ export const publicApi = {
       message: string;
     }>('/public/enquiries', {
       method: 'POST',
+      timeoutMs: 35000,
       body: JSON.stringify(body),
     }),
   getIdUploadInfo: (token: string) =>

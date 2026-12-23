@@ -22,10 +22,13 @@ export function createApp() {
 
   app.set('trust proxy', 1);
 
-  const allowedOrigins = env.clientOrigin
-    .split(',')
-    .map((o) => o.trim().replace(/\/$/, ''))
-    .filter(Boolean);
+  const allowedOrigins = Array.from(
+    new Set(
+      [...env.clientOrigin.split(','), env.siteUrl]
+        .map((o) => o.trim().replace(/\/$/, ''))
+        .filter(Boolean)
+    )
+  );
   const isAllowedDevelopmentOrigin = (origin: string): boolean =>
     env.nodeEnv !== 'production' &&
     /^https?:\/\/(?:localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
