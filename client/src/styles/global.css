@@ -445,6 +445,14 @@ button {
   bottom: 4.5rem;
 }
 
+@media (max-width: 767px) {
+  .illustrative-badge--hero {
+    top: 4.9rem;
+    right: 0.75rem;
+    bottom: auto;
+  }
+}
+
 @keyframes lotusCenterBloom {
   from {
     opacity: 0.25;

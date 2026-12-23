@@ -74,10 +74,12 @@ export const UploadIdPage: React.FC = () => {
         ? 'अतिथि पहचान पत्र अपलोड | श्री दाऊ दादा गेस्ट हाउस'
         : 'Guest ID Upload | Shri Dau Dada Guest House';
 
-    const robotsMeta = document.createElement('meta');
+    const existingRobots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    const prevRobotsContent = existingRobots?.getAttribute('content') ?? null;
+    const robotsMeta = existingRobots ?? document.createElement('meta');
     robotsMeta.name = 'robots';
     robotsMeta.content = 'noindex, nofollow, noarchive';
-    document.head.appendChild(robotsMeta);
+    if (!existingRobots) document.head.appendChild(robotsMeta);
 
     const referrerMeta = document.createElement('meta');
     referrerMeta.name = 'referrer';
@@ -85,7 +87,11 @@ export const UploadIdPage: React.FC = () => {
     document.head.appendChild(referrerMeta);
 
     return () => {
-      robotsMeta.remove();
+      if (existingRobots && prevRobotsContent !== null) {
+        existingRobots.content = prevRobotsContent;
+      } else {
+        robotsMeta.remove();
+      }
       referrerMeta.remove();
     };
   }, [lang]);
