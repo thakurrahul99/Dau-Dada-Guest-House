@@ -141,7 +141,7 @@ export function createApp() {
       '/assets',
       express.static(path.join(CLIENT_DIST, 'assets'), { maxAge: '365d', immutable: true })
     );
-    app.use(express.static(CLIENT_DIST, { maxAge: '1d' }));
+    app.use(express.static(CLIENT_DIST, { maxAge: '1d', dotfiles: 'allow' }));
     app.get(/^(?!\/api\/|\/uploads\/).*/, (req, res) => {
       const isKnownRoute =
         KNOWN_SPA_PATHS.has(req.path) || /^\/upload-id\/[^/]+$/.test(req.path);
