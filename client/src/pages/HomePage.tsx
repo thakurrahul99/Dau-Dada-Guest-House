@@ -110,10 +110,10 @@ export const HomePage: React.FC = () => {
   }, [displayData]);
 
   const realExteriorPhoto = displayData?.gallery?.find(
-    (g) => g.category === 'exterior' && !g.isPlaceholder
+    (g) => g.category === 'exterior' && !g.isPlaceholder && !g.imageUrl.startsWith('/gallery/')
   );
   const realAboutPhoto = displayData?.gallery?.find(
-    (g) => !g.isPlaceholder && g._id !== realExteriorPhoto?._id
+    (g) => !g.isPlaceholder && !g.imageUrl.startsWith('/gallery/') && g._id !== realExteriorPhoto?._id
   );
 
   return (
