@@ -465,74 +465,162 @@ export async function ensureInitialData(): Promise<void> {
     ]);
   }
 
-  // 6. Seed clearly labeled Temporary Gallery Placeholders (until actual photos are uploaded)
+  // 6. Seed Guest House Gallery Photographs from /gallery
+  const defaultGalleryItems = [
+    {
+      title: {
+        en: 'Guest House Exterior',
+        hi: 'गेस्ट हाउस बाहरी दृश्य',
+      },
+      description: {
+        en: 'Exterior view of Shri Dau Dada Guest House at Anyor, Govardhan.',
+        hi: 'आन्यौर, गोवर्धन स्थित श्री दाऊ दादा गेस्ट हाउस का बाहरी दृश्य।',
+      },
+      category: 'exterior' as const,
+      imageUrl: '/gallery/exterior.webp',
+      publicId: 'local:gallery-exterior-1',
+      isPlaceholder: false,
+      isPublished: true,
+      displayOrder: 1,
+    },
+    {
+      title: {
+        en: 'Guest House Exterior View',
+        hi: 'गेस्ट हाउस का बाहरी रूप',
+      },
+      description: {
+        en: 'Front facade and approach to Shri Dau Dada Guest House.',
+        hi: 'श्री दाऊ दादा गेस्ट हाउस का अग्रभाग और प्रवेश मार्ग।',
+      },
+      category: 'exterior' as const,
+      imageUrl: '/gallery/exterior-2.webp',
+      publicId: 'local:gallery-exterior-2',
+      isPlaceholder: false,
+      isPublished: true,
+      displayOrder: 2,
+    },
+    {
+      title: {
+        en: 'Guest House Entrance',
+        hi: 'गेस्ट हाउस प्रवेश द्वार',
+      },
+      description: {
+        en: 'Entrance and outer view of the guest house premises.',
+        hi: 'गेस्ट हाउस परिसर का प्रवेश द्वार और बाहरी दृश्य।',
+      },
+      category: 'exterior' as const,
+      imageUrl: '/gallery/exterior-3.webp',
+      publicId: 'local:gallery-exterior-3',
+      isPlaceholder: false,
+      isPublished: true,
+      displayOrder: 3,
+    },
+    {
+      title: {
+        en: 'Guest Room',
+        hi: 'अतिथि कक्ष',
+      },
+      description: {
+        en: 'Clean, comfortable guest room prepared for families and yatris.',
+        hi: 'परिवारों और यात्रियों के लिए स्वच्छ एवं आरामदायक अतिथि कक्ष।',
+      },
+      category: 'rooms' as const,
+      imageUrl: '/gallery/room.webp',
+      publicId: 'local:gallery-room-1',
+      isPlaceholder: false,
+      isPublished: true,
+      displayOrder: 4,
+    },
+    {
+      title: {
+        en: 'Guest Room Interior',
+        hi: 'कक्ष आंतरिक दृश्य',
+      },
+      description: {
+        en: 'Spacious room interior with peaceful lighting and bedding.',
+        hi: 'शांत प्रकाश और आरामदायक बिस्तर के साथ सुसज्जित कक्ष।',
+      },
+      category: 'rooms' as const,
+      imageUrl: '/gallery/room-2.webp',
+      publicId: 'local:gallery-room-2',
+      isPlaceholder: false,
+      isPublished: true,
+      displayOrder: 5,
+    },
+    {
+      title: {
+        en: 'Family Guest Room',
+        hi: 'पारिवारिक अतिथि कक्ष',
+      },
+      description: {
+        en: 'Well-kept guest room suited for family stays in Govardhan.',
+        hi: 'गोवर्धन में परिवार के ठहरने हेतु सुव्यवस्थित अतिथि कक्ष।',
+      },
+      category: 'rooms' as const,
+      imageUrl: '/gallery/room-3.webp',
+      publicId: 'local:gallery-room-3',
+      isPlaceholder: false,
+      isPublished: true,
+      displayOrder: 6,
+    },
+    {
+      title: {
+        en: 'Guest House Surroundings',
+        hi: 'गेस्ट हाउस परिवेश',
+      },
+      description: {
+        en: 'Peaceful surroundings around the guest house in Anyor, Braj Bhoomi.',
+        hi: 'आन्यौर, ब्रज भूमि में गेस्ट हाउस के आसपास का शांत परिवेश।',
+      },
+      category: 'surroundings' as const,
+      imageUrl: '/gallery/surroundings.webp',
+      publicId: 'local:gallery-surroundings-1',
+      isPlaceholder: false,
+      isPublished: true,
+      displayOrder: 7,
+    },
+    {
+      title: {
+        en: 'Braj Surroundings',
+        hi: 'ब्रज परिवेश',
+      },
+      description: {
+        en: 'Local view near Govardhan Parikrama Marg in Anyor.',
+        hi: 'आन्यौर में गोवर्धन परिक्रमा मार्ग के निकट का स्थानीय दृश्य।',
+      },
+      category: 'surroundings' as const,
+      imageUrl: '/gallery/surroundings-2.webp',
+      publicId: 'local:gallery-surroundings-2',
+      isPlaceholder: false,
+      isPublished: true,
+      displayOrder: 8,
+    },
+    {
+      title: {
+        en: 'Attached Washroom',
+        hi: 'संलग्न स्नानघर',
+      },
+      description: {
+        en: 'Clean attached washroom facility available with guest rooms.',
+        hi: 'अतिथि कक्षों के साथ स्वच्छ संलग्न स्नानघर सुविधा।',
+      },
+      category: 'amenities' as const,
+      imageUrl: '/gallery/toilet.webp',
+      publicId: 'local:gallery-toilet',
+      isPlaceholder: false,
+      isPublished: true,
+      displayOrder: 9,
+    },
+  ];
+
   const galleryCount = await GalleryItem.countDocuments();
+  const nonPlaceholderGalleryCount = await GalleryItem.countDocuments({
+    publicId: { $not: /^placeholder:gallery-/ },
+  });
   if (galleryCount === 0) {
-    await GalleryItem.insertMany([
-      {
-        title: {
-          en: 'Guest House Exterior (Placeholder)',
-          hi: 'गेस्ट हाउस बाहरी दृश्य (अस्थायी)',
-        },
-        description: {
-          en: 'Temporary visual placeholder — actual building photography will be uploaded by the owner.',
-          hi: 'अस्थायी प्लेसहोल्डर — वास्तविक भवन फ़ोटो स्वामी द्वारा शीघ्र जोड़े जाएँगे।',
-        },
-        category: 'exterior',
-        imageUrl: '/placeholders/exterior-placeholder.svg',
-        publicId: 'placeholder:gallery-exterior',
-        isPlaceholder: true,
-        isPublished: true,
-        displayOrder: 1,
-      },
-      {
-        title: {
-          en: 'AC Guest Room (Placeholder)',
-          hi: 'AC अतिथि कक्ष (अस्थायी)',
-        },
-        description: {
-          en: 'Temporary visual placeholder — real AC room photographs pending upload.',
-          hi: 'अस्थायी प्लेसहोल्डर — वास्तविक AC कक्ष फ़ोटो प्रतीक्षारत।',
-        },
-        category: 'rooms',
-        imageUrl: '/placeholders/room-ac-placeholder.svg',
-        publicId: 'placeholder:gallery-ac',
-        isPlaceholder: true,
-        isPublished: true,
-        displayOrder: 2,
-      },
-      {
-        title: {
-          en: 'Non-AC Guest Room (Placeholder)',
-          hi: 'Non-AC अतिथि कक्ष (अस्थायी)',
-        },
-        description: {
-          en: 'Temporary visual placeholder — real Non-AC room photographs pending upload.',
-          hi: 'अस्थायी प्लेसहोल्डर — वास्तविक Non-AC कक्ष फ़ोटो प्रतीक्षारत।',
-        },
-        category: 'rooms',
-        imageUrl: '/placeholders/room-nonac-placeholder.svg',
-        publicId: 'placeholder:gallery-nonac',
-        isPlaceholder: true,
-        isPublished: true,
-        displayOrder: 3,
-      },
-      {
-        title: {
-          en: 'Anyor & Parikrama Surroundings (Placeholder)',
-          hi: 'आन्यौर एवं परिक्रमा परिवेश (अस्थायी)',
-        },
-        description: {
-          en: 'Temporary visual placeholder — authentic local surroundings photos pending.',
-          hi: 'अस्थायी प्लेसहोल्डर — वास्तविक आसपास के फ़ोटो प्रतीक्षारत।',
-        },
-        category: 'surroundings',
-        imageUrl: '/placeholders/temple-placeholder.svg',
-        publicId: 'placeholder:gallery-surroundings',
-        isPlaceholder: true,
-        isPublished: true,
-        displayOrder: 4,
-      },
-    ]);
+    await GalleryItem.insertMany(defaultGalleryItems);
+  } else if (nonPlaceholderGalleryCount === 0) {
+    await GalleryItem.deleteMany({ publicId: /^placeholder:gallery-/ });
+    await GalleryItem.insertMany(defaultGalleryItems);
   }
 }
