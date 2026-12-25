@@ -197,12 +197,12 @@ export async function ensureInitialData(): Promise<void> {
         availabilityStatus: 'available',
         images: [
           {
-            url: '/placeholders/room-ac-placeholder.svg',
-            publicId: 'placeholder:room-ac',
-            isPlaceholder: true,
+            url: '/gallery/room-3.webp',
+            publicId: 'local:room-ac',
+            isPlaceholder: false,
             alt: {
-              en: 'Temporary architectural placeholder for AC Room — real photo pending',
-              hi: 'AC कक्ष के लिए अस्थायी चित्र — वास्तविक फ़ोटो प्रतीक्षारत',
+              en: 'AC Room at Shri Dau Dada Guest House',
+              hi: 'श्री दाऊ दादा गेस्ट हाउस का AC कक्ष',
             },
           },
         ],
@@ -227,12 +227,12 @@ export async function ensureInitialData(): Promise<void> {
         availabilityStatus: 'available',
         images: [
           {
-            url: '/placeholders/room-nonac-placeholder.svg',
-            publicId: 'placeholder:room-nonac',
-            isPlaceholder: true,
+            url: '/gallery/room-2.webp',
+            publicId: 'local:room-nonac',
+            isPlaceholder: false,
             alt: {
-              en: 'Temporary architectural placeholder for Non-AC Room — real photo pending',
-              hi: 'Non-AC कक्ष के लिए अस्थायी चित्र — वास्तविक फ़ोटो प्रतीक्षारत',
+              en: 'Non-AC Room at Shri Dau Dada Guest House',
+              hi: 'श्री दाऊ दादा गेस्ट हाउस का Non-AC कक्ष',
             },
           },
         ],
@@ -240,6 +240,48 @@ export async function ensureInitialData(): Promise<void> {
         isActive: true,
       },
     ]);
+  } else {
+    const acRoom = await RoomCategory.findOne({ slug: 'ac' });
+    if (
+      acRoom &&
+      (acRoom.images.length === 0 ||
+        acRoom.images.every((img) => img.isPlaceholder || img.publicId?.startsWith('placeholder:')))
+    ) {
+      acRoom.images = [
+        {
+          url: '/gallery/room-3.webp',
+          publicId: 'local:room-ac',
+          isPlaceholder: false,
+          alt: {
+            en: 'AC Room at Shri Dau Dada Guest House',
+            hi: 'श्री दाऊ दादा गेस्ट हाउस का AC कक्ष',
+          },
+        },
+      ];
+      await acRoom.save();
+    }
+
+    const nonAcRoom = await RoomCategory.findOne({ slug: 'non-ac' });
+    if (
+      nonAcRoom &&
+      (nonAcRoom.images.length === 0 ||
+        nonAcRoom.images.every(
+          (img) => img.isPlaceholder || img.publicId?.startsWith('placeholder:')
+        ))
+    ) {
+      nonAcRoom.images = [
+        {
+          url: '/gallery/room-2.webp',
+          publicId: 'local:room-nonac',
+          isPlaceholder: false,
+          alt: {
+            en: 'Non-AC Room at Shri Dau Dada Guest House',
+            hi: 'श्री दाऊ दादा गेस्ट हाउस का Non-AC कक्ष',
+          },
+        },
+      ];
+      await nonAcRoom.save();
+    }
   }
 
   // 4. Seed strictly the 10 confirmed facilities

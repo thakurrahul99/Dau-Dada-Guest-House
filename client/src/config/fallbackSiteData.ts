@@ -96,7 +96,17 @@ export const FALLBACK_SITE_DATA: PublicSiteData = {
       maintenanceCount: 0,
       availabilityStatus: 'available',
       hasConfiguredInventory: false,
-      images: [],
+      images: [
+        {
+          url: '/gallery/room-3.webp',
+          publicId: 'local:room-ac',
+          isPlaceholder: false,
+          alt: {
+            en: 'AC Room at Shri Dau Dada Guest House',
+            hi: 'श्री दाऊ दादा गेस्ट हाउस का AC कक्ष',
+          },
+        },
+      ],
       displayOrder: 1,
       isActive: true,
     },
@@ -115,7 +125,17 @@ export const FALLBACK_SITE_DATA: PublicSiteData = {
       maintenanceCount: 0,
       availabilityStatus: 'available',
       hasConfiguredInventory: false,
-      images: [],
+      images: [
+        {
+          url: '/gallery/room-2.webp',
+          publicId: 'local:room-nonac',
+          isPlaceholder: false,
+          alt: {
+            en: 'Non-AC Room at Shri Dau Dada Guest House',
+            hi: 'श्री दाऊ दादा गेस्ट हाउस का Non-AC कक्ष',
+          },
+        },
+      ],
       displayOrder: 2,
       isActive: true,
     },
